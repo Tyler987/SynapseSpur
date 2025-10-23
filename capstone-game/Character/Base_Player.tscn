@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3 uid="uid://coch85lc7wt01"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_a0cr3"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_23ush"]
+albedo_color = Color(0.247059, 1, 1, 1)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_r6kcx"]
+
+[node name="BasePlayer" type="CharacterBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("CapsuleMesh_a0cr3")
+surface_material_override/0 = SubResource("StandardMaterial3D_23ush")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00608182, 0, 0.00161743)
+shape = SubResource("CapsuleShape3D_r6kcx")
