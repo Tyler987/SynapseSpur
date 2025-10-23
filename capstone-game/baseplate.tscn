@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3 uid="uid://4rh5nkf8qt0v"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_wtk66"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1x2y3"]
+size = Vector3(10, 0.2, 10)
+
+[node name="Baseplate" type="StaticBody3D"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_wtk66")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_1x2y3")

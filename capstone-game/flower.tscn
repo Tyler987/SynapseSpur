@@ -1,0 +1,110 @@
+[gd_scene load_steps=12 format=3 uid="uid://bpylbupyvp3e2"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flower_stem"]
+albedo_color = Color(0.1, 0.5, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oa668"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flower_center"]
+albedo_color = Color(0.653062, 0.647491, 0.0790484, 1)
+emission = Color(0, 0.291497, 0.266531, 1)
+emission_energy_multiplier = 24.47
+
+[sub_resource type="BoxMesh" id="BoxMesh_p547k"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flower_petal"]
+albedo_color = Color(0.95, 0.5, 0.7, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nageh"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_511j0"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_r72as"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_cd1mw"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flower_leaf"]
+albedo_color = Color(0.2, 0.7, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_h22mm"]
+
+[node name="Flower" type="Node3D"]
+
+[node name="Stem" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0333947, 0, 0, 0, 0.553083, 0, 0, 0, 0.0333947, 0, 0.25, 0)
+material_override = SubResource("StandardMaterial3D_flower_stem")
+mesh = SubResource("BoxMesh_oa668")
+
+[node name="Center" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.045, 0, 0, 0, 0.028, 0, 0, 0, 0.045, -0.000216633, 0.564919, 0.000557154)
+material_override = SubResource("StandardMaterial3D_flower_center")
+mesh = SubResource("BoxMesh_p547k")
+
+[node name="Petal1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.156796, 0, 0, 0, 0.05, 0, 0, 0, 0.13, 0.0872555, 0.55, 0)
+material_override = SubResource("StandardMaterial3D_flower_petal")
+mesh = SubResource("BoxMesh_nageh")
+
+[node name="EndOfPetal" type="MeshInstance3D" parent="Petal1"]
+transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 0.5, 0.526, 0, 0)
+material_override = SubResource("StandardMaterial3D_flower_petal")
+mesh = SubResource("BoxMesh_511j0")
+skeleton = NodePath("../..")
+
+[node name="Petal2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.156796, 0, 0, 0, 0.05, 0, 0, 0, 0.13, -0.0869999, 0.55, 0)
+material_override = SubResource("StandardMaterial3D_flower_petal")
+mesh = SubResource("BoxMesh_nageh")
+
+[node name="EndOfPetal2" type="MeshInstance3D" parent="Petal2"]
+transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 0.5, -0.526, 0, 0)
+material_override = SubResource("StandardMaterial3D_flower_petal")
+mesh = SubResource("BoxMesh_r72as")
+skeleton = NodePath("../..")
+
+[node name="Petal3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-6.85377e-09, 0, 0.13, 0, 0.05, 0, -0.156796, 0, -5.68248e-09, 0, 0.55, 0.087)
+material_override = SubResource("StandardMaterial3D_flower_petal")
+mesh = SubResource("BoxMesh_nageh")
+
+[node name="EndOfPetal3" type="MeshInstance3D" parent="Petal3"]
+transform = Transform3D(0.5, 0, -1.77636e-15, 0, 1, 0, 0, 0, 0.5, -0.525904, -0.00699711, 0.0038069)
+material_override = SubResource("StandardMaterial3D_flower_petal")
+mesh = SubResource("BoxMesh_cd1mw")
+skeleton = NodePath("../..")
+
+[node name="Petal4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-6.85377e-09, 0, -0.13, 0, 0.05, 0, 0.156796, 0, -5.68248e-09, 0, 0.55, -0.087)
+material_override = SubResource("StandardMaterial3D_flower_petal")
+mesh = SubResource("BoxMesh_nageh")
+
+[node name="EndOfPetal4" type="MeshInstance3D" parent="Petal4"]
+transform = Transform3D(0.5, 0, -1.77636e-15, 0, 1, 0, 0, 0, 0.5, -0.525904, -0.00699711, 0.0038069)
+material_override = SubResource("StandardMaterial3D_flower_petal")
+mesh = SubResource("BoxMesh_cd1mw")
+skeleton = NodePath("../..")
+
+[node name="Petal5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0524758, 0, 0.102192, 0, 0.05, 0, -0.0524758, 0, 0.102192, 0.08, 0.55, 0.08)
+material_override = SubResource("StandardMaterial3D_flower_petal")
+mesh = SubResource("BoxMesh_nageh")
+
+[node name="Petal6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0523513, 0, 0.101949, 0, 0.0498813, 0, -0.0523513, 0, 0.101949, -0.08, 0.55, -0.08)
+material_override = SubResource("StandardMaterial3D_flower_petal")
+mesh = SubResource("BoxMesh_nageh")
+
+[node name="Petal7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0523513, 0, -0.101949, 0, 0.0498813, 0, 0.0523513, 0, 0.101949, 0.08, 0.55, -0.08)
+material_override = SubResource("StandardMaterial3D_flower_petal")
+mesh = SubResource("BoxMesh_nageh")
+
+[node name="Petal8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0521833, -2.39628e-05, -0.102275, -1.22847e-05, 0.0498813, -0.000121412, 0.0525187, 3.54781e-05, 0.101622, -0.08, 0.55, 0.08)
+material_override = SubResource("StandardMaterial3D_flower_petal")
+mesh = SubResource("BoxMesh_nageh")
+
+[node name="Leaf" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0677134, -0.00101483, -0.0256748, -0.0406927, -0.0016887, -0.0427233, 0, 0.0249222, -0.00394036, -0.0404215, 0.245627, 0)
+material_override = SubResource("StandardMaterial3D_flower_leaf")
+mesh = SubResource("BoxMesh_h22mm")
