@@ -1,3 +1,11 @@
-[gd_scene format=3 uid="uid://1bfvcjwlvxev"]
+[gd_scene load_steps=3 format=3 uid="uid://1bfvcjwlvxev"]
+
+[ext_resource type="PackedScene" uid="uid://4rh5nkf8qt0v" path="res://baseplate.tscn" id="1_0x1y2"]
+[ext_resource type="PackedScene" uid="uid://bpylbupyvp3e2" path="res://flower.tscn" id="2_qn1rc"]
 
 [node name="Node3D" type="Node3D"]
+
+[node name="Baseplate" parent="." instance=ExtResource("1_0x1y2")]
+
+[node name="Flower" parent="." instance=ExtResource("2_qn1rc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.511267, 0, 0.826517)
