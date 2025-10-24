@@ -8,7 +8,7 @@ extends CharacterBody3D
 @export var speed = 5.0
 @export var sprint_speed = 8.0
 @export var jump_velocity = 4.5
-@export var mouse_sensitivity = 0.001
+@export var mouse_sensitivity = 0.005
 
 # Camera
 @onready var camera_pivot = $CameraPivot
@@ -24,7 +24,7 @@ func _input(event):
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		
-		camera_arm.rotate_x(-event.relative.y * mouse_sensitivity)
+		camera_arm.rotate_x(event.relative.y * mouse_sensitivity)
 		camera_arm.rotation.x = clamp(camera_arm.rotation.x, -1.5, 1.5)
 	
 	if event.is_action_pressed("ui_cancel"):
