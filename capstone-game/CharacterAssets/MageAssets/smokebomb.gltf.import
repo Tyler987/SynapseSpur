@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://wsvtdjbiteuj"
-path="res://.godot/imported/spellbook_closed.gltf-f644611e6e6ac322614fd82bcce3742a.scn"
+uid="uid://bvgsujpx2d80q"
+path="res://.godot/imported/smokebomb.gltf-c1f5835cb888f14458625295bca5395b.scn"
 
 [deps]
 
-source_file="res://Animations/MageAssets/spellbook_closed.gltf"
-dest_files=["res://.godot/imported/spellbook_closed.gltf-f644611e6e6ac322614fd82bcce3742a.scn"]
+source_file="res://CharacterAssets/MageAssets/smokebomb.gltf"
+dest_files=["res://.godot/imported/smokebomb.gltf-c1f5835cb888f14458625295bca5395b.scn"]
 
 [params]
 

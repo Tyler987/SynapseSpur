@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://04gb4gujulm"
-path="res://.godot/imported/spellbook_open.gltf-34bf87bdff7981f041bad477f45723e4.scn"
+path="res://.godot/imported/spellbook_open.gltf-4a295e916833733ba7bdd6fc69a83f82.scn"
 
 [deps]
 
-source_file="res://Animations/MageAssets/spellbook_open.gltf"
-dest_files=["res://.godot/imported/spellbook_open.gltf-34bf87bdff7981f041bad477f45723e4.scn"]
+source_file="res://CharacterAssets/MageAssets/spellbook_open.gltf"
+dest_files=["res://.godot/imported/spellbook_open.gltf-4a295e916833733ba7bdd6fc69a83f82.scn"]
 
 [params]
 

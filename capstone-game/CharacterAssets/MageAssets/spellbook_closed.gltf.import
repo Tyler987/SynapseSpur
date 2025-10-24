@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b3rmrrpxt4brs"
-path="res://.godot/imported/staff.gltf-5ac0688a15f01a2381f0ebfacd4bdbf5.scn"
+uid="uid://wsvtdjbiteuj"
+path="res://.godot/imported/spellbook_closed.gltf-40b306cb72dfa7ca5f0e897393e368aa.scn"
 
 [deps]
 
-source_file="res://Animations/MageAssets/staff.gltf"
-dest_files=["res://.godot/imported/staff.gltf-5ac0688a15f01a2381f0ebfacd4bdbf5.scn"]
+source_file="res://CharacterAssets/MageAssets/spellbook_closed.gltf"
+dest_files=["res://.godot/imported/spellbook_closed.gltf-40b306cb72dfa7ca5f0e897393e368aa.scn"]
 
 [params]
 

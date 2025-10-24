@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://j8nqkg5ts3ol"
-path="res://.godot/imported/wand.gltf-d99827411147ca859de1c7ab362a9c58.scn"
+path="res://.godot/imported/wand.gltf-bb9588904eb3f2fa86bb96ac08d1b17b.scn"
 
 [deps]
 
-source_file="res://Animations/MageAssets/wand.gltf"
-dest_files=["res://.godot/imported/wand.gltf-d99827411147ca859de1c7ab362a9c58.scn"]
+source_file="res://CharacterAssets/MageAssets/wand.gltf"
+dest_files=["res://.godot/imported/wand.gltf-bb9588904eb3f2fa86bb96ac08d1b17b.scn"]
 
 [params]
 

@@ -1,6 +1,5 @@
-[gd_scene load_steps=6 format=3 uid="uid://coch85lc7wt01"]
+[gd_scene load_steps=5 format=3 uid="uid://coch85lc7wt01"]
 
-[ext_resource type="PackedScene" uid="uid://cnlhn24a1voqj" path="res://CharacterData/MageData/Mage.glb" id="1_23ush"]
 [ext_resource type="Script" uid="uid://b5rlmlg3etg8x" path="res://Scripts/Base_Player_Movement.gd" id="1_r6kcx"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_a0cr3"]
@@ -14,11 +13,7 @@ albedo_color = Color(0.247059, 1, 1, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 script = ExtResource("1_r6kcx")
 
-[node name="Mage" parent="." instance=ExtResource("1_23ush")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
-
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-visible = false
 mesh = SubResource("CapsuleMesh_a0cr3")
 surface_material_override/0 = SubResource("StandardMaterial3D_23ush")
 
