@@ -20,3 +20,14 @@ Verify install:
 godot --version
 git --version
 
+# To Play Game
+
+Requirements
+- 4GB Ram
+- 1G Disk Space
+- Windows 11
+
+Instructions
+- Download zip file
+- Extract zip file
+- Double clcik SynapseSpur.exe to play game
