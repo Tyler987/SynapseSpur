@@ -30,4 +30,4 @@ Requirements
 Instructions
 - Download zip file
 - Extract zip file
-- Double clcik SynapseSpur.exe to play game
+- Double click SynapseSpur.exe to play game
