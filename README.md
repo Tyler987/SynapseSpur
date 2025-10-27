@@ -19,7 +19,7 @@ Verify install:
 ```bash
 godot --version
 git --version
-'''
+```
 # To Play Game
 
 Requirements
