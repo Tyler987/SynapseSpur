@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="Capstone game"
+run/main_scene="uid://dvkwb173m0v1h"
 config/features=PackedStringArray("4.5", "Forward Plus")
 config/icon="res://icon.svg"
 

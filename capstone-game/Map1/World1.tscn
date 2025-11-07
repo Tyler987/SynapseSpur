@@ -1,0 +1,21 @@
+[gd_scene load_steps=5 format=3 uid="uid://dvkwb173m0v1h"]
+
+[ext_resource type="PackedScene" uid="uid://cw3uo0fsbetf" path="res://Character/Mage_Character.tscn" id="1_2wev1"]
+[ext_resource type="Script" uid="uid://c0e8i5qydiftj" path="res://Scripts/world_generator.gd" id="1_ne3jr"]
+[ext_resource type="PackedScene" uid="uid://dqkb6wi287xof" path="res://Map1/dirt_block.tscn.tscn" id="2_cgwiy"]
+[ext_resource type="Script" uid="uid://b5rlmlg3etg8x" path="res://Scripts/Base_Player_Movement.gd" id="4_3o7uq"]
+
+[node name="world" type="Node3D"]
+
+[node name="WorldGenerator" type="Node3D" parent="."]
+script = ExtResource("1_ne3jr")
+dirt_block_scene = ExtResource("2_cgwiy")
+chunk_size = 20
+max_height = 70
+terrain_type = "exetreme"
+render_distance = 2
+max_chunks_per_frame = 10
+
+[node name="MageCharacter" parent="." instance=ExtResource("1_2wev1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9170755, 0)
+script = ExtResource("4_3o7uq")

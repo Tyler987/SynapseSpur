@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3 uid="uid://dqkb6wi287xof"]
+
+[ext_resource type="PackedScene" uid="uid://dyi0ch38rblxr" path="res://MapResouces/low_poly_low_faces_a_1107191944_texture.glb" id="1_uqkx6"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uqkx6"]
+
+[node name="DirtBlock_tscn" type="MeshInstance3D"]
+
+[node name="low_poly_low_faces_a_1107191944_texture" parent="." instance=ExtResource("1_uqkx6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.24, 1, 0)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="low_poly_low_faces_a_1107191944_texture"]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, -0.44952393, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="low_poly_low_faces_a_1107191944_texture/StaticBody3D"]
+transform = Transform3D(11, 0, 0, 0, 11, 0, 0, 0, 11, 0, 4.5382023, 0)
+shape = SubResource("BoxShape3D_uqkx6")
