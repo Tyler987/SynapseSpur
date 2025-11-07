@@ -1,0 +1,90 @@
+[gd_scene load_steps=5 format=3 uid="uid://dlpmqjr5pvyfe"]
+
+[ext_resource type="Script" uid="uid://65q7c0sr8cng" path="res://scripts/Settings.gd" id="1_rbmmp"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_i47rn"]
+font_size = 28
+font_color = Color(0.056291588, 0.056291603, 0.056291595, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_46duy"]
+font_color = Color(0.056291588, 0.056291603, 0.056291595, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_1dggd"]
+font_color = Color(0.051970966, 0.05197096, 0.05197095, 1)
+
+[node name="Settings" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_rbmmp")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Settings" type="Label" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Settings"
+label_settings = SubResource("LabelSettings_i47rn")
+horizontal_alignment = 1
+
+[node name="VolumeRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MasterVolume" type="Label" parent="MarginContainer/VBoxContainer/VolumeRow"]
+layout_mode = 2
+text = "Master Volume"
+label_settings = SubResource("LabelSettings_46duy")
+
+[node name="VolumeSlider" type="HSlider" parent="MarginContainer/VBoxContainer/VolumeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+value = 100.0
+
+[node name="Placeholder_row" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Difficulty" type="Label" parent="MarginContainer/VBoxContainer/Placeholder_row"]
+layout_mode = 2
+text = "Difficulty"
+label_settings = SubResource("LabelSettings_1dggd")
+
+[node name="DifficultySelect" type="OptionButton" parent="MarginContainer/VBoxContainer/Placeholder_row"]
+unique_name_in_owner = true
+layout_mode = 2
+item_count = 3
+popup/item_0/text = "Easy"
+popup/item_0/id = 0
+popup/item_1/text = "Normal"
+popup/item_1/id = 1
+popup/item_2/text = "Hard"
+popup/item_2/id = 2
+
+[node name="BackButton" type="Button" parent="MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 23
+text = "Back"
