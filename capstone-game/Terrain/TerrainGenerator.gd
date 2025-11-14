@@ -6,7 +6,7 @@ class_name TerrainGenerator
 
 # TerrainGenerator.gd  — replace the generate_heightmap implementation with this
 func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig) -> PackedFloat32Array:
-	var size := cfg.chunk_size
+	var size := cfg.chunk_size + 1
 	var out := PackedFloat32Array()
 	out.resize(size * size)
 

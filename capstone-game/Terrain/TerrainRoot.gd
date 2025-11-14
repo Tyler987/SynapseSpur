@@ -18,17 +18,80 @@ func _ready() -> void:
 	add_child(generator)
 	
 	#TEMP: check array
-	create_chunk_at(0,0)
+	var chunk = create_chunk_at(0,0)
+	#create_grid(1) 
+	#debug_chunk_visual(chunk)
 	
 func create_chunk_at(cx: int, cz: int) -> Node:
 	# generate heightmap
 	var hm = generator.generate_heightmap(cx, cz, config)
-	# TEMPORARY: check map
-	var w = config.chunk_size
-	for z in range(w):
-		var row = ""
-		for x in range(w):
-			row += "%5.1f " % hm[x + z * w]
-		print(row)
 
-	return
+	var chunk: Node3D
+	if chunk_scene:
+		chunk = chunk_scene.instantiate()
+	else:
+		chunk = Chunk.new()
+	add_child(chunk)
+	chunk.set_name("chunk_%d_%d" % [cx, cz])
+	# set config on chunk (so it can compute world pos)
+	if "cfg" in chunk:
+		chunk.cfg = config
+	# position chunk
+	if "set_chunk_coords" in chunk:
+		chunk.set_chunk_coords(cx, cz)
+	# build visuals
+	if "build_from_heightmap" in chunk:
+		chunk.build_from_heightmap(hm, config)
+	return chunk
+
+# create a grid of chunks centered at (0,0)
+func create_grid(radius_in_chunks: int = 1):
+	for cz in range(-radius_in_chunks, radius_in_chunks + 1):
+		for cx in range(-radius_in_chunks, radius_in_chunks + 1):
+			create_chunk_at(cx, cz)
+
+
+# DEBUG helper: inspect the chunk node & created visual
+func debug_chunk_visual(chunk_node: Node) -> void:
+	# print children and types
+	print("--- debug_chunk_visual ---")
+	print("chunk:", chunk_node.name, "class:", chunk_node.get_class())
+
+	for c in chunk_node.get_children():
+		print(" child:", c.name, "type:", c.get_class())
+		if c is Node3D:
+			var nd := c as Node3D
+			print("  local transform origin:", nd.transform.origin)
+			print("  global origin:", nd.global_transform.origin)
+		# MeshInstance3D specifics
+		if c is MeshInstance3D:
+			var mi := c as MeshInstance3D
+			if mi.mesh:
+				print("   Mesh surface count:", mi.mesh.get_surface_count())
+				var aabb := mi.mesh.get_aabb()
+				print("   Mesh AABB (local): pos:", aabb.position, "size:", aabb.size)
+		# MultiMeshInstance3D specifics
+		if c is MultiMeshInstance3D:
+			var mmi := c as MultiMeshInstance3D
+			print("   MultiMesh instance count:", mmi.multimesh.instance_count)
+			# sample instance 0 transform if exists
+			if mmi.multimesh.instance_count > 0:
+				var t = mmi.multimesh.get_instance_transform(0)
+				print("   first instance transform origin (local):", t.origin)
+				print("   first instance global origin:", chunk_node.global_transform.xform(t.origin))
+		# StaticBody3D / Collision
+		if c is StaticBody3D:
+			print("   StaticBody3D with", c.get_child_count(), "children")
+
+	# place a bright test cube at the chunk's world origin so you can see something for sure
+	var marker = MeshInstance3D.new()
+	var bm = BoxMesh.new()
+	bm.size = Vector3(1.5, 1.5, 1.5)
+	marker.mesh = bm
+	var mmat = StandardMaterial3D.new()
+	mmat.albedo_color = Color(1.0, 0.25, 0.25)
+	marker.material_override = mmat
+	# position marker at chunk global origin
+	marker.transform = Transform3D(Basis(), chunk_node.global_transform.origin)
+	get_tree().root.add_child(marker) # put in root so it's not removed with chunk
+	print("placed visibility marker at", chunk_node.global_transform.origin)
