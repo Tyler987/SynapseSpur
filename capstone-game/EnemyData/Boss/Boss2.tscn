@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3 uid="uid://ceg46yt1e3shl"]
+
+[ext_resource type="Script" uid="uid://dkkx5xpehb48k" path="res://EnemyData/BEScripts/Boss2.gd" id="1_lhxwn"]
+[ext_resource type="PackedScene" uid="uid://c3p34nj1161a" path="res://EnemyData/Boss/Character_output.glb" id="2_twecw"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_u8hx6"]
+radius = 0.22753906
+height = 1.6386719
+
+[node name="Boss2" type="CharacterBody3D" groups=["Boss"]]
+script = ExtResource("1_lhxwn")
+
+[node name="Character_output" parent="." instance=ExtResource("2_twecw")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.017926693, 0.81933594, 0)
+shape = SubResource("CapsuleShape3D_u8hx6")
+debug_color = Color(0.9417795, 0.23544934, 0.20557171, 0.41960785)
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]

@@ -1,0 +1,138 @@
+extends Node
+class_name RoundManager
+
+@export var waves_per_round: int = 6
+@export var time_between_waves: float = 5.0
+@export var time_between_rounds: float = 10.0
+@export var map_transition_time: float = 3.0
+
+var current_round: int = 0
+var is_round_active: bool = false
+
+var enemy_spawner
+var wave_manager
+var map_manager
+var player: Node3D
+
+signal round_starting(round_number)
+signal round_started(round_number)
+signal round_completed(round_number)
+signal boss_defeated()
+signal game_over()
+signal preparing_next_round()
+signal map_changing()
+
+func _ready():
+	enemy_spawner = get_node_or_null("../EnemySpawner")
+	wave_manager = get_node_or_null("../WaveManager")
+	map_manager = get_node_or_null("../MapManager")
+	player = get_tree().get_first_node_in_group("player")
+	
+	if not enemy_spawner:
+		push_error("RoundManager: EnemySpawner not found!")
+		return
+	if not wave_manager:
+		push_error("RoundManager: WaveManager not found!")
+		return
+	if not map_manager:
+		push_error("RoundManager: MapManager not found!")
+		return
+	
+	enemy_spawner.all_enemies_defeated.connect(_on_all_enemies_defeated)
+	wave_manager.wave_completed.connect(_on_wave_completed)
+	
+	await get_tree().create_timer(2.0).timeout
+	start_round()
+
+func start_round():
+	current_round += 1
+	is_round_active = true
+	
+	emit_signal("round_starting", current_round)
+	
+	if current_round > 1:
+		emit_signal("map_changing")
+		print("\n=== GENERATING NEW MAP FOR ROUND %d ===" % current_round)
+		
+		print("Teleporting to new location...")
+		await get_tree().create_timer(map_transition_time).timeout
+		
+		map_manager.generate_new_map()
+		
+		await get_tree().create_timer(1.0).timeout
+	
+	print("\n=== ROUND %d STARTING ===" % current_round)
+	emit_signal("round_started", current_round)
+	
+	await get_tree().create_timer(1.0).timeout
+	start_next_wave()
+
+func start_next_wave():
+	var wave_number = wave_manager.get_current_wave()
+	
+	if wave_number > waves_per_round:
+		complete_round()
+		return
+	
+	var is_boss = (wave_number == waves_per_round)
+	
+	await wave_manager.start_wave(wave_number, current_round, is_boss)
+
+func _on_wave_completed(wave_number: int):
+	print("Wave %d/%d completed!" % [wave_number, waves_per_round])
+	
+	if wave_number == waves_per_round:
+		emit_signal("boss_defeated")
+		complete_round()
+	else:
+		print("Next wave in %.1f seconds..." % time_between_waves)
+		await get_tree().create_timer(time_between_waves).timeout
+		
+		wave_manager.current_wave += 1
+		
+		start_next_wave()
+
+func _on_all_enemies_defeated():
+	if wave_manager.is_wave_active():
+		wave_manager.complete_wave()
+
+func complete_round():
+	is_round_active = false
+	
+	print("\n=== ROUND %d COMPLETED! ===" % current_round)
+	emit_signal("round_completed", current_round)
+	
+	emit_signal("preparing_next_round")
+	print("Preparing next round...")
+	print("New map will be generated in %.1f seconds..." % time_between_rounds)
+	
+	wave_manager.current_wave = 1
+	
+	await get_tree().create_timer(time_between_rounds).timeout
+	
+	start_round()
+
+func get_current_round() -> int:
+	return current_round
+
+func get_current_wave() -> int:
+	return wave_manager.get_current_wave()
+
+func get_total_waves() -> int:
+	return waves_per_round
+
+func get_wave_progress() -> String:
+	return "Round %d - Wave %d/%d" % [current_round, wave_manager.get_current_wave(), waves_per_round]
+
+func get_enemies_remaining() -> int:
+	return enemy_spawner.get_active_enemy_count()
+
+func get_current_map_index() -> int:
+	return map_manager.get_current_map_index()
+
+func end_game():
+	is_round_active = false
+	wave_manager.fail_wave()
+	enemy_spawner.clear_all_enemies()
+	emit_signal("game_over")
+	print("\n=== GAME OVER ===")

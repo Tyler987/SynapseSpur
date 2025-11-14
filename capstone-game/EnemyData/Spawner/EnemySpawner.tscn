@@ -1,0 +1,14 @@
+[gd_scene load_steps=8 format=3 uid="uid://dkoqwlmt2go8v"]
+
+[ext_resource type="Script" uid="uid://cxdjnifd7mnae" path="res://EnemyData/BEScripts/EnemySpawner.gd" id="1_1776i"]
+[ext_resource type="PackedScene" uid="uid://cuqbbdsqn62go" path="res://EnemyData/Enemies/Enemy1.tscn" id="2_4amt5"]
+[ext_resource type="PackedScene" uid="uid://dreptcylvf5i8" path="res://EnemyData/Enemies/Enemy2.tscn" id="3_yga4u"]
+[ext_resource type="PackedScene" uid="uid://ccw4bwprl0g5y" path="res://EnemyData/Enemies/Enemy3.tscn" id="4_ono7q"]
+[ext_resource type="PackedScene" uid="uid://b7vq1jad12dqu" path="res://EnemyData/Enemies/Enemy4.tscn" id="5_j4h5o"]
+[ext_resource type="PackedScene" uid="uid://3cbr87vytpjn" path="res://EnemyData/Boss/Boss1.tscn" id="6_ovf40"]
+[ext_resource type="PackedScene" uid="uid://ceg46yt1e3shl" path="res://EnemyData/Boss/Boss2.tscn" id="7_urwpj"]
+
+[node name="EnemySpawner" type="Node3D"]
+script = ExtResource("1_1776i")
+enemy_scenes = Array[PackedScene]([ExtResource("2_4amt5"), ExtResource("3_yga4u"), ExtResource("4_ono7q"), ExtResource("5_j4h5o")])
+boss_scenes = Array[PackedScene]([ExtResource("6_ovf40"), ExtResource("7_urwpj")])
