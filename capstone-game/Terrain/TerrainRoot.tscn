@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://dllixvrbmjh2t"]
+
+[ext_resource type="Script" uid="uid://ka21q0utm8ls" path="res://Terrain/TerrainRoot.gd" id="1_biebg"]
+
+[node name="TerrainRoot" type="Node3D"]
+script = ExtResource("1_biebg")
