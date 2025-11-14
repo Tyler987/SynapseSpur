@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://d3hrpolbp1rsy"]
+
+[ext_resource type="Script" uid="uid://oc2wkvlxu4i2" path="res://Terrain/chunk.gd" id="1_os82u"]
+
+[node name="Node3D" type="Node3D"]
+script = ExtResource("1_os82u")

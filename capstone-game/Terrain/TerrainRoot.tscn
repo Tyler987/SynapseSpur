@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3 uid="uid://dllixvrbmjh2t"]
+
+[ext_resource type="Script" uid="uid://ka21q0utm8ls" path="res://Terrain/TerrainRoot.gd" id="1_biebg"]
+[ext_resource type="PackedScene" uid="uid://coch85lc7wt01" path="res://Character/Base_Player.tscn" id="2_t2dje"]
+
+[node name="TerrainRoot" type="Node3D"]
+script = ExtResource("1_biebg")
+
+[node name="BasePlayer" parent="." instance=ExtResource("2_t2dje")]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.59150475, 0.5292382, -0.60830015, -0.3689532, 0.8484733, 0.37942937, 0.7169349, 0, 0.6971401, -37.3179, 23.239573, 0)
