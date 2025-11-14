@@ -18,6 +18,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.511267, 0, 0.826517)
 [node name="Terrain" parent="." instance=ExtResource("3_1n0d2")]
 
 [node name="BasePlayer" parent="." instance=ExtResource("4_y5hus")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0782139, 0)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.809017, -0.47552827, 0.3454915, 0, 0.58778524, 0.809017, -0.58778524, -0.65450853, 0.47552827, 613.2211, 117.19583, 0)

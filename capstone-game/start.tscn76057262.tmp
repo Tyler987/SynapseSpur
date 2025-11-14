@@ -1,0 +1,26 @@
+[gd_scene load_steps=7 format=3 uid="uid://1bfvcjwlvxev"]
+
+[ext_resource type="PackedScene" uid="uid://4rh5nkf8qt0v" path="res://baseplate.tscn" id="1_0x1y2"]
+[ext_resource type="Script" uid="uid://dtj83h0cbl5q7" path="res://main.gd" id="1_oiuna"]
+[ext_resource type="PackedScene" uid="uid://bpylbupyvp3e2" path="res://flower.tscn" id="2_qn1rc"]
+[ext_resource type="PackedScene" uid="uid://dllixvrbmjh2t" path="res://Terrain/Terrain.tscn" id="3_1n0d2"]
+[ext_resource type="PackedScene" uid="uid://coch85lc7wt01" path="res://Character/Base_Player.tscn" id="4_y5hus"]
+[ext_resource type="PackedScene" uid="uid://c3ae5syh6axsp" path="res://scenes/PauseMenu.tscn" id="6_4a3qj"]
+
+[node name="Node3D" type="Node3D"]
+script = ExtResource("1_oiuna")
+
+[node name="Baseplate" parent="." instance=ExtResource("1_0x1y2")]
+
+[node name="Flower" parent="." instance=ExtResource("2_qn1rc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.511267, 0, 0.826517)
+
+[node name="Terrain" parent="." instance=ExtResource("3_1n0d2")]
+
+[node name="BasePlayer" parent="." instance=ExtResource("4_y5hus")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0782139, 0)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.809017, -0.47552827, 0.3454915, 0, 0.58778524, 0.809017, -0.58778524, -0.65450853, 0.47552827, 613.2211, 117.19583, 0)
+
+[node name="PauseMenu" parent="." instance=ExtResource("6_4a3qj")]
