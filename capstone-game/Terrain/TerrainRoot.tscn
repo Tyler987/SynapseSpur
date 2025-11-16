@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://pg1bedpfu7y4"]
+[gd_scene load_steps=3 format=3 uid="uid://dllixvrbmjh2t"]
 
-[ext_resource type="Script" path="res://Terrain/TerrainRoot.gd" id="1_biebg"]
+[ext_resource type="Script" uid="uid://ka21q0utm8ls" path="res://Terrain/TerrainRoot.gd" id="1_biebg"]
 [ext_resource type="PackedScene" uid="uid://coch85lc7wt01" path="res://Character/Base_Player.tscn" id="2_t2dje"]
 
 [node name="TerrainRoot" type="Node3D"]

@@ -12,7 +12,7 @@ var has_spawned = false
 
 func _ready():
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
-	global_position.y = 150
+	global_position.y = 10
 	await get_tree().create_timer(0.8).timeout
 	
 	var world_gen = get_node_or_null("../WorldGenerator")
@@ -54,7 +54,7 @@ func _input(event):
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		camera_arm.rotate_x(-event.relative.y * mouse_sensitivity)
-		camera_arm.rotation.x = clamp(camera_arm.rotation.x, deg_to_rad(-30), deg_to_rad(60))
+		#camera_arm.rotation.x = clamp(camera_arm.rotation.x, deg_to_rad(-30), deg_to_rad(60))
 	
 	if event.is_action_pressed("ui_cancel"):
 		if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
