@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ctl8ui18si64h"
-path="res://.godot/imported/base_basic_shaded.glb-6ff304588645325624afc8cce46d72ca.scn"
+uid="uid://c3p34nj1161a"
+path="res://.godot/imported/Character_output.glb-a1d261699eafc79944cb4333af68902f.scn"
 
 [deps]
 
-source_file="res://EnemyData/BossGolem/base_basic_shaded.glb"
-dest_files=["res://.godot/imported/base_basic_shaded.glb-6ff304588645325624afc8cce46d72ca.scn"]
+source_file="res://EnemyData/Boss/Character_output.glb"
+dest_files=["res://.godot/imported/Character_output.glb-a1d261699eafc79944cb4333af68902f.scn"]
 
 [params]
 

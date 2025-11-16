@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3 uid="uid://bj5bagfjbh1"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5ky50"]
+uv1_triplanar_sharpness = 6.2766724
+
+[sub_resource type="BoxMesh" id="BoxMesh_vwko8"]
+material = SubResource("StandardMaterial3D_5ky50")
+
+[node name="NewTile" type="Node3D"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_vwko8")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="MeshInstance3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MeshInstance3D/StaticBody3D"]

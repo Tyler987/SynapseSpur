@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbur0q4p387t6"
-path.s3tc="res://.godot/imported/base_basic_shaded_shaded.png-86bb1f888ca8a29ab951031fcf3bdfa2.s3tc.ctex"
+uid="uid://dkfg4uxomyy05"
+path.s3tc="res://.godot/imported/Animation_Running_withSkin_texture_0.png-944691adde1f4edbfc4704e1f90812b7.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "425c5cdfd9b0d69c8a99f58d39753e4c"
+"md5": "ed1d8a83e6cb406e5b22e47ef1a5758e"
 }
 
 [deps]
 
-source_file="res://EnemyData/BossGolem/base_basic_shaded_shaded.png"
-dest_files=["res://.godot/imported/base_basic_shaded_shaded.png-86bb1f888ca8a29ab951031fcf3bdfa2.s3tc.ctex"]
+source_file="res://EnemyData/Boss/Animation_Running_withSkin_texture_0.png"
+dest_files=["res://.godot/imported/Animation_Running_withSkin_texture_0.png-944691adde1f4edbfc4704e1f90812b7.s3tc.ctex"]
 
 [params]
 

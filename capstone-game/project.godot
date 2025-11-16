@@ -19,6 +19,12 @@ config/icon="res://icon.svg"
 
 project/assembly_name="Capstone game"
 
+[global_group]
+
+Boss=""
+Enemy=""
+Player=""
+
 [input]
 
 move_forward={

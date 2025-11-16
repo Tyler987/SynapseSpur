@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://c86gcx5ico4lh"]
+
+[ext_resource type="Script" uid="uid://b16f1gja4qxvk" path="res://EnemyData/BEScripts/RoundManager.gd" id="1_1fu53"]
+
+[node name="RoundManager" type="Node"]
+script = ExtResource("1_1fu53")

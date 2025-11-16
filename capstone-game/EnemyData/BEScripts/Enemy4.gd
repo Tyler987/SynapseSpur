@@ -1,0 +1,38 @@
+extends Enemy
+
+@export var explosion_radius: float = 5.0
+@export var explosion_damage: float = 30.0
+
+func _ready():
+	base_health = 50.0
+	base_damage = 5.0
+	base_speed = 5.0
+	attack_range = 1.5
+	experience_value = 10
+	
+	super._ready()
+
+func attack_player():
+	explode()
+
+func take_damage(damage: float):
+	super.take_damage(damage)
+	
+	if current_health <= max_health * 0.2 and not is_dead:
+		explode()
+
+func explode():
+	if is_dead:
+		return
+	
+	is_dead = true
+	
+	if player and global_position.distance_to(player.global_position) <= explosion_radius:
+		var damage_to_deal = explosion_damage * (current_damage / base_damage)
+		emit_signal("enemy_damaged_player", damage_to_deal)
+		
+	emit_signal("enemy_died", self, experience_value)
+	queue_free()
+
+func get_enemy_type() -> String:
+	return "Exploder"

@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3 uid="uid://5d1rk0hcbull"]
+
+[ext_resource type="Script" uid="uid://c0e8i5qydiftj" path="res://Scripts/world_generator.gd" id="1_l23iw"]
+[ext_resource type="PackedScene" uid="uid://dqkb6wi287xof" path="res://Map1/dirt_block.tscn.tscn" id="2_2ieo5"]
+
+[node name="WorldGenerator" type="Node3D"]
+script = ExtResource("1_l23iw")
+dirt_block_scene = ExtResource("2_2ieo5")
+chunk_size = 20
+max_height = 70
+terrain_type = "exetreme"
+render_distance = 2
+max_chunks_per_frame = 10

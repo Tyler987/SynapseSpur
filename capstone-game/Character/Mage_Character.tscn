@@ -63,7 +63,7 @@ states/Locomotion/position = Vector2(399, 90)
 states/Start/position = Vector2(125, 64)
 transitions = ["Start", "Locomotion", SubResource("AnimationNodeStateMachineTransition_4as75"), "Locomotion", "End", SubResource("AnimationNodeStateMachineTransition_ghmk7")]
 
-[node name="MageCharacter" type="CharacterBody3D"]
+[node name="MageCharacter" type="CharacterBody3D" groups=["Player"]]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)

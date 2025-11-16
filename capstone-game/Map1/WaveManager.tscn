@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://dra314cacq68b"]
+
+[ext_resource type="Script" uid="uid://c4omlfns84s6s" path="res://EnemyData/BEScripts/WaveManager.gd" id="1_xat52"]
+
+[node name="WaveManager" type="Node"]
+script = ExtResource("1_xat52")

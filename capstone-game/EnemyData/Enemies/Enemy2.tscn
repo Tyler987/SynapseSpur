@@ -1,0 +1,23 @@
+[gd_scene load_steps=5 format=3 uid="uid://dreptcylvf5i8"]
+
+[ext_resource type="Script" uid="uid://ds0sjneq2pymk" path="res://EnemyData/BEScripts/Enemy2.gd" id="1_uo4a6"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_qn7i2"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_rao16"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jpc3y"]
+albedo_color = Color(0.32884806, 0.37146428, 0.9504184, 1)
+
+[node name="Enemy2" type="CharacterBody3D" groups=["Enemy"]]
+script = ExtResource("1_uo4a6")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("CapsuleShape3D_qn7i2")
+debug_color = Color(0.9417795, 0.23544934, 0.20557171, 0.41960785)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("CapsuleMesh_rao16")
+surface_material_override/0 = SubResource("StandardMaterial3D_jpc3y")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
