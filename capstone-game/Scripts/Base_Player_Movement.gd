@@ -15,6 +15,9 @@ extends CharacterBody3D
 @export var dash_timer = 0.0
 @export var dash_cooldown_timer = 0.0
 @export var dash_direction = Vector3.ZERO
+@export var maximum_mana = 10
+@export var current_mana = 0
+var mana_regen_timer := 0.0
 
 # Combat / Shooting
 @export var projectile_scene: PackedScene = preload("res://scenes/Projectiles/ice_shard_projectile.tscn")
@@ -40,6 +43,15 @@ func _ready():
 		has_spawned = true
 
 func _physics_process(delta):
+	mana_regen_timer += delta
+	while mana_regen_timer >= 1.0:
+		mana_regen_timer -= 1.0
+		if current_mana < maximum_mana:
+			current_mana += 1
+			print("Current mana:", current_mana)
+		else:
+			print("Current mana:", current_mana)
+			break
 	# Runs when the player dashes
 	if is_dashing:
 		# Decrease duration of dash
@@ -100,11 +112,20 @@ func _input(event):
 
 # shoots a projectile
 func _shoot():
-	# return if there is no projectile scene to shoot
+	# return if there is no projectile scene to shoot or insufficient mana
 	if projectile_scene == null:
 		return
-	# instantiate the projectile
+	# instantiate the projectile to inspect its mana cost
 	var projectile = projectile_scene.instantiate()
+	var mana_cost := 0
+	if projectile.has_method("get_mana_cost"):
+		mana_cost = projectile.get_mana_cost()
+		print("Mana cost: ", mana_cost)
+	if current_mana < mana_cost:
+		# not enough mana, discard projectile
+		projectile.free()
+		return
+	current_mana -= mana_cost
 	
 	# Add to scene root first
 	get_tree().current_scene.add_child(projectile)

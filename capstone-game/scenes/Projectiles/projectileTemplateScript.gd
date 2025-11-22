@@ -1,9 +1,10 @@
 extends RigidBody3D
 
 # Projectile properties
-@export var speed: float = 35.0
-@export var lifetime: float = 0.7
-@export var damage: float = 10.0
+@export var speed: float = 0.0
+@export var lifetime: float = 0.0
+@export var damage: float = 0.0
+@export var manacost: float = 0.0
 
 var direction: Vector3 = Vector3.ZERO
 var shooter: Node3D = null
@@ -31,6 +32,12 @@ func initialize(initial_shooter: Node3D, initial_direction: Vector3, initial_spe
 func _on_body_entered(_body: Node) -> void:
 	if _body == shooter:
 		return
+	onCollision(_body)
 	queue_free()
 
- 
+func onCollision(collided_body: Node) -> void:
+	# This function should be overridden in child scripts
+	pass
+
+func get_mana_cost() -> float:
+	return manacost
