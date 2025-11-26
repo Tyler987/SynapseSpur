@@ -4,7 +4,7 @@ extends Resource
 class_name TerrainConfig
 
 @export var tile_size: float = 1.0
-@export var chunk_size: int = 100
+@export var chunk_size: int = 10
 @export var height_scale: float = 8
 
 # parameters for noise

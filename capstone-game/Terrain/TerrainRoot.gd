@@ -18,8 +18,8 @@ func _ready() -> void:
 	add_child(generator)
 	
 	#TEMP: check array
-	var chunk = create_chunk_at(0,0)
-	#create_grid(1) 
+	#var chunk = create_chunk_at(0,0)
+	create_grid(5) 
 	#debug_chunk_visual(chunk)
 	
 func create_chunk_at(cx: int, cz: int) -> Node:
@@ -46,8 +46,9 @@ func create_chunk_at(cx: int, cz: int) -> Node:
 
 # create a grid of chunks centered at (0,0)
 func create_grid(radius_in_chunks: int = 1):
-	for cz in range(-radius_in_chunks, radius_in_chunks + 1):
-		for cx in range(-radius_in_chunks, radius_in_chunks + 1):
+	for cz in range(-radius_in_chunks, radius_in_chunks):
+		for cx in range(-radius_in_chunks, radius_in_chunks):
+			print("DEBUG: Creating grid at (", cz, ", ", cx, ")")
 			create_chunk_at(cx, cz)
 
 
