@@ -19,12 +19,12 @@ func _ready() -> void:
 	
 	#TEMP: check array
 	#var chunk = create_chunk_at(0,0)
-	create_grid(5) 
+	create_grid(10) 
 	#debug_chunk_visual(chunk)
 	
-func create_chunk_at(cx: int, cz: int) -> Node:
+func create_chunk_at(cx: int, cz: int, edge: Array = []) -> Node:
 	# generate heightmap
-	var hm = generator.generate_heightmap(cx, cz, config)
+	var hm = generator.generate_heightmap(cx, cz, config, edge)
 
 	var chunk: Node3D
 	if chunk_scene:
@@ -48,8 +48,18 @@ func create_chunk_at(cx: int, cz: int) -> Node:
 func create_grid(radius_in_chunks: int = 1):
 	for cz in range(-radius_in_chunks, radius_in_chunks):
 		for cx in range(-radius_in_chunks, radius_in_chunks):
-			print("DEBUG: Creating grid at (", cz, ", ", cx, ")")
-			create_chunk_at(cx, cz)
+			#print("DEBUG: Creating grid at (", cz, ", ", cx, ")")
+			var edge: Array = []
+			if cz == radius_in_chunks - 1: # top of map
+				edge.append('n')
+			if cz == -radius_in_chunks: # bottom of map
+				edge.append('s')
+			if cx == radius_in_chunks - 1: # right of map
+				edge.append('w')
+			if cx == -radius_in_chunks: # left of map
+				edge.append('e')
+
+			create_chunk_at(cx, cz, edge)
 
 
 # DEBUG helper: inspect the chunk node & created visual
