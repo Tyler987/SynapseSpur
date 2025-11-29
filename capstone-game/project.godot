@@ -19,6 +19,11 @@ config/icon="res://icon.svg"
 
 project/assembly_name="Capstone game"
 
+[filesystem]
+
+import/blender/enabled.android=true
+import/blender/enabled.web=true
+
 [global_group]
 
 Boss=""

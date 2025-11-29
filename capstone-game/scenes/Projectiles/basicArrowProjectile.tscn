@@ -1,0 +1,28 @@
+[gd_scene load_steps=6 format=3 uid="uid://dl4l1owbt1b0g"]
+
+[ext_resource type="Script" uid="uid://dsjw45lof0gfc" path="res://scenes/Projectiles/basicArrowProjectile.gd" id="1_sx2qv"]
+[ext_resource type="PackedScene" uid="uid://dsn1rc3yd8bpo" path="res://scenes/Projectiles/basicArrow.blend" id="2_vsm6k"]
+[ext_resource type="Texture2D" uid="uid://dmnigfvei3ovx" path="res://scenes/Projectiles/wood.jpg" id="6_wood"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a85iw"]
+size = Vector3(0.17004395, 0.19314575, 1.1678162)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qsnmk"]
+albedo_texture = ExtResource("6_wood")
+
+[node name="Projectile2" type="RigidBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.008759499)
+gravity_scale = 0.0
+script = ExtResource("1_sx2qv")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0037231445, 0.008743286, -0.034317017)
+shape = SubResource("BoxShape3D_a85iw")
+
+[node name="basicArrow" parent="." instance=ExtResource("2_vsm6k")]
+transform = Transform3D(0.05, 0, 0, 0, -2.1855695e-09, 0.05, 0, -0.05, -2.1855695e-09, 0.007457286, -0.005578816, -0.0198555)
+
+[node name="Cylinder" parent="basicArrow" index="0"]
+material_override = SubResource("StandardMaterial3D_qsnmk")
+
+[editable path="basicArrow"]
