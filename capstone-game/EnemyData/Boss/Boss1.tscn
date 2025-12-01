@@ -1,0 +1,27 @@
+[gd_scene load_steps=6 format=3 uid="uid://3cbr87vytpjn"]
+
+[ext_resource type="Script" uid="uid://b16aowylbslyx" path="res://EnemyData/BEScripts/Boss1.gd" id="1_iuoju"]
+[ext_resource type="PackedScene" uid="uid://cuqbbdsqn62go" path="res://EnemyData/Enemies/Enemy1.tscn" id="2_3bcxo"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_u8hx6"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_ysxof"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n0jf3"]
+albedo_color = Color(0.76645935, 0.271891, 0.24143189, 1)
+
+[node name="Boss1" type="CharacterBody3D" groups=["Boss"]]
+script = ExtResource("1_iuoju")
+minion_scene = ExtResource("2_3bcxo")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
+shape = SubResource("CapsuleShape3D_u8hx6")
+debug_color = Color(0.9417795, 0.23544934, 0.20557171, 0.41960785)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
+mesh = SubResource("CapsuleMesh_ysxof")
+surface_material_override/0 = SubResource("StandardMaterial3D_n0jf3")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
