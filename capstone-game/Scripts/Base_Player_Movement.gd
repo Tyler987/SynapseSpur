@@ -24,11 +24,17 @@ var mana_regen_timer := 0.0
 @export var projectile_speed_multiplier: float = 1.0
 @export var projectile_spawn_offset: float = 0.75
 @export var mouse_sensitivity = 0.001
+@export var fly_speed := 12.0               # horizontal fly speed
+@export var fly_vertical_speed := 8.0       # vertical climb/descent speed
+@export var fly_accel := 20.0               # smoothing for velocity changes while flying
+@export var fly_toggle_action := "fly_toggle" # add this action in InputMap
+
 @onready var camera_pivot = $CameraPivot
 @onready var camera_arm = $CameraPivot/CameraArm
 
 var gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 var has_spawned = false
+var flying = false
 
 func _ready():
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -101,9 +107,11 @@ func _input(event):
 		
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
-		camera_arm.rotate_x(-event.relative.y * mouse_sensitivity)
-		#camera_arm.rotation.x = clamp(camera_arm.rotation.x, deg_to_rad(-30), deg_to_rad(60))
-	
+		camera_arm.rotate_x(event.relative.y * mouse_sensitivity)
+		# clamp camera pitch so you don't flip over
+		camera_arm.rotation.x = clamp(camera_arm.rotation.x, deg_to_rad(-80), deg_to_rad(80))
+
+	# toggle mouse capture with Escape (existing)
 	if event.is_action_pressed("ui_cancel"):
 		if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
