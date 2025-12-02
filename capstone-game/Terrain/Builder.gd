@@ -89,7 +89,8 @@ func _build_lowpoly(hm: PackedFloat32Array, cfg: Resource) -> Dictionary:
 
 	# simple visible material (unlit) so you can see the mesh while debugging
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.648, 0.0, 0.511, 1.0)
+	#mat.albedo_color = Color(0.648, 0.0, 0.511, 1.0)
+	mat.albedo_texture = preload("res://MapResouces/low_poly_low_faces_a_1107191944_texture_0.jpg")
 	# ensure material is visible even without complicated lighting
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
