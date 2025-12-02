@@ -111,6 +111,7 @@ func _build_lowpoly(hm: PackedFloat32Array, cfg: Resource) -> Dictionary:
 
 	# Attach to a CollisionShape3D in the scene
 	if shape != null:
+		shape.backface_collision = true
 		var body = StaticBody3D.new()
 		var cs = CollisionShape3D.new()
 		cs.shape = shape
