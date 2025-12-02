@@ -1,0 +1,82 @@
+[gd_scene load_steps=11 format=3 uid="uid://4cgnfs6h5dni"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trunk"]
+top_radius = 0.15
+bottom_radius = 0.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_brown"]
+albedo_color = Color(0.4, 0.25, 0.15, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_branch1"]
+top_radius = 0.05
+bottom_radius = 0.08
+height = 1.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_branch2"]
+top_radius = 0.05
+bottom_radius = 0.08
+height = 1.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_branch3"]
+top_radius = 0.05
+bottom_radius = 0.08
+height = 0.8
+
+[sub_resource type="SphereMesh" id="SphereMesh_leaves1"]
+radius = 0.6
+height = 0.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_green"]
+albedo_color = Color(0.2, 0.6, 0.2, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_leaves2"]
+height = 0.7
+
+[sub_resource type="SphereMesh" id="SphereMesh_leaves3"]
+radius = 0.4
+height = 0.6
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_tree"]
+radius = 0.2602539
+height = 2.6922607
+
+[node name="Tree" type="Node3D"]
+
+[node name="Trunk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("CylinderMesh_trunk")
+surface_material_override/0 = SubResource("StandardMaterial3D_brown")
+
+[node name="Branch1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.707107, 0.707107, 0, -0.5, 0.5, 0.707107, 0.5, -0.5, 0.707107, 0.4, 1.6861908, -0.28630877)
+mesh = SubResource("CylinderMesh_branch1")
+surface_material_override/0 = SubResource("StandardMaterial3D_brown")
+
+[node name="Branch2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.707107, -0.707107, 0, 0.5, 0.5, 0.707107, -0.5, -0.5, 0.707107, -0.4, 1.6861908, -0.2)
+mesh = SubResource("CylinderMesh_branch2")
+surface_material_override/0 = SubResource("StandardMaterial3D_brown")
+
+[node name="Branch3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8660251, 0, 0.50000006, 0.36092842, 0.6920424, -0.62514603, -0.34602123, 0.7218569, 0.5993261, 0.035038024, 1.5346786, 0.18800968)
+mesh = SubResource("CylinderMesh_branch3")
+surface_material_override/0 = SubResource("StandardMaterial3D_brown")
+
+[node name="Leaves1" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0, 0, 1, 0.08765732, 2.3049324, 0)
+mesh = SubResource("SphereMesh_leaves1")
+surface_material_override/0 = SubResource("StandardMaterial3D_green")
+
+[node name="Leaves2" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0, 0, 1, -0.31234267, 2.0049324, 0.3)
+mesh = SubResource("SphereMesh_leaves2")
+surface_material_override/0 = SubResource("StandardMaterial3D_green")
+
+[node name="Leaves3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0, 0, 1, 0.38765734, 2.1049323, -0.2)
+mesh = SubResource("SphereMesh_leaves3")
+surface_material_override/0 = SubResource("StandardMaterial3D_green")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1370239, 0)
+shape = SubResource("CapsuleShape3D_tree")
