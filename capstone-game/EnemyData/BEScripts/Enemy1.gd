@@ -1,10 +1,11 @@
 extends Enemy
 
-# Animation references - directly like player script
+# Animation references
 @onready var animation_tree: AnimationTree = $AnimationTree
 @onready var state_machine = animation_tree.get("parameters/playback")
 
 func _ready():
+	# Set base stats for this enemy type
 	base_health = 60.0
 	base_damage = 8.0
 	base_speed = 6.0
@@ -13,7 +14,7 @@ func _ready():
 	
 	super._ready()
 	
-	# TEST: Try to play animation directly with CORRECT path
+	# Test direct animation playback
 	var anim_player = get_node_or_null("Skeleton_Warrior/AnimationPlayer")
 	if anim_player:
 		print("AnimationPlayer found, has animations: ", anim_player.get_animation_list())
@@ -38,10 +39,11 @@ func _physics_process(delta):
 	# Call parent physics first
 	super._physics_process(delta)
 	
-	# Then handle animations
+	# Handle animations
 	if state_machine:
 		update_animations()
 
+# Update animation state based on enemy state
 func update_animations():
 	if is_dead:
 		state_machine.travel("death")
@@ -52,16 +54,21 @@ func update_animations():
 	else:
 		state_machine.travel("idle")
 
+# Override parent die function to play death animation
 func die():
 	if is_dead:
 		return
 	
 	is_dead = true
 	
-	if state_machine:
-		state_machine.travel("death")
+	# Disable AnimationTree and play death animation directly
+	animation_tree.active = false
 	
-	await get_tree().create_timer(1.5).timeout
+	var anim_player = get_node_or_null("Skeleton_Warrior/AnimationPlayer")
+	if anim_player:
+		anim_player.play("Death_A")
+	
+	await get_tree().create_timer(2.0).timeout
 	
 	emit_signal("enemy_died", self, experience_value)
 	queue_free()

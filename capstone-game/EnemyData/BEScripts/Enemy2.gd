@@ -9,8 +9,6 @@ func _ready():
 	
 	super._ready()
 	
-	# Slow down animations for tank
-
 
 func get_enemy_type() -> String:
 	return "Tank"

@@ -1,16 +1,17 @@
 extends Node
 
+# Wave configuration
 @export var base_enemies_per_wave: int = 5
 @export var enemy_increase_per_wave: int = 2
 @export var boss_minion_base: int = 2
 
+# State tracking
 var current_wave: int = 1
 var total_waves: int = 6
 var is_active: bool = false
 var is_boss_wave: bool = false
 var enemies_spawned: int = 0
 var enemies_to_spawn: int = 0
-
 var enemy_spawner
 
 signal wave_starting(wave_number, total_waves, enemy_count)
@@ -24,12 +25,14 @@ func _ready():
 	if not enemy_spawner:
 		push_error("WaveManager: EnemySpawner not found!")
 
+# Start a new wave with specified parameters
 func start_wave(wave_number: int, round_number: int, is_boss: bool = false):
 	current_wave = wave_number
 	is_boss_wave = is_boss
 	is_active = true
 	enemies_spawned = 0
 	
+	# Calculate number of enemies to spawn
 	if is_boss_wave:
 		enemies_to_spawn = calculate_boss_minions(round_number)
 	else:
@@ -37,6 +40,7 @@ func start_wave(wave_number: int, round_number: int, is_boss: bool = false):
 	
 	emit_signal("wave_starting", current_wave, total_waves, enemies_to_spawn)
 	
+	# Spawn enemies based on wave type
 	if is_boss_wave:
 		await spawn_boss_wave(round_number)
 	else:
@@ -44,6 +48,7 @@ func start_wave(wave_number: int, round_number: int, is_boss: bool = false):
 	
 	emit_signal("wave_started", current_wave)
 
+# Spawn enemies for a regular wave
 func spawn_regular_wave(round_number: int):
 	print("Wave %d/%d - Spawning %d enemies" % [current_wave, total_waves, enemies_to_spawn])
 	
@@ -60,11 +65,13 @@ func spawn_regular_wave(round_number: int):
 		
 		await get_tree().create_timer(0.5).timeout
 
+# Spawn boss and minions for boss wave
 func spawn_boss_wave(round_number: int):
 	print("Boss Wave! - Round %d" % round_number)
 	
 	var boss_type = get_boss_type_for_round(round_number)
 	
+	# Spawn the boss first
 	if enemy_spawner and enemy_spawner.has_method("spawn_boss"):
 		var boss = enemy_spawner.spawn_boss(boss_type, round_number)
 		if boss:
@@ -74,6 +81,7 @@ func spawn_boss_wave(round_number: int):
 	
 	await get_tree().create_timer(1.0).timeout
 	
+	# Spawn minions after boss
 	for i in range(enemies_to_spawn):
 		if enemy_spawner and enemy_spawner.has_method("spawn_enemy"):
 			var enemy_type = randi() % 4
@@ -86,18 +94,22 @@ func spawn_boss_wave(round_number: int):
 		
 		await get_tree().create_timer(0.5).timeout
 
+# Calculate number of enemies based on wave and round
 func calculate_wave_enemies(wave_number: int, round_number: int) -> int:
 	var count = base_enemies_per_wave
 	count += (wave_number - 1) * enemy_increase_per_wave
 	count += (round_number - 1) * 3
 	return count
 
+# Calculate number of minions for boss wave
 func calculate_boss_minions(round_number: int) -> int:
 	return boss_minion_base + (round_number - 1)
 
+# Determine which boss type to spawn for this round
 func get_boss_type_for_round(round_number: int) -> int:
 	return (round_number - 1) % 2
 
+# Complete the current wave
 func complete_wave():
 	if not is_active:
 		return
@@ -106,6 +118,7 @@ func complete_wave():
 	print("Wave %d completed!" % current_wave)
 	emit_signal("wave_completed", current_wave)
 
+# Fail the current wave
 func fail_wave():
 	if not is_active:
 		return
@@ -132,3 +145,28 @@ func get_wave_progress() -> float:
 	if enemies_to_spawn == 0:
 		return 0.0
 	return float(enemies_spawned) / float(enemies_to_spawn)
+
+# DEBUG: Skip to boss wave with current round
+func skip_to_boss_wave():
+	print("=== SKIPPING TO BOSS WAVE ===")
+	
+	# Clear all current enemies
+	if enemy_spawner and enemy_spawner.has_method("clear_all_enemies"):
+		enemy_spawner.clear_all_enemies()
+	
+	# Stop current wave
+	is_active = false
+	
+	# Get current round from RoundManager
+	var round_manager = get_node_or_null("../RoundManager")
+	if round_manager == null:
+		round_manager = get_tree().get_first_node_in_group("round_manager")
+	
+	var current_round = 1
+	if round_manager and round_manager.has_method("get_current_round"):
+		current_round = round_manager.get_current_round()
+	
+	print("Starting boss wave for Round ", current_round)
+	
+	# Start boss wave (wave 6)
+	start_wave(6, current_round, true)

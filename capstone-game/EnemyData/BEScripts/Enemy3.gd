@@ -50,7 +50,7 @@ func shoot_projectile():
 	is_attacking = false
 
 func attack_player():
-	pass  # Ranged doesn't melee attack
+	pass
 
 func get_enemy_type() -> String:
 	return "Ranged"
