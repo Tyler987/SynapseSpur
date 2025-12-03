@@ -1,26 +1,37 @@
 extends Control
 
-@export_file("*.tscn") var game_scene_path := "res://start.tscn"
-@export_file("*.tscn") var settings_scene_path := "res://scenes/Settings.tscn"
+@onready var play_btn: Button      = %Play
+@onready var settings_btn: Button  = %Settings
+@onready var chars_btn: Button     = %Characters
 
-@onready var btn_start: Button = %StartGame
-@onready var btn_settings: Button = %Settings
-@onready var btn_quit: Button = %Quit
+# TODO: change these to your real scene paths
+const GAME_SCENE_PATH        := "res://scenes/start.tscn"
+const SETTINGS_SCENE_PATH    := "res://scenes/Settings.tscn"
+const CHAR_SELECT_SCENE_PATH := "res://scenes/CharacterSelection.tscn"
 
 func _ready() -> void:
-	# Focus first button for keyboard/controller users
-	btn_start.grab_focus()
+	# Connect button presses
+	play_btn.pressed.connect(_on_play_pressed)
+	settings_btn.pressed.connect(_on_settings_pressed)
+	chars_btn.pressed.connect(_on_characters_pressed)
 
-	# Connect button signals
-	btn_start.pressed.connect(_on_start_pressed)
-	btn_settings.pressed.connect(_on_settings_pressed)
-	btn_quit.pressed.connect(_on_quit_pressed)
+	# Make keyboard/controller start on the Play button
+	play_btn.grab_focus()
 
-func _on_start_pressed() -> void:
-	get_tree().change_scene_to_file(game_scene_path)
+func _on_play_pressed() -> void:
+	if ResourceLoader.exists(GAME_SCENE_PATH):
+		get_tree().change_scene_to_file(GAME_SCENE_PATH)
+	else:
+		push_warning("Game scene not found at: %s" % GAME_SCENE_PATH)
 
 func _on_settings_pressed() -> void:
-	get_tree().change_scene_to_file(settings_scene_path)
+	if ResourceLoader.exists(SETTINGS_SCENE_PATH):
+		get_tree().change_scene_to_file(SETTINGS_SCENE_PATH)
+	else:
+		push_warning("Settings scene not found at: %s" % SETTINGS_SCENE_PATH)
 
-func _on_quit_pressed() -> void:
-	get_tree().quit()
+func _on_characters_pressed() -> void:
+	if ResourceLoader.exists(CHAR_SELECT_SCENE_PATH):
+		get_tree().change_scene_to_file(CHAR_SELECT_SCENE_PATH)
+	else:
+		push_warning("Character selection scene not found at: %s" % CHAR_SELECT_SCENE_PATH)
