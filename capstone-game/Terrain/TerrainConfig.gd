@@ -4,8 +4,9 @@ extends Resource
 class_name TerrainConfig
 
 @export var tile_size: float = 1.0
-@export var chunk_size: int = 100
-@export var height_scale: float = 8
+@export var chunk_size: int = 10
+@export var height_scale: float = 4
+@export var arena_size: int = 10
 
 # parameters for noise
 @export var noise_seed: int = 0
@@ -17,3 +18,7 @@ class_name TerrainConfig
 
 # determine mode (debugging and testing)
 @export var mode: String = "lowpoly"
+
+# wall config
+@export var fraction: float = 0.5
+@export var wall_scale : float = 3

@@ -19,7 +19,7 @@ func _ready() -> void:
 	
 	#TEMP: check array
 	#var chunk = create_chunk_at(0,0)
-	create_grid(10) 
+	create_grid(config.arena_size) 
 	#debug_chunk_visual(chunk)
 	
 func create_chunk_at(cx: int, cz: int, edge: Array = []) -> Node:
