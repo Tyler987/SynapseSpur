@@ -6,6 +6,7 @@ extends CharacterBody3D
 
 @onready var animation_tree = $AnimationTree
 @onready var state_machine = animation_tree.get("parameters/playback")
+@onready var walk: AudioStreamPlayer = $Walk
 
 # Movement
 @export var speed = 5.0
@@ -135,7 +136,7 @@ func _physics_process(delta):
 			velocity.z = move_toward(velocity.z, 0, speed)
 	
 	update_animations()
-	
+	update_audio()
 	move_and_slide()
 
 func _handle_flying(delta):
@@ -156,7 +157,21 @@ func _handle_flying(delta):
 		target_velocity.y = 0
 	
 	velocity = velocity.lerp(target_velocity, fly_accel * delta)
-	
+
+func update_audio():
+	# walking tech
+	if not walk:
+		return
+	if is_dashing:
+		walk.pitch_scale = 1.2
+	else:
+		walk.pitch_scale = 1
+	if velocity.x == 0 and velocity.z == 0:
+		walk.stop()
+	else:
+		if not walk.playing:
+			walk.play()
+
 func update_animations():
 	if flying:
 		state_machine.travel("Idle")

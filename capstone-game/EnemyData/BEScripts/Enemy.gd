@@ -8,6 +8,8 @@ class_name Enemy
 @export var attack_range: float = 2.0
 @export var attack_cooldown: float = 1.0
 @export var experience_value: int = 10
+@onready var hit : AudioStreamPlayer3D = $hit
+@onready var walk: AudioStreamPlayer3D = $walk
 
 # Current stats (scaled by round/wave)
 var current_health: float
@@ -35,6 +37,10 @@ func _ready():
 	player = get_tree().get_first_node_in_group("player")
 	add_to_group("enemies")
 	print(name, " spawned with health: ", current_health)
+	
+	# Change walking sound
+	if walk:
+		walk.pitch_scale = 0.5
 
 func _physics_process(delta):
 	if is_dead or not player:
@@ -70,6 +76,12 @@ func _physics_process(delta):
 		# Move towards player
 		velocity.x = direction.x * current_speed
 		velocity.z = direction.z * current_speed
+	# Calculate if walking audio should play
+	if walk:
+		if velocity.x == 0 and velocity.y == 0:
+			walk.stop()
+		elif not walk.playing:
+			walk.play()
 	
 	move_and_slide()
 	
@@ -100,6 +112,7 @@ func attack_player():
 
 # Take damage from player attacks
 func take_damage(damage: float):
+	hit.play()
 	if is_dead:
 		return
 	
