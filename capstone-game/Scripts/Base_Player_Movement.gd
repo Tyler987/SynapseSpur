@@ -1,8 +1,11 @@
 extends CharacterBody3D
 
-# Added inputs: move_forward: w, move_backward: s, move_right: d, move_left: a, jump: SPACE, sprint: Left Shift, dash: e
-# Inputs located: profject -> project settings -> input map
+# Added inputs: move_forward: w, move_backward: s, move_right: d, move_left: a, jump: SPACE, sprint: Left Shift, dash: e, fly_toggle: F
+# Inputs located: project -> project settings -> input map
 # Press ESC to free your mouse
+
+@onready var animation_tree = $AnimationTree
+@onready var state_machine = animation_tree.get("parameters/playback")
 
 # Movement
 @export var speed = 5.0
@@ -18,6 +21,15 @@ extends CharacterBody3D
 @export var maximum_mana = 10
 @export var current_mana = 0
 var mana_regen_timer := 0.0
+var is_jumping = false
+var is_shooting = false
+
+# Flying
+@export var fly_speed := 12.0               # horizontal fly speed
+@export var fly_vertical_speed := 8.0       # vertical climb/descent speed
+@export var fly_accel := 20.0               # smoothing for velocity changes while flying
+@export var fly_toggle_action := "fly_toggle" # add this action in InputMap (F key)
+var flying = false
 
 # Combat / Shooting
 @export var projectile_scene: PackedScene = preload("res://scenes/Projectiles/ice_shard_projectile.tscn")
@@ -32,15 +44,19 @@ var has_spawned = false
 
 func _ready():
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
-	global_position.y = 10
-	await get_tree().create_timer(0.8).timeout
+	animation_tree.active = true
+
+	# Wait for terrain to generate
+	await get_tree().create_timer(1.5).timeout
 	
-	var world_gen = get_node_or_null("../WorldGenerator")
-	if world_gen:
-		var terrain_height = world_gen.get_terrain_height(global_position.x, global_position.z)
+	var map_manager = get_node_or_null("../MapManager")
+	if map_manager:
+		# Spawn high up and let physics bring us down
+		global_position.y = 100
+		var terrain_height = map_manager.get_terrain_height(global_position.x, global_position.z)
 		global_position.y = terrain_height + 5.0
-		print("Spawning player at Y=", global_position.y, " (terrain height: ", terrain_height, ")")
 		has_spawned = true
+		print("Player spawned at: ", global_position)
 
 func _physics_process(delta):
 	mana_regen_timer += delta
@@ -52,6 +68,14 @@ func _physics_process(delta):
 		else:
 			print("Current mana:", current_mana)
 			break
+	
+	# Flying mode
+	if flying:
+		_handle_flying(delta)
+		update_animations()
+		move_and_slide()
+		return
+	
 	# Runs when the player dashes
 	if is_dashing:
 		# Decrease duration of dash
@@ -67,18 +91,22 @@ func _physics_process(delta):
 		# Further code for movement should be placed in this segment.
 		# Not doing so would break the dash ability where the player can only dash when not moving
 		if has_spawned and global_position.y < -10:
-			var world_gen = get_node_or_null("../WorldGenerator")
-			if world_gen:
-				var terrain_height = world_gen.get_terrain_height(global_position.x, global_position.z)
+			var map_manager = get_node_or_null("../MapManager")
+			if map_manager:
+				var terrain_height = map_manager.get_terrain_height(global_position.x, global_position.z)
 				global_position.y = terrain_height + 10.0
 				velocity = Vector3.ZERO
-				print("Emergency respawn!")
+			print("Emergency respawn!")
 		
 		if not is_on_floor():
 			velocity.y -= gravity * delta
+		else:
+			# Reset jump flag when we land
+			is_jumping = false
 		
 		if Input.is_action_just_pressed("jump") and is_on_floor():
 			velocity.y = jump_velocity
+			is_jumping = true
 		
 		var input_dir = Input.get_vector("move_right", "move_left", "move_backward", "move_forward")
 		var direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
@@ -91,18 +119,74 @@ func _physics_process(delta):
 			velocity.x = move_toward(velocity.x, 0, speed)
 			velocity.z = move_toward(velocity.z, 0, speed)
 	
+	update_animations()
+	
 	move_and_slide()
 
+func _handle_flying(delta):
+	# Get horizontal input
+	var input_dir = Input.get_vector("move_right", "move_left", "move_backward", "move_forward")
+	var direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	
+	# Target velocity
+	var target_velocity = Vector3.ZERO
+	
+	if direction:
+		target_velocity.x = direction.x * fly_speed
+		target_velocity.z = direction.z * fly_speed
+	
+	# Vertical movement (jump to go up, crouch to go down)
+	if Input.is_action_pressed("jump"):
+		target_velocity.y = fly_vertical_speed
+	elif Input.is_action_pressed("ui_down"):  # or you can use crouch if you have it
+		target_velocity.y = -fly_vertical_speed
+	else:
+		target_velocity.y = 0
+	
+	# Smoothly interpolate to target velocity
+	velocity = velocity.lerp(target_velocity, fly_accel * delta)
+	
+func update_animations():
+	if flying:
+		# You can add flying animation here if you have one
+		state_machine.travel("Idle")  # or a flying animation
+	elif is_shooting:
+		state_machine.travel("Spellcast_Shoot")
+	elif is_dashing:
+		state_machine.travel("Dodge_Forward")
+	elif is_jumping:
+		state_machine.travel("Jump_Full_Long")
+	else:
+		var input_dir = Input.get_vector("move_right", "move_left", "move_backward", "move_forward")
+		
+		if input_dir.length() > 0.1:
+			if Input.is_action_pressed("sprint"):
+				state_machine.travel("Running_A")
+			else:
+				state_machine.travel("Walking_A")
+		else:
+			state_machine.travel("Idle")
+			
 func _input(event):
-	if event.is_action_pressed("dash") and dash_cooldown_timer == 0 and not is_dashing:
+	# Toggle flying
+	if event.is_action_pressed(fly_toggle_action):
+		flying = !flying
+		if flying:
+			velocity.y = 0  # Stop falling when entering fly mode
+			print("Flying enabled")
+		else:
+			print("Flying disabled")
+	
+	if event.is_action_pressed("dash") and dash_cooldown_timer == 0 and not is_dashing and not flying:
 		_start_dash()
 	if event.is_action_pressed("shoot"):
 		_shoot()
 		
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
-		camera_arm.rotate_x(-event.relative.y * mouse_sensitivity)
-		#camera_arm.rotation.x = clamp(camera_arm.rotation.x, deg_to_rad(-30), deg_to_rad(60))
+		camera_arm.rotate_x(event.relative.y * mouse_sensitivity)
+		# Clamp camera pitch so you don't flip over
+		camera_arm.rotation.x = clamp(camera_arm.rotation.x, deg_to_rad(-80), deg_to_rad(80))
 	
 	if event.is_action_pressed("ui_cancel"):
 		if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
@@ -127,6 +211,10 @@ func _shoot():
 		return
 	current_mana -= mana_cost
 	
+	# Start shooting animation
+	is_shooting = true
+	state_machine.travel("Spellcast_Shoot")
+	
 	# Add to scene root first
 	get_tree().current_scene.add_child(projectile)
 	
@@ -143,6 +231,10 @@ func _shoot():
 		# All projectiles will have "projectile.speed * projectile_speed_multiplier" when being instantiated
 		# this takes various projectile speeds into account along with the players current projectile speed stat
 		projectile.initialize(self, dir, projectile.speed * projectile_speed_multiplier)
+	
+	# Wait for animation to finish (adjust time as needed based on your animation length)
+	await get_tree().create_timer(0.5).timeout
+	is_shooting = false
 
 # runs when the player starts to dash
 func _start_dash():

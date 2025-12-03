@@ -11,7 +11,14 @@ func build_from_heightmap(heightmap: PackedFloat32Array, cfg: TerrainConfig) -> 
 	
 # robust lowpoly builder replacement for Builder.gd
 func _build_lowpoly(hm: PackedFloat32Array, cfg: Resource) -> Dictionary:
-	var size := int(cfg.chunk_size) + 1
+	var size := int(cfg.chunk_size)
+	# sanity check
+	var expected_len := size * size
+	if hm.size() != expected_len:
+		push_error("Builder: heightmap length mismatch. expected %d but got %d (cfg.chunk_size=%d)" % [expected_len, hm.size(), cfg.chunk_size])
+		# return an empty MeshInstance3D and no collision so caller doesn't crash
+		var empty_mi = MeshInstance3D.new()
+		return {"visual": empty_mi, "collision_shape": null}
 	var tile := float(cfg.tile_size)
 
 	var verts := PackedVector3Array()
@@ -50,7 +57,7 @@ func _build_lowpoly(hm: PackedFloat32Array, cfg: Resource) -> Dictionary:
 			vi += 3
 
 	# debug: make sure we produced data
-	print("LOWPOLY builder debug: verts:", verts.size(), "normals:", normals.size(), "uvs:", uvs.size(), "indices:", idxs.size())
+	#print("LOWPOLY builder debug: verts:", verts.size(), "normals:", normals.size(), "uvs:", uvs.size(), "indices:", idxs.size())
 	if verts.size() == 0 or idxs.size() == 0:
 		push_error("Builder: no geometry generated for chunk (size=%d). Check chunk_size and heightmap contents." % size)
 		# return an empty MeshInstance3D so caller still gets a Node3D

@@ -1,5 +1,6 @@
 extends CharacterBody3D
 class_name Enemy
+
 @export var base_health: float = 100.0
 @export var base_damage: float = 10.0
 @export var base_speed: float = 3.0
@@ -11,7 +12,6 @@ var current_health: float
 var max_health: float
 var current_damage: float
 var current_speed: float
-
 var player: Node3D
 var is_attacking: bool = false
 var can_attack: bool = true
@@ -27,8 +27,8 @@ func _ready():
 	current_speed = base_speed
 	
 	player = get_tree().get_first_node_in_group("player")
-	
 	add_to_group("enemies")
+	print(name, " spawned with health: ", current_health)
 
 func _physics_process(delta):
 	if is_dead or not player:
@@ -39,19 +39,41 @@ func _physics_process(delta):
 	
 	var distance_to_player = global_position.distance_to(player.global_position)
 	
-	if distance_to_player <= attack_range:
+	# Don't move at all while attacking
+	if is_attacking:
+		velocity.x = 0
+		velocity.z = 0
+		# Still apply gravity
+		if not is_on_floor():
+			velocity.y -= 9.8 * delta
+	elif distance_to_player <= attack_range:
+		velocity.x = 0
+		velocity.z = 0
+		
 		if can_attack:
 			attack_player()
 	else:
-		velocity.x = direction.x * current_speed
-		velocity.z = direction.z * current_speed
-		
+		# Apply gravity
 		if not is_on_floor():
 			velocity.y -= 9.8 * delta
+		else:
+			# Only jump if stuck AND player is far away (not blocking us)
+			if velocity.length() < 0.5 and distance_to_player > attack_range * 2.5:
+				velocity.y = 6.0
 		
-		move_and_slide()
-		
-		look_at(player.global_position, Vector3.UP)
+		# Move towards player
+		velocity.x = direction.x * current_speed
+		velocity.z = direction.z * current_speed
+	
+	move_and_slide()
+	
+	# Look at player - but only if they're not directly above/below
+	var horizontal_direction = player.global_position - global_position
+	horizontal_direction.y = 0
+	
+	if horizontal_direction.length() > 0.1:
+		var target_position = global_position + horizontal_direction
+		look_at(target_position, Vector3.UP)
 		rotation.x = 0
 		rotation.z = 0
 
@@ -74,21 +96,19 @@ func take_damage(damage: float):
 	
 	current_health -= damage
 	
-	flash_damage()
-	
 	if current_health <= 0:
 		die()
-
-func flash_damage():
-	pass
 
 func die():
 	if is_dead:
 		return
 	
 	is_dead = true
-	emit_signal("enemy_died", self, experience_value)
 	
+	# Wait a bit before removing
+	await get_tree().create_timer(1.5).timeout
+	
+	emit_signal("enemy_died", self, experience_value)
 	queue_free()
 
 func scale_stats(round_num: int, wave: int):

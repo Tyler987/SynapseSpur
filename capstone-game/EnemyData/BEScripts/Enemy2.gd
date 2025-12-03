@@ -8,6 +8,9 @@ func _ready():
 	experience_value = 15
 	
 	super._ready()
+	
+	# Slow down animations for tank
+
 
 func get_enemy_type() -> String:
 	return "Tank"

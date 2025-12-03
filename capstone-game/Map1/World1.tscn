@@ -1,11 +1,11 @@
 [gd_scene load_steps=7 format=3 uid="uid://dvkwb173m0v1h"]
 
 [ext_resource type="PackedScene" uid="uid://cw3uo0fsbetf" path="res://Character/Mage_Character.tscn" id="1_2wev1"]
-[ext_resource type="PackedScene" uid="uid://dkoqwlmt2go8v" path="res://EnemyData/Spawner/EnemySpawner.tscn" id="1_p5gvv"]
+[ext_resource type="PackedScene" uid="uid://diakuqnurwdt3" path="res://EnemyData/Spawner/EnemySpawner.tscn" id="1_p5gvv"]
 [ext_resource type="Script" uid="uid://b5rlmlg3etg8x" path="res://Scripts/Base_Player_Movement.gd" id="4_3o7uq"]
-[ext_resource type="PackedScene" uid="uid://c86gcx5ico4lh" path="res://Map1/RoundManager.tscn" id="6_6lpfo"]
-[ext_resource type="PackedScene" uid="uid://dra314cacq68b" path="res://Map1/WaveManager.tscn" id="7_6lpfo"]
-[ext_resource type="PackedScene" uid="uid://ihl71em0tx1c" path="res://Map1/MapManager.tscn" id="8_53fhs"]
+[ext_resource type="PackedScene" path="res://Map1/RoundManager.tscn" id="6_6lpfo"]
+[ext_resource type="PackedScene" path="res://Map1/WaveManager.tscn" id="7_6lpfo"]
+[ext_resource type="PackedScene" uid="uid://nhjsvbgeuwy7" path="res://Map1/MapManager.tscn" id="8_53fhs"]
 
 [node name="world" type="Node3D" groups=["Boss", "Enemy", "Player"]]
 
@@ -13,7 +13,7 @@
 spawn_height_offset = 100.0
 max_spawn_attempts = 100
 
-[node name="MageCharacter" parent="." instance=ExtResource("1_2wev1")]
+[node name="MageCharacter" parent="." groups=["player"] instance=ExtResource("1_2wev1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9170755, 0)
 script = ExtResource("4_3o7uq")
 
