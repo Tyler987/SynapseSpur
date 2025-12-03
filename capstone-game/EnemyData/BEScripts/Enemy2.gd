@@ -8,6 +8,7 @@ func _ready():
 	experience_value = 15
 	
 	super._ready()
+	
 
 func get_enemy_type() -> String:
 	return "Tank"

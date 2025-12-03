@@ -1,4 +1,4 @@
-[gd_resource type="StandardMaterial3D" format=3 uid="uid://cqoduuo8mox7e"]
+[gd_resource type="StandardMaterial3D" load_steps=0 format=3 uid="uid://cqoduuo8mox7e"]
 
 [resource]
 resource_name = "Material.003"
