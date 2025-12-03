@@ -10,6 +10,7 @@ class_name Enemy
 @export var experience_value: int = 10
 @onready var hit : AudioStreamPlayer3D = $hit
 @onready var walk: AudioStreamPlayer3D = $walk
+@onready var die_sound: AudioStreamPlayer3D = $die
 
 # Current stats (scaled by round/wave)
 var current_health: float
@@ -22,6 +23,9 @@ var player: Node3D
 var is_attacking: bool = false
 var can_attack: bool = true
 var is_dead: bool = false
+
+# audio assistance
+var die_sound_played = false
 
 signal enemy_died(enemy, exp_value)
 signal enemy_damaged_player(damage)
@@ -76,13 +80,8 @@ func _physics_process(delta):
 		# Move towards player
 		velocity.x = direction.x * current_speed
 		velocity.z = direction.z * current_speed
-	# Calculate if walking audio should play
-	if walk:
-		if velocity.x == 0 and velocity.y == 0:
-			walk.stop()
-		elif not walk.playing:
-			walk.play()
-	
+
+	update_audio()
 	move_and_slide()
 	
 	# Look at player horizontally
@@ -94,6 +93,16 @@ func _physics_process(delta):
 		look_at(target_position, Vector3.UP)
 		rotation.x = 0
 		rotation.z = 0
+
+func update_audio():
+	# currently only used for walking for efficiency
+	if not walk or not die_sound:
+		print("no proper audio!")
+		return
+	if velocity.x == 0 and velocity.y == 0:
+		walk.stop()
+	elif not walk.playing:
+		walk.play()
 
 # Attack the player and deal damage
 func attack_player():
@@ -112,13 +121,14 @@ func attack_player():
 
 # Take damage from player attacks
 func take_damage(damage: float):
-	hit.play()
 	if is_dead:
 		return
 	
+	hit.play()
 	current_health -= damage
 	
 	if current_health <= 0:
+		die_sound.play()
 		die()
 
 # Handle enemy death
