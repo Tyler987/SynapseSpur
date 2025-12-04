@@ -20,7 +20,7 @@ extends CharacterBody3D
 var mana_regen_timer := 0.0
 
 # Combat / Shooting
-@export var projectile_scene: PackedScene = preload("res://scenes/Projectiles/explosiveArrowProjectile.tscn")
+@export var projectile_scene: PackedScene = preload("res://scenes/Projectiles/explosiveArrow/explosiveArrowProjectile.tscn")
 @export var projectile_speed_multiplier: float = 1.0
 @export var projectile_spawn_offset: float = 0.75
 @export var mouse_sensitivity = 0.001
