@@ -3,6 +3,8 @@ extends Enemy
 # Animation references
 @onready var animation_tree: AnimationTree = $AnimationTree
 @onready var state_machine = animation_tree.get("parameters/playback")
+@export var attack_damage: int = 15
+
 
 func _ready():
 	# Set base stats for this enemy type
@@ -34,6 +36,8 @@ func _ready():
 			print("Started at state: ", state_machine.get_current_node())
 		else:
 			print("ERROR: state_machine is null!")
+			
+	player = get_tree().get_first_node_in_group("player")
 
 func _physics_process(delta):
 	# Call parent physics first
@@ -42,6 +46,11 @@ func _physics_process(delta):
 	# Handle animations
 	if state_machine:
 		update_animations()
+		
+	if player and not is_attacking:
+		var distance = global_position.distance_to(player.global_position)
+		if distance <= attack_range and can_attack:
+			attack_player()
 
 # Update animation state based on enemy state
 func update_animations():
@@ -61,6 +70,10 @@ func die():
 	
 	is_dead = true
 	
+	# Drop healing orb BEFORE playing death animation
+	if drop_healing_orb and healing_orb_scene:
+		spawn_healing_orb()
+	
 	# Disable AnimationTree and play death animation directly
 	animation_tree.active = false
 	
@@ -75,3 +88,21 @@ func die():
 
 func get_enemy_type() -> String:
 	return "Fast"
+	
+	
+func attack_player():
+	is_attacking = true
+	can_attack = false
+	
+	# Play attack animation
+	state_machine.travel("attack")
+	
+	await get_tree().create_timer(0.5).timeout
+	if player and global_position.distance_to(player.global_position) <= attack_range:
+		player.take_damage(attack_damage, self)
+
+	await get_tree().create_timer(0.5).timeout
+	is_attacking = false
+
+	await get_tree().create_timer(attack_cooldown).timeout
+	can_attack = true

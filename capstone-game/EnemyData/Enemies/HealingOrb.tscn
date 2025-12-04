@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3 uid="uid://bltgjwwp44atd"]
+
+[ext_resource type="Script" uid="uid://dyu7d8xm0kiiy" path="res://EnemyData/BEScripts/HealingOrb.gd" id="1_coudf"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_f82hl"]
+radius = 0.3
+height = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ur6tg"]
+albedo_color = Color(0, 1, 0.25490198, 1)
+emission_enabled = true
+emission = Color(0, 1, 0, 1)
+emission_energy_multiplier = 14.1
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_62epg"]
+
+[node name="HealingOrb" type="Area3D"]
+script = ExtResource("1_coudf")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_f82hl")
+surface_material_override/0 = SubResource("StandardMaterial3D_ur6tg")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_62epg")

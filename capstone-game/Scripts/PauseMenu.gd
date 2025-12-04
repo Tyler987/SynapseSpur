@@ -30,9 +30,7 @@ func _on_resume_pressed() -> void:
 	close_pause_menu()
 
 func _on_settings_pressed() -> void:
-	# Optional behavior:
-	# - unpause and go to Settings scene
-	# OR keep paused and change scene
+
 	get_tree().paused = false
 	get_tree().change_scene_to_file(settings_scene_path)
 

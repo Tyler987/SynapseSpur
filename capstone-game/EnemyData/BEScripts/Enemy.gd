@@ -1,12 +1,15 @@
 extends CharacterBody3D
 class_name Enemy
 
+@export var healing_orb_scene: PackedScene = preload("res://EnemyData/Enemies/HealingOrb.tscn")
+@export var drop_healing_orb: bool = true
+
 # Base stats for the enemy
 @export var base_health: float = 100.0
 @export var base_damage: float = 10.0
-@export var base_speed: float = 3.0
+@export var base_speed: float = 4.0
 @export var attack_range: float = 2.0
-@export var attack_cooldown: float = 1.0
+@export var attack_cooldown: float = 0.5
 @export var experience_value: int = 10
 
 # Current stats (scaled by round/wave)
@@ -115,6 +118,10 @@ func die():
 	
 	is_dead = true
 	
+	# Drop healing orb
+	if drop_healing_orb and healing_orb_scene:
+		spawn_healing_orb()
+	
 	# Wait before removing from scene
 	await get_tree().create_timer(1.5).timeout
 	
@@ -136,3 +143,11 @@ func scale_stats(round_num: int, wave: int):
 
 func get_enemy_type() -> String:
 	return "Basic"
+
+func spawn_healing_orb():
+	if not healing_orb_scene:
+		return
+	
+	var orb = healing_orb_scene.instantiate()
+	get_tree().current_scene.add_child(orb)
+	orb.global_position = global_position
