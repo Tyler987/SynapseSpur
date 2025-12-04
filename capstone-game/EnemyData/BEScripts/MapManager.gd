@@ -47,7 +47,7 @@ func generate_new_map():
 	
 	generate_chunks_around_position(spawn_pos)
 	
-	print("Generated new map" % [current_map_index, current_map_seed])
+	print("Generated new map %d with seed %d" % [current_map_index, current_map_seed])
 	emit_signal("map_generated", current_map_index)
 
 func setup_noise_for_map(map_index: int):
@@ -145,42 +145,31 @@ func generate_chunk(chunk_x: int, chunk_z: int):
 					block.position = Vector3(world_x, y, world_z)
 					chunk.add_child(block)
 	
-	create_chunk_collision(chunk, chunk_x, chunk_z)
+	# REMOVED: create_chunk_collision(chunk, chunk_x, chunk_z)
 	loaded_chunks[chunk_coords] = chunk
 
-func create_chunk_collision(chunk: Node3D, chunk_x: int, chunk_z: int):
-	var static_body = StaticBody3D.new()
-	chunk.add_child(static_body)
-	
-	for x in range(chunk_size):
-		for z in range(chunk_size):
-			var world_x = chunk_x * chunk_size + x
-			var world_z = chunk_z * chunk_size + z
-			var height = get_terrain_height(world_x, world_z)
-			
-			var collision_shape = CollisionShape3D.new()
-			var box_shape = BoxShape3D.new()
-			box_shape.size = Vector3(1, 1, 1)
-			collision_shape.shape = box_shape
-			collision_shape.position = Vector3(world_x, height, world_z)
-			static_body.add_child(collision_shape)
-
 func is_block_visible(grid: Dictionary, pos: Vector3i) -> bool:
+	# A block is visible if it's at the top surface OR has any exposed face
 	var above = Vector3i(pos.x, pos.y + 1, pos.z)
+	
+	# Always show blocks at the surface
 	if not grid.has(above):
 		return true
 	
-	var side_neighbors = [
+	# Check all 6 neighbors (sides + below)
+	var neighbors = [
 		Vector3i(pos.x + 1, pos.y, pos.z),
 		Vector3i(pos.x - 1, pos.y, pos.z),
 		Vector3i(pos.x, pos.y, pos.z + 1),
-		Vector3i(pos.x, pos.y, pos.z - 1)
+		Vector3i(pos.x, pos.y, pos.z - 1),
+		Vector3i(pos.x, pos.y - 1, pos.z)  # Check below too
 	]
 	
-	for neighbor in side_neighbors:
+	for neighbor in neighbors:
 		if not grid.has(neighbor):
 			return true
 	
+	# If completely surrounded, don't render
 	return false
 
 func world_to_chunk_position(pos: Vector3) -> Vector2i:
