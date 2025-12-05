@@ -2,6 +2,8 @@ extends CharacterBody3D
 
 @onready var animation_tree = $AnimationTree
 @onready var state_machine = animation_tree.get("parameters/playback")
+@onready var walk: AudioStreamPlayer = $Walk
+@onready var jump: AudioStreamPlayer = $Jump
 
 # Movement
 @export var speed = 5.0
@@ -19,6 +21,7 @@ extends CharacterBody3D
 var mana_regen_timer := 0.0
 var is_jumping = false
 var is_shooting = false
+var jump_played = false
 
 @export_group("Health")
 @export var max_health: int = 100
@@ -154,6 +157,7 @@ func _physics_process(delta):
 			velocity.z = move_toward(velocity.z, 0, speed)
 	
 	update_animations()
+	update_audio()
 	move_and_slide()
 
 func _handle_flying(delta):
@@ -174,7 +178,34 @@ func _handle_flying(delta):
 		target_velocity.y = 0
 	
 	velocity = velocity.lerp(target_velocity, fly_accel * delta)
-	
+
+func update_audio():
+	# walking tech
+	if not walk:
+		print("no walking audio!")
+		return
+	if is_dashing:
+		walk.pitch_scale = 1.2
+	else:
+		walk.pitch_scale = 1
+	if velocity.x == 0 and velocity.z == 0:
+		walk.stop()
+	else:
+		if not walk.playing:
+			walk.play()
+	#jumping
+	if not jump:
+		print("no jumping audio!")
+		return
+	if is_jumping:
+		if not jump_played:
+			print("jampu!")
+			jump.play()
+			jump_played = true
+	else:
+		jump.stop()
+		jump_played = false
+
 func update_animations():
 	if flying:
 		state_machine.travel("Idle")

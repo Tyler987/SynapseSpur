@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3 uid="uid://2e0o2cwr5jgq"]
 
-[ext_resource type="Script" uid="uid://u1bcnsb82j6m" path="res://scenes/Projectiles/lightningBoltProjectile.gd" id="1_clxxb"]
+[ext_resource type="Script" uid="uid://u1bcnsb82j6m" path="res://scenes/Projectiles/lightningBolt/lightningBoltProjectile.gd" id="1_clxxb"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_a85iw"]
 

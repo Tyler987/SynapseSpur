@@ -1,7 +1,8 @@
-[gd_scene load_steps=10 format=3 uid="uid://dvkwb173m0v1h"]
+[gd_scene load_steps=9 format=3 uid="uid://dvkwb173m0v1h"]
 
 [ext_resource type="PackedScene" uid="uid://cw3uo0fsbetf" path="res://Character/Mage_Character.tscn" id="1_2wev1"]
-[ext_resource type="PackedScene" uid="uid://diakuqnurwdt3" path="res://EnemyData/Spawner/EnemySpawner.tscn" id="1_p5gvv"]
+[ext_resource type="Script" uid="uid://dbveiq21qbqs2" path="res://Scripts/World1.gd" id="1_53fhs"]
+[ext_resource type="PackedScene" uid="uid://dkoqwlmt2go8v" path="res://EnemyData/Spawner/EnemySpawner.tscn" id="1_p5gvv"]
 [ext_resource type="Script" uid="uid://b5rlmlg3etg8x" path="res://Scripts/Base_Player_Movement.gd" id="4_3o7uq"]
 [ext_resource type="PackedScene" path="res://Map1/RoundManager.tscn" id="6_6lpfo"]
 [ext_resource type="PackedScene" uid="uid://pg1bedpfu7y4" path="res://Terrain/TerrainRoot.tscn" id="6_p5gvv"]
@@ -21,6 +22,7 @@ sky = SubResource("Sky_p5gvv")
 glow_enabled = true
 
 [node name="world" type="Node3D" groups=["Boss", "Enemy", "Player"]]
+script = ExtResource("1_53fhs")
 
 [node name="EnemySpawner" parent="." instance=ExtResource("1_p5gvv")]
 spawn_height_offset = 100.0
@@ -34,7 +36,6 @@ script = ExtResource("4_3o7uq")
 
 [node name="WaveManager" parent="." instance=ExtResource("7_6lpfo")]
 
-[node name="TerrainRoot" parent="." instance=ExtResource("6_p5gvv")]
+[node name="MapManager" parent="." instance=ExtResource("8_53fhs")]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_p5gvv")
+[node name="PauseMenu" parent="." instance=ExtResource("8_tf471")]

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ddaw0m5iyq3kv"
-path="res://.godot/imported/explodingArrow.blend-0b5e14e5bd7baeac426bbba0498f301f.scn"
+uid="uid://dsn1rc3yd8bpo"
+path="res://.godot/imported/basicArrow.blend-f04748787d5c941cf434c5d4294d867f.scn"
 
 [deps]
 
-source_file="res://scenes/Projectiles/explodingArrow.blend"
-dest_files=["res://.godot/imported/explodingArrow.blend-0b5e14e5bd7baeac426bbba0498f301f.scn"]
+source_file="res://scenes/Projectiles/basicArrow/basicArrow.blend"
+dest_files=["res://.godot/imported/basicArrow.blend-f04748787d5c941cf434c5d4294d867f.scn"]
 
 [params]
 
@@ -41,8 +41,8 @@ _subresources={
 "materials": {
 "Material.001": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://scenes/Projectiles/Material.001.tres",
-"use_external/path": "uid://bdoq8epxeml4v"
+"use_external/fallback_path": "res://scenes/Projectiles/Material.008.tres",
+"use_external/path": "uid://b1fkw1jwii58h"
 },
 "Material.002": {
 "use_external/enabled": true,
@@ -51,18 +51,13 @@ _subresources={
 },
 "Material.003": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://scenes/Projectiles/Material.003.tres",
-"use_external/path": "uid://cqoduuo8mox7e"
+"use_external/fallback_path": "res://scenes/Projectiles/Material.002.tres",
+"use_external/path": "uid://b30pf2lihfnl4"
 },
-"Material.007": {
+"Material.006": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://scenes/Projectiles/Material.007.tres",
-"use_external/path": "uid://doowil3rdsfe2"
-},
-"Material.008": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://scenes/Projectiles/Material.008.tres",
-"use_external/path": "uid://b1fkw1jwii58h"
+"use_external/fallback_path": "res://scenes/Projectiles/Material.002.tres",
+"use_external/path": "uid://b30pf2lihfnl4"
 }
 }
 }
@@ -72,13 +67,13 @@ blender/nodes/punctual_lights=true
 blender/nodes/cameras=true
 blender/nodes/custom_properties=true
 blender/nodes/modifiers=1
-blender/meshes/colors=false
+blender/meshes/colors=true
 blender/meshes/uvs=true
 blender/meshes/normals=true
-blender/meshes/export_geometry_nodes_instances=false
+blender/meshes/export_geometry_nodes_instances=true
 blender/meshes/tangents=true
 blender/meshes/skins=2
-blender/meshes/export_bones_deforming_mesh_only=false
+blender/meshes/export_bones_deforming_mesh_only=true
 blender/materials/unpack_enabled=true
 blender/materials/export_materials=1
 blender/animation/limit_playback=true

@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3 uid="uid://cgtvlbvinm33q"]
 
-[ext_resource type="Script" uid="uid://c0w50bplani06" path="res://scenes/Projectiles/fireballProjectileScript.gd" id="1_w0f08"]
+[ext_resource type="Script" uid="uid://c0w50bplani06" path="res://scenes/Projectiles/fireball/fireballProjectileScript.gd" id="1_w0f08"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_a85iw"]
 

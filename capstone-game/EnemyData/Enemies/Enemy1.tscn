@@ -1,4 +1,4 @@
-[gd_scene load_steps=109 format=3 uid="uid://cuqbbdsqn62go"]
+[gd_scene load_steps=112 format=3 uid="uid://cuqbbdsqn62go"]
 
 [ext_resource type="Script" uid="uid://cpc1roox63bk2" path="res://EnemyData/BEScripts/Enemy1.gd" id="1_seeyj"]
 [ext_resource type="PackedScene" uid="uid://cpllbxo7liibd" path="res://EnemyData/Enemies/enemy1Assets/Skeleton_Warrior.glb" id="2_gisdd"]
@@ -44,6 +44,9 @@
 [ext_resource type="Animation" uid="uid://dadmc24dyrpe0" path="res://EnemyData/Enemies/enemy1Assets/EnemyAnimations/Walking_B.res" id="42_tmfox"]
 [ext_resource type="Animation" uid="uid://c2ba1x5r7x46" path="res://EnemyData/Enemies/enemy1Assets/EnemyAnimations/Walking_Backwards.res" id="43_1ltm6"]
 [ext_resource type="Animation" uid="uid://dspha0hv0o5yx" path="res://EnemyData/Enemies/enemy1Assets/EnemyAnimations/Walking_C.res" id="44_d6hd3"]
+[ext_resource type="AudioStream" uid="uid://chfm3kfpymhwl" path="res://Sound/hit.wav" id="45_0fe1a"]
+[ext_resource type="AudioStream" uid="uid://b3jbap42w04qf" path="res://Sound/walk.ogg" id="46_gm0ms"]
+[ext_resource type="AudioStream" uid="uid://dld3nlg4erx2c" path="res://Sound/monster1_die.wav" id="47_2l8ym"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_gisdd"]
 
@@ -10259,5 +10262,14 @@ transform = Transform3D(0.99972045, -1.1641532e-09, 0.02364659, -2.1921238e-05, 
 libraries = {
 &"": SubResource("AnimationLibrary_kj1kg")
 }
+
+[node name="hit" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("45_0fe1a")
+
+[node name="walk" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("46_gm0ms")
+
+[node name="die" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("47_2l8ym")
 
 [editable path="Skeleton_Warrior"]

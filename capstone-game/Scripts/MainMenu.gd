@@ -15,19 +15,24 @@ func _ready() -> void:
 	
 	play_btn.pressed.connect(_on_play_pressed)
 	settings_btn.pressed.connect(_on_settings_pressed)
-	if chars_btn:
-		chars_btn.pressed.connect(_on_characters_pressed)
-	
+	quit_btn.pressed.connect(_on_quit_pressed)
+
+	# Make keyboard/controller start on the Play button
 	play_btn.grab_focus()
 
+
 func _on_play_pressed() -> void:
-	print("Starting game")
-	get_tree().change_scene_to_file(GAME_SCENE_PATH)
+	# Go to character selection first
+	if ResourceLoader.exists(CHAR_SELECT_SCENE_PATH):
+		get_tree().change_scene_to_file(CHAR_SELECT_SCENE_PATH)
+	else:
+		push_warning("Character selection scene not found at: %s" % CHAR_SELECT_SCENE_PATH)
+
 
 func _on_settings_pressed() -> void:
 	print("Opening settings")
 	get_tree().change_scene_to_file(SETTINGS_SCENE_PATH)
 
-func _on_characters_pressed() -> void:
-	print("Opening character selection")
-	get_tree().change_scene_to_file(CHAR_SELECT_SCENE_PATH)
+
+func _on_quit_pressed() -> void:
+	get_tree().quit()

@@ -1,14 +1,14 @@
 [gd_scene load_steps=25 format=4 uid="uid://c17dligsilg07"]
 
-[ext_resource type="PackedScene" uid="uid://ddaw0m5iyq3kv" path="res://scenes/Projectiles/explodingArrow.blend" id="1_o2pli"]
+[ext_resource type="PackedScene" uid="uid://ddaw0m5iyq3kv" path="res://scenes/Projectiles/explosiveArrow/explosiveArrow.blend" id="1_o2pli"]
 [ext_resource type="Texture2D" uid="uid://dmnigfvei3ovx" path="res://scenes/Projectiles/wood.jpg" id="2_wood"]
-[ext_resource type="Material" path="res://scenes/Projectiles/Material.001.tres" id="3_3m066"]
+[ext_resource type="Material" uid="uid://bdoq8epxeml4v" path="res://scenes/Projectiles/Material.001.tres" id="3_3m066"]
 [ext_resource type="Texture2D" uid="uid://by33n2q0lwghd" path="res://scenes/Projectiles/stone.jpg" id="3_stone"]
 [ext_resource type="Texture2D" uid="uid://cyfc5mujjv8f6" path="res://scenes/Projectiles/feathers.jpg" id="4_feathers"]
-[ext_resource type="Material" path="res://scenes/Projectiles/Material.003.tres" id="5_8ri78"]
+[ext_resource type="Material" uid="uid://cqoduuo8mox7e" path="res://scenes/Projectiles/Material.003.tres" id="5_8ri78"]
 [ext_resource type="Material" uid="uid://b30pf2lihfnl4" path="res://scenes/Projectiles/Material.002.tres" id="7_p8rk8"]
 [ext_resource type="Material" uid="uid://b1fkw1jwii58h" path="res://scenes/Projectiles/Material.008.tres" id="8_rig6j"]
-[ext_resource type="Material" path="res://scenes/Projectiles/Material.007.tres" id="9_efg5f"]
+[ext_resource type="Material" uid="uid://doowil3rdsfe2" path="res://scenes/Projectiles/Material.007.tres" id="9_efg5f"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wood"]
 albedo_texture = ExtResource("2_wood")
