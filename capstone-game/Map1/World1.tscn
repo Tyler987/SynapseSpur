@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://dvkwb173m0v1h"]
+[gd_scene load_steps=13 format=3 uid="uid://dvkwb173m0v1h"]
 
 [ext_resource type="PackedScene" uid="uid://cw3uo0fsbetf" path="res://Character/Mage_Character.tscn" id="1_2wev1"]
 [ext_resource type="Script" path="res://Scripts/World1.gd" id="1_53fhs"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://pg1bedpfu7y4" path="res://Terrain/TerrainRoot.tscn" id="6_p5gvv"]
 [ext_resource type="PackedScene" path="res://Map1/WaveManager.tscn" id="7_6lpfo"]
 [ext_resource type="PackedScene" uid="uid://c3ae5syh6axsp" path="res://scenes/PauseMenu.tscn" id="8_tf471"]
+[ext_resource type="PackedScene" uid="uid://y5n7adjctky3" path="res://scenes/ControlsOverlay.tscn" id="9_tf471"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_p5gvv"]
 sky_top_color = Color(0.5724966, 0.40866333, 0.27940744, 1)
@@ -43,3 +44,5 @@ script = ExtResource("4_3o7uq")
 environment = SubResource("Environment_p5gvv")
 
 [node name="PauseMenu" parent="." instance=ExtResource("8_tf471")]
+
+[node name="ControlsOverlay" parent="." instance=ExtResource("9_tf471")]
