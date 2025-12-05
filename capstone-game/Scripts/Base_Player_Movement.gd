@@ -1,9 +1,5 @@
 extends CharacterBody3D
 
-# Added inputs: move_forward: w, move_backward: s, move_right: d, move_left: a, jump: SPACE, sprint: Left Shift, dash: e, fly_toggle: F
-# Inputs located: project -> project settings -> input map
-# Press ESC to free your mouse
-
 @onready var animation_tree = $AnimationTree
 @onready var state_machine = animation_tree.get("parameters/playback")
 @onready var walk: AudioStreamPlayer = $Walk
@@ -26,6 +22,20 @@ var mana_regen_timer := 0.0
 var is_jumping = false
 var is_shooting = false
 var jump_played = false
+
+@export_group("Health")
+@export var max_health: int = 100
+@export var current_health: int = 100
+@export var invincibility_duration: float = 1.0
+var is_invincible: bool = false
+var is_dead: bool = false
+
+signal health_changed(new_health: int, max_health: int)
+
+# Damage boost system
+var damage_multiplier: float = 1.0
+var damage_boost_timer: float = 0.0
+var has_damage_boost: bool = false
 
 # Flying
 @export var fly_speed := 12.0
@@ -52,7 +62,11 @@ func _ready():
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	animation_tree.active = true
 	
-	# FREEZE everything until ready
+	add_to_group("player")
+	
+	current_health = max_health
+	emit_signal("health_changed", current_health, max_health)
+	
 	process_mode = Node.PROCESS_MODE_DISABLED
 	
 	global_position = Vector3(0.0, 2.0, 0.0)
@@ -75,21 +89,22 @@ func _ready():
 		print("Player spawned at: ", global_position)
 		print("Terrain height at spawn: ", terrain_height)
 		
-		# UNFREEZE
 		process_mode = Node.PROCESS_MODE_INHERIT
 	else:
 		push_error("TerrainRoot not found! Cannot spawn player.")
 		process_mode = Node.PROCESS_MODE_INHERIT
 
 func _physics_process(delta):
-	# DEBUG - Print position every second
-	if Engine.get_physics_frames() % 60 == 0:
-		print("Y Position: ", global_position.y, " | Is on floor: ", is_on_floor(), " | Velocity Y: ", velocity.y)
+	if is_dead:
+		return
 	
-	# DEBUG: Check for H key press (only once per press)
+	if Engine.get_physics_frames() % 60 == 0:
+		var boost_text = " [boost: %.1fx]" % damage_multiplier if has_damage_boost else ""
+		print("Y Position: ", global_position.y, " | Health: %d/%d%s" % [current_health, max_health, boost_text])
+	
 	var h_key_currently_pressed = Input.is_key_pressed(KEY_H)
 	if h_key_currently_pressed and not h_key_pressed_last_frame:
-		print("H KEY PRESSED - Skipping to boss!")
+		print("h pressed - Skipping to boss!")
 		_skip_to_boss_wave()
 	h_key_pressed_last_frame = h_key_currently_pressed
 	
@@ -97,11 +112,15 @@ func _physics_process(delta):
 	while mana_regen_timer >= 1.0:
 		mana_regen_timer -= 1.0
 		if current_mana < maximum_mana:
-			current_mana += 1
-			print("Current mana:", current_mana)
-		else:
-			print("Current mana:", current_mana)
-			break
+			current_mana += 5
+	
+	# Handle damage boost timer
+	if has_damage_boost:
+		damage_boost_timer -= delta
+		if damage_boost_timer <= 0:
+			damage_multiplier = 1.0
+			has_damage_boost = false
+			print("Damage boost expired")
 	
 	if flying:
 		_handle_flying(delta)
@@ -217,9 +236,12 @@ func _input(event):
 		else:
 			print("Flying disabled")
 	
-	# DEBUG: Kill all enemies (G key)
 	if event.is_action_pressed("kill_all_enemies"):
 		_kill_all_enemies()
+	
+	if Input.is_action_just_pressed("ui_page_down"):
+		take_damage(10)
+		print("debug: Took 10 damage")
 	
 	if event.is_action_pressed("dash") and dash_cooldown_timer == 0 and not is_dashing and not flying:
 		_start_dash()
@@ -256,14 +278,17 @@ func _shoot():
 	get_tree().current_scene.add_child(projectile)
 	
 	var cam: Node3D = $CameraPivot/CameraArm/Camera3D
-	var origin: Vector3 = cam.global_transform.origin + (-cam.global_transform.basis.z) * projectile_spawn_offset
-	var dir: Vector3 = -cam.global_transform.basis.z
+	var shoot_direction: Vector3 = -cam.global_transform.basis.z
 	
-	projectile.global_transform.origin = origin
-	projectile.global_transform.basis = cam.global_transform.basis
+	var right_offset = global_transform.basis.x * -0.8
+	var spawn_position = global_position + Vector3(0, 1.0, 0) + right_offset + (shoot_direction * projectile_spawn_offset)
+	
+	projectile.global_transform.origin = spawn_position
+	projectile.look_at(spawn_position + shoot_direction, Vector3.UP)
 	
 	if projectile.has_method("initialize"):
-		projectile.initialize(self, dir, projectile.speed * projectile_speed_multiplier)
+		# Pass damage multiplier to projectile
+		projectile.initialize(self, shoot_direction, projectile.speed * projectile_speed_multiplier, damage_multiplier)
 	
 	await get_tree().create_timer(0.5).timeout
 	is_shooting = false
@@ -274,19 +299,87 @@ func _start_dash():
 	dash_cooldown_timer = dash_cooldown
 	
 	var horizontal_velocity = Vector3(velocity.x, 0, velocity.z)
-	print_debug("Horizontal velocity: ")
-	print_debug(horizontal_velocity)
 	if horizontal_velocity.length() > 0.1:
 		dash_direction = horizontal_velocity.normalized()
-		print_debug("True")
 	else:
-		dash_direction = transform.basis.z.normalized()
-		print_debug("false")
+		dash_direction = -transform.basis.z.normalized()
 
-# DEBUG: Kill all enemies instantly
+# health
+func heal(amount: int) -> void:
+	if is_dead:
+		return
+	
+	var old_health = current_health
+	current_health = min(current_health + amount, max_health)
+	
+	var actual_heal = current_health - old_health
+	print("Player healed for %d HP! Health: %d/%d" % [actual_heal, current_health, max_health])
+	emit_signal("health_changed", current_health, max_health)
+
+# Damage boost
+func apply_damage_boost(multiplier: float, duration: float) -> void:
+	damage_multiplier = multiplier
+	damage_boost_timer = duration
+	has_damage_boost = true
+	print("Damage boost applied! Multiplier: ", multiplier, "x for ", duration, " seconds")
+	
+func take_damage(damage: int, attacker: Node = null) -> void:
+	if is_dead or is_invincible:
+		return
+	
+	current_health -= damage
+	current_health = max(current_health, 0)
+	
+	print("Player took %d damage! Health: %d/%d" % [damage, current_health, max_health])
+	emit_signal("health_changed", current_health, max_health)
+	
+	if current_health <= 0:
+		die()
+	else:
+		# Start invincibility frames
+		is_invincible = true
+		await get_tree().create_timer(invincibility_duration).timeout
+		is_invincible = false
+
+func die() -> void:
+	if is_dead:
+		return
+	
+	is_dead = true
+	print("Player died!")
+	velocity = Vector3.ZERO
+	
+	await get_tree().create_timer(2.0).timeout
+	respawn()
+
+func respawn() -> void:
+	print("Player respawning")
+	
+	current_health = max_health
+	current_mana = maximum_mana
+	is_dead = false
+	is_invincible = false
+	damage_multiplier = 1.0
+	has_damage_boost = false
+	
+	var terrain_root = get_node_or_null("../TerrainRoot")
+	if terrain_root:
+		var spawn_x = 0.0
+		var spawn_z = 0.0
+		var terrain_height = terrain_root.get_terrain_height(spawn_x, spawn_z)
+		global_position = Vector3(spawn_x, terrain_height + 5.0, spawn_z)
+	else:
+		global_position = Vector3(0, 5, 0)
+	
+	velocity = Vector3.ZERO
+	emit_signal("health_changed", current_health, max_health)
+	print("Player respawned with %d health" % current_health)
+
+# debug
+
 func _kill_all_enemies():
 	var enemies = get_tree().get_nodes_in_group("enemies")
-	print("=== KILLING ALL ENEMIES ===")
+	print("kill all enemies")
 	print("Found ", enemies.size(), " enemies")
 	
 	for enemy in enemies:
@@ -295,10 +388,8 @@ func _kill_all_enemies():
 	
 	print("All enemies killed!")
 
-# DEBUG: Skip to final boss wave
 func _skip_to_boss_wave():
-	print("=== SKIPPING TO BOSS WAVE ===")
-	
+	print("skip to boss wave")
 	_kill_all_enemies()
 	
 	var wave_manager = get_node_or_null("../WaveManager")
@@ -308,4 +399,4 @@ func _skip_to_boss_wave():
 	if wave_manager and wave_manager.has_method("skip_to_boss_wave"):
 		wave_manager.skip_to_boss_wave()
 	else:
-		print("ERROR: Wave manager not found or skip method missing!")
+		print("error: Wave manager not found or skip method missing!")

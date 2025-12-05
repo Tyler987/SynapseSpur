@@ -7,7 +7,7 @@ var active_minions: int = 0
 
 func _ready():
 	boss_name = "Summoner"
-	base_health = 500.0
+	base_health = 300.0
 	base_damage = 20.0
 	base_speed = 2.5
 	special_ability_cooldown = 8.0

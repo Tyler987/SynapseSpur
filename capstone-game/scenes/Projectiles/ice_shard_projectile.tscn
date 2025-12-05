@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3 uid="uid://dbiakt2s85bv8"]
 
-[ext_resource type="Script" uid="uid://b5js6k770630r" path="res://scenes/Projectiles/iceShard/ice_shard_projectileScript.gd" id="1_q0hi2"]
+[ext_resource type="Script" uid="uid://p7m6ybyjryci" path="res://scenes/Projectiles/ice_shard_projectileScript.gd" id="1_q0hi2"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_a85iw"]
 

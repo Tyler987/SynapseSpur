@@ -7,7 +7,7 @@ var frenzy_threshold: float = 0.25
 
 func _ready():
 	boss_name = "Berserker"
-	base_health = 600.0
+	base_health = 300.0
 	base_damage = 25.0
 	base_speed = 3.0
 	special_ability_cooldown = 6.0
