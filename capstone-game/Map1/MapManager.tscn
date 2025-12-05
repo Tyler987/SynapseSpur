@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3 uid="uid://ihl71em0tx1c"]
+[gd_scene load_steps=3 format=3 uid="uid://nhjsvbgeuwy7"]
 
 [ext_resource type="Script" uid="uid://dhdbfgiejcpa4" path="res://EnemyData/BEScripts/MapManager.gd" id="1_0lloy"]
 [ext_resource type="PackedScene" uid="uid://dqkb6wi287xof" path="res://Map1/dirt_block.tscn.tscn" id="2_nwd6f"]
