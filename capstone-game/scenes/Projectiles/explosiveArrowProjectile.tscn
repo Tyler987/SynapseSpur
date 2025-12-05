@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3 uid="uid://cs448yffqs81x"]
+
+[ext_resource type="Script" uid="uid://67fn1dxsng3b" path="res://scenes/Projectiles/explosiveArrowProjectile.gd" id="1_2v7rn"]
+[ext_resource type="PackedScene" uid="uid://c17dligsilg07" path="res://scenes/Projectiles/texturedExplodingArrow.tscn" id="2_2v7rn"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a85iw"]
+size = Vector3(0.17004395, 0.19314575, 1.1678162)
+
+[node name="Projectile2" type="RigidBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.008759499)
+gravity_scale = 0.0
+script = ExtResource("1_2v7rn")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0037231445, 0.008743286, -0.034317017)
+shape = SubResource("BoxShape3D_a85iw")
+
+[node name="explodingArrow" parent="." instance=ExtResource("2_2v7rn")]
+transform = Transform3D(9.553428e-17, -2.1855695e-09, 0.050000004, -0.050000004, -2.1855695e-09, 0, 2.1855695e-09, -0.05, -2.1855695e-09, 0.007, -0.006, -0.02)

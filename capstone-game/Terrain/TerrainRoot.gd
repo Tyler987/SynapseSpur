@@ -1,6 +1,5 @@
-#aidan hadley
+# aidan hadley
 # main interface for interacting with terrain code
-
 extends Node3D
 class_name TerrainRoot
 
@@ -17,15 +16,46 @@ func _ready() -> void:
 	generator = TerrainGenerator.new()
 	add_child(generator)
 	
-	#TEMP: check array
-	var chunk = create_chunk_at(0,0)
-	#create_grid(1) 
+	#var chunk = create_chunk_at(0,0)
+	create_grid(config.arena_size) 
 	#debug_chunk_visual(chunk)
-	
-func create_chunk_at(cx: int, cz: int) -> Node:
-	# generate heightmap
-	var hm = generator.generate_heightmap(cx, cz, config)
 
+func get_terrain_height(world_x: float, world_z: float) -> float:
+	# Convert world position to chunk coordinates
+	var chunk_world_size = (config.chunk_size - 1) * config.tile_size
+	var chunk_x = int(floor(world_x / chunk_world_size))
+	var chunk_z = int(floor(world_z / chunk_world_size))
+	
+	# Find the chunk
+	var chunk_name = "chunk_%d_%d" % [chunk_x, chunk_z]
+	var chunk = get_node_or_null(chunk_name)
+	
+	if not chunk:
+		# Chunk doesn't exist, return default height
+		return 5.0
+	
+	# Get local position within chunk
+	var local_x = world_x - (chunk_x * chunk_world_size)
+	var local_z = world_z - (chunk_z * chunk_world_size)
+	
+	# Convert to grid coordinates
+	var grid_x = local_x / config.tile_size
+	var grid_z = local_z / config.tile_size
+	
+	# Generate heightmap for this chunk to sample from
+	var hm = generator.generate_heightmap(chunk_x, chunk_z, config)
+	var size = config.chunk_size
+	
+	# Clamp to valid range
+	var gx = int(clamp(grid_x, 0, size - 1))
+	var gz = int(clamp(grid_z, 0, size - 1))
+	
+	# Return height from heightmap
+	return hm[gx + gz * size]
+	
+func create_chunk_at(cx: int, cz: int, edge: Array = []) -> Node:
+	# generate heightmap
+	var hm = generator.generate_heightmap(cx, cz, config, edge)
 	var chunk: Node3D
 	if chunk_scene:
 		chunk = chunk_scene.instantiate()
@@ -46,17 +76,25 @@ func create_chunk_at(cx: int, cz: int) -> Node:
 
 # create a grid of chunks centered at (0,0)
 func create_grid(radius_in_chunks: int = 1):
-	for cz in range(-radius_in_chunks, radius_in_chunks + 1):
-		for cx in range(-radius_in_chunks, radius_in_chunks + 1):
-			create_chunk_at(cx, cz)
-
+	for cz in range(-radius_in_chunks, radius_in_chunks):
+		for cx in range(-radius_in_chunks, radius_in_chunks):
+			#print("DEBUG: Creating grid at (", cz, ", ", cx, ")")
+			var edge: Array = []
+			if cz == radius_in_chunks - 1: # top of map
+				edge.append('n')
+			if cz == -radius_in_chunks: # bottom of map
+				edge.append('s')
+			if cx == radius_in_chunks - 1: # right of map
+				edge.append('w')
+			if cx == -radius_in_chunks: # left of map
+				edge.append('e')
+			create_chunk_at(cx, cz, edge)
 
 # DEBUG helper: inspect the chunk node & created visual
 func debug_chunk_visual(chunk_node: Node) -> void:
 	# print children and types
 	print("--- debug_chunk_visual ---")
 	print("chunk:", chunk_node.name, "class:", chunk_node.get_class())
-
 	for c in chunk_node.get_children():
 		print(" child:", c.name, "type:", c.get_class())
 		if c is Node3D:
@@ -82,7 +120,6 @@ func debug_chunk_visual(chunk_node: Node) -> void:
 		# StaticBody3D / Collision
 		if c is StaticBody3D:
 			print("   StaticBody3D with", c.get_child_count(), "children")
-
 	# place a bright test cube at the chunk's world origin so you can see something for sure
 	var marker = MeshInstance3D.new()
 	var bm = BoxMesh.new()

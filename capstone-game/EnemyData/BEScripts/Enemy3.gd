@@ -22,23 +22,7 @@ func _physics_process(delta):
 	var direction = (player.global_position - global_position).normalized()
 	direction.y = 0
 	
-
-	if distance_to_player < preferred_distance:
-		velocity.x = -direction.x * current_speed
-		velocity.z = -direction.z * current_speed
-	elif distance_to_player > attack_range:
-
-		velocity.x = direction.x * current_speed
-		velocity.z = direction.z * current_speed
-	else:
-		velocity.x = 0
-		velocity.z = 0
-		
-		if can_attack:
-			shoot_projectile()
 	
-	if not is_on_floor():
-		velocity.y -= 9.8 * delta
 	
 	move_and_slide()
 	look_at(player.global_position, Vector3.UP)
@@ -52,6 +36,7 @@ func shoot_projectile():
 	is_attacking = true
 	can_attack = false
 	
+
 	var projectile = projectile_scene.instantiate()
 	get_parent().add_child(projectile)
 	projectile.global_position = global_position + Vector3(0, 1, 0)

@@ -11,7 +11,14 @@ func build_from_heightmap(heightmap: PackedFloat32Array, cfg: TerrainConfig) -> 
 	
 # robust lowpoly builder replacement for Builder.gd
 func _build_lowpoly(hm: PackedFloat32Array, cfg: Resource) -> Dictionary:
-	var size := int(cfg.chunk_size) + 1
+	var size := int(cfg.chunk_size)
+	# sanity check
+	var expected_len := size * size
+	if hm.size() != expected_len:
+		push_error("Builder: heightmap length mismatch. expected %d but got %d (cfg.chunk_size=%d)" % [expected_len, hm.size(), cfg.chunk_size])
+		# return an empty MeshInstance3D and no collision so caller doesn't crash
+		var empty_mi = MeshInstance3D.new()
+		return {"visual": empty_mi, "collision_body": null}
 	var tile := float(cfg.tile_size)
 
 	var verts := PackedVector3Array()
@@ -50,12 +57,12 @@ func _build_lowpoly(hm: PackedFloat32Array, cfg: Resource) -> Dictionary:
 			vi += 3
 
 	# debug: make sure we produced data
-	print("LOWPOLY builder debug: verts:", verts.size(), "normals:", normals.size(), "uvs:", uvs.size(), "indices:", idxs.size())
+	#print("LOWPOLY builder debug: verts:", verts.size(), "normals:", normals.size(), "uvs:", uvs.size(), "indices:", idxs.size())
 	if verts.size() == 0 or idxs.size() == 0:
 		push_error("Builder: no geometry generated for chunk (size=%d). Check chunk_size and heightmap contents." % size)
 		# return an empty MeshInstance3D so caller still gets a Node3D
 		var empty_mi = MeshInstance3D.new()
-		return {"visual": empty_mi, "collision_shape": null}
+		return {"visual": empty_mi, "collision_body": null}
 
 	# prepare arrays structure for ArrayMesh
 	var arrays := []
@@ -74,7 +81,7 @@ func _build_lowpoly(hm: PackedFloat32Array, cfg: Resource) -> Dictionary:
 	if am.get_surface_count() == 0:
 		push_error("ArrayMesh.add_surface_from_arrays failed; surface_count == 0")
 		var empty_mi2 = MeshInstance3D.new()
-		return {"visual": empty_mi2, "collision_shape": null}
+		return {"visual": empty_mi2, "collision_body": null}
 
 	# build MeshInstance3D
 	var mi := MeshInstance3D.new()
@@ -82,7 +89,8 @@ func _build_lowpoly(hm: PackedFloat32Array, cfg: Resource) -> Dictionary:
 
 	# simple visible material (unlit) so you can see the mesh while debugging
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.648, 0.0, 0.511, 1.0)
+	#mat.albedo_color = Color(0.648, 0.0, 0.511, 1.0)
+	mat.albedo_texture = preload("res://MapResouces/low_poly_low_faces_a_1107191944_texture_0.jpg")
 	# ensure material is visible even without complicated lighting
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -102,15 +110,23 @@ func _build_lowpoly(hm: PackedFloat32Array, cfg: Resource) -> Dictionary:
 		push_warning("create_trimesh_shape() returned null — falling back to convex shape.")
 		shape = am.create_convex_shape(true, true) # clean=true, simplify=true
 
-	# Attach to a CollisionShape3D in the scene
+	# Create the collision body
+	var body = null
 	if shape != null:
-		var body = StaticBody3D.new()
+		shape.backface_collision = true
+		body = StaticBody3D.new()
+		
+		# Set terrain to Layer 3
+		body.collision_layer = 4  # Layer 3 (bit value: 2^2 = 4)
+		body.collision_mask = 3   # Collide with Layer 1 (player) and Layer 2 (enemies) (1 + 2 = 3)
+		
 		var cs = CollisionShape3D.new()
 		cs.shape = shape
 		body.add_child(cs)
-		# parent where appropriate (e.g., chunk node)
-		add_child(body)
+		
+		# DEBUG: Print collision info
+		print("Created terrain collision - Layer: ", body.collision_layer, " Mask: ", body.collision_mask)
 	else:
 		push_error("Failed to create any collision shape from mesh.")
 
-	return {"visual": mi, "collision_shape": shape}
+	return {"visual": mi, "collision_body": body}
