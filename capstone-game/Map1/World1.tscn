@@ -18,6 +18,7 @@ sky_material = SubResource("ProceduralSkyMaterial_p5gvv")
 background_mode = 2
 background_color = Color(1, 0, 0, 1)
 sky = SubResource("Sky_p5gvv")
+glow_enabled = true
 
 [node name="world" type="Node3D" groups=["Boss", "Enemy", "Player"]]
 

@@ -1,13 +1,13 @@
 extends Enemy
 
-# Animation references
+# animation references
 @onready var animation_tree: AnimationTree = $AnimationTree
 @onready var state_machine = animation_tree.get("parameters/playback")
+
 @export var attack_damage: int = 15
 
-
 func _ready():
-	# Set base stats for this enemy type
+	# set base stats for this enemy type
 	base_health = 60.0
 	base_damage = 8.0
 	base_speed = 6.0
@@ -16,43 +16,45 @@ func _ready():
 	
 	super._ready()
 	
-	# Test direct animation playback
+	# test direct animation playback
 	var anim_player = get_node_or_null("Skeleton_Warrior/AnimationPlayer")
 	if anim_player:
-		print("AnimationPlayer found, has animations: ", anim_player.get_animation_list())
+		print("animationplayer found, has animations: ", anim_player.get_animation_list())
 		anim_player.play("Idle_A")
-		print("Playing Idle_A directly")
+		print("playing idle_a directly")
 	else:
-		print("ERROR: AnimationPlayer not found!")
+		print("error: animationplayer not found!")
 	
-	# Activate AnimationTree
+	# activate animationtree
 	if animation_tree:
 		animation_tree.active = true
-		print("Enemy1 AnimationTree activated")
+		print("enemy1 animationtree activated")
 		
 		await get_tree().process_frame
 		if state_machine:
 			state_machine.start("idle")
-			print("Started at state: ", state_machine.get_current_node())
+			print("started at state: ", state_machine.get_current_node())
 		else:
-			print("ERROR: state_machine is null!")
-			
+			print("error: state_machine is null!")
+	
+	# find player reference
 	player = get_tree().get_first_node_in_group("player")
 
 func _physics_process(delta):
-	# Call parent physics first
+	# call parent physics first
 	super._physics_process(delta)
 	
-	# Handle animations
+	# handle animations
 	if state_machine:
 		update_animations()
-		
+	
+	# check if player is in attack range
 	if player and not is_attacking:
 		var distance = global_position.distance_to(player.global_position)
 		if distance <= attack_range and can_attack:
 			attack_player()
 
-# Update animation state based on enemy state
+# update animation state based on enemy state
 func update_animations():
 	if is_dead:
 		state_machine.travel("death")
@@ -63,24 +65,24 @@ func update_animations():
 	else:
 		state_machine.travel("idle")
 
-# Override parent die function to play death animation
+# override parent die function to play death animation
 func die():
 	if is_dead:
 		return
 	
 	is_dead = true
 	
-	# Drop healing orb BEFORE playing death animation
-	if drop_healing_orb and healing_orb_scene:
-		spawn_healing_orb()
+	# drop orb before playing death animation
+	spawn_orb()
 	
-	# Disable AnimationTree and play death animation directly
+	# disable animationtree and play death animation directly
 	animation_tree.active = false
 	
 	var anim_player = get_node_or_null("Skeleton_Warrior/AnimationPlayer")
 	if anim_player:
 		anim_player.play("Death_A")
 	
+	# wait for death animation to finish
 	await get_tree().create_timer(2.0).timeout
 	
 	emit_signal("enemy_died", self, experience_value)
@@ -94,15 +96,18 @@ func attack_player():
 	is_attacking = true
 	can_attack = false
 	
-	# Play attack animation
+	# play attack animation
 	state_machine.travel("attack")
 	
+	# delay before applying damage
 	await get_tree().create_timer(0.5).timeout
 	if player and global_position.distance_to(player.global_position) <= attack_range:
 		player.take_damage(attack_damage, self)
-
+	
+	# finish attack animation
 	await get_tree().create_timer(0.5).timeout
 	is_attacking = false
-
+	
+	# wait for cooldown before next attack
 	await get_tree().create_timer(attack_cooldown).timeout
 	can_attack = true

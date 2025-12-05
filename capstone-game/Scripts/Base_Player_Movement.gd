@@ -29,6 +29,11 @@ var is_dead: bool = false
 
 signal health_changed(new_health: int, max_health: int)
 
+# Damage boost system
+var damage_multiplier: float = 1.0
+var damage_boost_timer: float = 0.0
+var has_damage_boost: bool = false
+
 # Flying
 @export var fly_speed := 12.0
 @export var fly_vertical_speed := 8.0
@@ -90,11 +95,12 @@ func _physics_process(delta):
 		return
 	
 	if Engine.get_physics_frames() % 60 == 0:
-		print("Y Position: ", global_position.y, " | Health: %d/%d" % [current_health, max_health])
+		var boost_text = " [boost: %.1fx]" % damage_multiplier if has_damage_boost else ""
+		print("Y Position: ", global_position.y, " | Health: %d/%d%s" % [current_health, max_health, boost_text])
 	
 	var h_key_currently_pressed = Input.is_key_pressed(KEY_H)
 	if h_key_currently_pressed and not h_key_pressed_last_frame:
-		print("H KEY PRESSED - Skipping to boss!")
+		print("h pressed - Skipping to boss!")
 		_skip_to_boss_wave()
 	h_key_pressed_last_frame = h_key_currently_pressed
 	
@@ -102,7 +108,15 @@ func _physics_process(delta):
 	while mana_regen_timer >= 1.0:
 		mana_regen_timer -= 1.0
 		if current_mana < maximum_mana:
-			current_mana += 1
+			current_mana += 5
+	
+	# Handle damage boost timer
+	if has_damage_boost:
+		damage_boost_timer -= delta
+		if damage_boost_timer <= 0:
+			damage_multiplier = 1.0
+			has_damage_boost = false
+			print("Damage boost expired")
 	
 	if flying:
 		_handle_flying(delta)
@@ -195,7 +209,7 @@ func _input(event):
 	
 	if Input.is_action_just_pressed("ui_page_down"):
 		take_damage(10)
-		print("DEBUG: Took 10 damage")
+		print("debug: Took 10 damage")
 	
 	if event.is_action_pressed("dash") and dash_cooldown_timer == 0 and not is_dashing and not flying:
 		_start_dash()
@@ -241,7 +255,8 @@ func _shoot():
 	projectile.look_at(spawn_position + shoot_direction, Vector3.UP)
 	
 	if projectile.has_method("initialize"):
-		projectile.initialize(self, shoot_direction, projectile.speed * projectile_speed_multiplier)
+		# Pass damage multiplier to projectile
+		projectile.initialize(self, shoot_direction, projectile.speed * projectile_speed_multiplier, damage_multiplier)
 	
 	await get_tree().create_timer(0.5).timeout
 	is_shooting = false
@@ -268,6 +283,13 @@ func heal(amount: int) -> void:
 	var actual_heal = current_health - old_health
 	print("Player healed for %d HP! Health: %d/%d" % [actual_heal, current_health, max_health])
 	emit_signal("health_changed", current_health, max_health)
+
+# Damage boost
+func apply_damage_boost(multiplier: float, duration: float) -> void:
+	damage_multiplier = multiplier
+	damage_boost_timer = duration
+	has_damage_boost = true
+	print("Damage boost applied! Multiplier: ", multiplier, "x for ", duration, " seconds")
 	
 func take_damage(damage: int, attacker: Node = null) -> void:
 	if is_dead or is_invincible:
@@ -299,12 +321,14 @@ func die() -> void:
 	respawn()
 
 func respawn() -> void:
-	print("Player respawning...")
+	print("Player respawning")
 	
 	current_health = max_health
 	current_mana = maximum_mana
 	is_dead = false
 	is_invincible = false
+	damage_multiplier = 1.0
+	has_damage_boost = false
 	
 	var terrain_root = get_node_or_null("../TerrainRoot")
 	if terrain_root:
@@ -323,7 +347,7 @@ func respawn() -> void:
 
 func _kill_all_enemies():
 	var enemies = get_tree().get_nodes_in_group("enemies")
-	print("=== KILLING ALL ENEMIES ===")
+	print("kill all enemies")
 	print("Found ", enemies.size(), " enemies")
 	
 	for enemy in enemies:
@@ -333,7 +357,7 @@ func _kill_all_enemies():
 	print("All enemies killed!")
 
 func _skip_to_boss_wave():
-	print("=== SKIPPING TO BOSS WAVE ===")
+	print("skip to boss wave")
 	_kill_all_enemies()
 	
 	var wave_manager = get_node_or_null("../WaveManager")
@@ -343,4 +367,4 @@ func _skip_to_boss_wave():
 	if wave_manager and wave_manager.has_method("skip_to_boss_wave"):
 		wave_manager.skip_to_boss_wave()
 	else:
-		print("ERROR: Wave manager not found or skip method missing!")
+		print("error: Wave manager not found or skip method missing!")

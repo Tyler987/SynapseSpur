@@ -1,4 +1,13 @@
-[gd_scene load_steps=13 format=3 uid="uid://dgohkc5vxugdy"]
+[gd_scene load_steps=16 format=3 uid="uid://rjvyxi7isq0y"]
+
+[ext_resource type="PackedScene" uid="uid://btop7cywiugh1" path="res://EnemyData/Enemies/create_a_green_3d_low_1204184740_texture.glb" id="1_el3j7"]
+[ext_resource type="PackedScene" uid="uid://b8xg7qgifyrf4" path="res://EnemyData/Enemies/enemy1Assets/create_a_3d_red_sword_1204192508_texture.glb" id="1_hlbcm"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hlbcm"]
+albedo_color = Color(0.7490196, 0, 0, 1)
+emission_enabled = true
+emission = Color(0.9473353, 0.00065838057, 0.00036117315, 1)
+emission_energy_multiplier = 16.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_a0qra"]
 
@@ -34,6 +43,18 @@ albedo_color = Color(0.05719676, 0.4789222, 2.5990605e-06, 1)
 
 [node name="NewBlock" type="Node3D"]
 transform = Transform3D(1, 0, 0, 0, 0.25, 0, 0, 0, 1, 0.34266007, 0.5679723, 0)
+
+[node name="create_a_3d_red_sword_1204192508_texture" parent="." instance=ExtResource("1_hlbcm")]
+transform = Transform3D(2, 0, 0, 0, 6, 0, 0, 0, 2, 4.417914, 4.126424, 0)
+
+[node name="Mesh_0" parent="create_a_3d_red_sword_1204192508_texture" index="0"]
+surface_material_override/0 = SubResource("StandardMaterial3D_hlbcm")
+
+[node name="create_a_green_3d_low_1204184740_texture" parent="." instance=ExtResource("1_el3j7")]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 2.4206467, 0, 0)
+
+[node name="Mesh_0" parent="create_a_green_3d_low_1204184740_texture" index="0"]
+transform = Transform3D(0.7, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1)
@@ -127,3 +148,6 @@ physics_material_override = SubResource("PhysicsMaterial_hlbcm")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
 shape = SubResource("BoxShape3D_prr44")
+
+[editable path="create_a_3d_red_sword_1204192508_texture"]
+[editable path="create_a_green_3d_low_1204184740_texture"]

@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3 uid="uid://b6qkyy3hc66om"]
+
+[ext_resource type="PackedScene" uid="uid://b8xg7qgifyrf4" path="res://EnemyData/Enemies/enemy1Assets/create_a_3d_red_sword_1204192508_texture.glb" id="1_h8t07"]
+[ext_resource type="Script" uid="uid://k16jskmujdr" path="res://EnemyData/BEScripts/DamageOrb.gd" id="1_hyi67"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hyi67"]
+albedo_color = Color(0.7490196, 0, 0, 1)
+emission_enabled = true
+emission = Color(0.9473353, 0.00065838057, 0.00036117315, 1)
+emission_energy_multiplier = 16.0
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_ndy8k"]
+
+[node name="DamageOrb" type="Area3D"]
+script = ExtResource("1_hyi67")
+
+[node name="create_a_3d_red_sword_1204192508_texture" parent="." instance=ExtResource("1_h8t07")]
+transform = Transform3D(2, 0, 0, 0, 6, 0, 0, 0, 2, 0, 0.5, 0)
+
+[node name="Mesh_0" parent="create_a_3d_red_sword_1204192508_texture" index="0"]
+transform = Transform3D(1, 0, 0, 0, 0.2, 0, 0, 0, 1, 0, 0, 0)
+surface_material_override/0 = SubResource("StandardMaterial3D_hyi67")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49279243, 0)
+shape = SubResource("SphereShape3D_ndy8k")
+
+[editable path="create_a_3d_red_sword_1204192508_texture"]
