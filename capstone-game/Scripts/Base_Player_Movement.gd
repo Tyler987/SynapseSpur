@@ -45,7 +45,7 @@ var has_damage_boost: bool = false
 var flying = false
 
 # Combat / Shooting
-@export var projectile_scene: PackedScene = preload("res://scenes/Projectiles/spinningRocks/spinningRocksProjectile.tscn")
+#@export var projectile_scene: PackedScene = preload("res://scenes/Projectiles/spinningRocks/spinningRocksProjectile.tscn")
 @export var projectile_scene: PackedScene = preload("res://scenes/Projectiles/ice_shard_projectile.tscn")
 @export var projectile_speed_multiplier: float = 1.0
 @export var projectile_spawn_offset: float = 0.75
