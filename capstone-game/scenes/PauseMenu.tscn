@@ -1,58 +1,139 @@
-[gd_scene load_steps=3 format=3 uid="uid://c3ae5syh6axsp"]
+[gd_scene load_steps=6 format=3 uid="uid://c3ae5syh6axsp"]
 
-[ext_resource type="Script" uid="uid://dbw0a1woyuo0" path="res://scripts/PauseMenu.gd" id="1_jvnd5"]
+[ext_resource type="Script" uid="uid://cra2etbhwjvdq" path="res://Scripts/PauseMenu.gd" id="1_jvnd5"]
 
-[sub_resource type="LabelSettings" id="LabelSettings_g4jo0"]
-font_size = 28
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cuw72"]
+bg_color = Color(0.16470589, 0.101960786, 0.06666667, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.75686276, 0.49803922, 0, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
 
-[node name="PauseMenu" type="CanvasLayer"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jvnd5"]
+bg_color = Color(0.2509804, 0.2509804, 0.2509804, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.84313726, 0, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g4jo0"]
+bg_color = Color(0.2509804, 0.2509804, 0.2509804, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.84313726, 0, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_komsw"]
+bg_color = Color(0.2509804, 0.2509804, 0.2509804, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.84313726, 0, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[node name="PauseMenu" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1_jvnd5")
 
-[node name="ColorRect" type="ColorRect" parent="."]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0, 0, 0, 0.003921569)
-
-[node name="CenterContainer" type="CenterContainer" parent="."]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Panel" type="Panel" parent="CenterContainer"]
-custom_minimum_size = Vector2(500, 300)
-layout_mode = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Panel"]
+[node name="Overlay" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 12
 
-[node name="PausedLabel" type="Label" parent="CenterContainer/Panel/VBoxContainer"]
+[node name="Panel" type="Panel" parent="."]
+custom_minimum_size = Vector2(600, 400)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cuw72")
+
+[node name="VBox" type="VBoxContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="Panel/VBox"]
 layout_mode = 2
-text = "Paused"
-label_settings = SubResource("LabelSettings_g4jo0")
+theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
+theme_override_font_sizes/font_size = 40
+text = "GAME PAUSED"
 horizontal_alignment = 1
 
-[node name="ResumeButton" type="Button" parent="CenterContainer/Panel/VBoxContainer"]
-unique_name_in_owner = true
+[node name="SubtitleLabel" type="Label" parent="Panel/VBox"]
 layout_mode = 2
-text = "Resume"
+text = "Take a breather hero"
+horizontal_alignment = 1
 
-[node name="SettingsButton" type="Button" parent="CenterContainer/Panel/VBoxContainer"]
-unique_name_in_owner = true
+[node name="ButtonsVBox" type="VBoxContainer" parent="Panel/VBox"]
 layout_mode = 2
-text = "Settings"
+theme_override_constants/separation = 16
+alignment = 1
 
-[node name="QuitButton" type="Button" parent="CenterContainer/Panel/VBoxContainer"]
+[node name="ResumeButton" type="Button" parent="Panel/VBox/ButtonsVBox"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
-text = "Quit to Main Menu"
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_jvnd5")
+text = "RESUME"
+
+[node name="SettingsButton" type="Button" parent="Panel/VBox/ButtonsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_g4jo0")
+text = "SETTINGS"
+
+[node name="QuitButton" type="Button" parent="Panel/VBox/ButtonsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_komsw")
+text = "QUIT"
