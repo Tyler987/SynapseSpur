@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3 uid="uid://c3rgalfk3r8kw"]
+
+[ext_resource type="Script" uid="uid://cg0pr0eevutno" path="res://scenes/Projectiles/rockShield/rockShieldProjectile.gd" id="1_gt555"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a85iw"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_phf24"]
+albedo_color = Color(0.2625357, 0.17189535, 0.09533421, 1)
+stencil_flags = 2
+
+[sub_resource type="BoxMesh" id="BoxMesh_ollqv"]
+material = SubResource("StandardMaterial3D_phf24")
+
+[node name="Projectile2" type="RigidBody3D"]
+gravity_scale = 0.0
+script = ExtResource("1_gt555")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+shape = SubResource("BoxShape3D_a85iw")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CollisionShape3D"]
+mesh = SubResource("BoxMesh_ollqv")
+skeleton = NodePath("../..")
