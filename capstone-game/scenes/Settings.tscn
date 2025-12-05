@@ -1,10 +1,110 @@
-[gd_scene load_steps=3 format=3 uid="uid://dlpmqjr5pvyfe"]
+[gd_scene load_steps=15 format=3 uid="uid://dlpmqjr5pvyfe"]
 
-[ext_resource type="Script" uid="uid://65q7c0sr8cng" path="res://Scripts/Settings.gd" id="1_rbmmp"]
+[ext_resource type="Script" uid="uid://dgbkog4dnurmk" path="res://Scripts/Settings.gd" id="1_rbmmp"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rbmmp"]
-bg_color = Color(0.9607843, 0.9607843, 0.9607843, 1)
-border_color = Color(1, 0.84313726, 0, 1)
+bg_color = Color(0.2509804, 0.2509804, 0.2509804, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99215686, 0.96862745, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_i47rn"]
+bg_color = Color(0.2509804, 0.2509804, 0.2509804, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.99215686, 0.96862745, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_46duy"]
+bg_color = Color(0.2509804, 0.2509804, 0.2509804, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.99215686, 0.96862745, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1dggd"]
+bg_color = Color(0.2509804, 0.2509804, 0.2509804, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.99215686, 0.96862745, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8e7v8"]
+bg_color = Color(0.060530342, 0.060530365, 0.060530297, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99215686, 0.96862745, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j1j16"]
+bg_color = Color(0.014275216, 0.014275219, 0.014275208, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99215686, 0.96862745, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slqrs"]
+bg_color = Color(0.021434633, 0.021434639, 0.021434614, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99215686, 0.96862745, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y661j"]
+bg_color = Color(0.03839716, 0.038397174, 0.038397126, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99215686, 0.96862745, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3ba70"]
+bg_color = Color(0.047557652, 0.047557652, 0.047557607, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.99215686, 0.96862745, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oej8g"]
+bg_color = Color(0.021434633, 0.021434639, 0.021434614, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99215686, 0.96862745, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0xugd"]
+bg_color = Color(0.03839716, 0.038397174, 0.038397126, 1)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99215686, 0.96862745, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_i0b0f"]
+bg_color = Color(0.03839716, 0.038397174, 0.038397126, 1)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99215686, 0.96862745, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nve26"]
+bg_color = Color(0.03839716, 0.038397174, 0.038397126, 1)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99215686, 0.96862745, 0, 1)
 
 [node name="Settings" type="Control"]
 layout_mode = 3
@@ -20,133 +120,352 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_bottom = 62.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.07058824, 0.050980393, 0.050980393, 1)
+color = Color(0.1254902, 0.0627451, 0.0627451, 1)
 
-[node name="HeaderBar" type="HBoxContainer" parent="."]
-custom_minimum_size = Vector2(0, 80)
+[node name="RootMargin" type="MarginContainer" parent="."]
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 15
 anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = 32.0
 grow_horizontal = 2
-theme_override_constants/separation = 16
+grow_vertical = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 32
 
-[node name="Back" type="Button" parent="HeaderBar"]
+[node name="RootVBox" type="VBoxContainer" parent="RootMargin"]
 layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
-text = "← Back"
 
-[node name="Title" type="Label" parent="HeaderBar"]
+[node name="TopBar" type="HBoxContainer" parent="RootMargin/RootVBox"]
+layout_mode = 2
+
+[node name="Back" type="Button" parent="RootMargin/RootVBox/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.99215686, 0.96862745, 0, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_rbmmp")
+text = "← BACK"
+
+[node name="TitleCenter" type="CenterContainer" parent="RootMargin/RootVBox/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
+
+[node name="TitleVBox" type="VBoxContainer" parent="RootMargin/RootVBox/TopBar/TitleCenter"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="RootMargin/RootVBox/TopBar/TitleCenter/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99215686, 0.96862745, 0, 1)
 theme_override_font_sizes/font_size = 40
-text = "SETTINGS"
+text = "GAMEPLAY SETTINGS"
 horizontal_alignment = 1
 
-[node name="TabsBar" type="HBoxContainer" parent="."]
-custom_minimum_size = Vector2(0, 60)
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 82.0
-offset_bottom = 168.0
-grow_horizontal = 2
+[node name="SubtitleLabel" type="Label" parent="RootMargin/RootVBox/TopBar/TitleCenter/TitleVBox"]
+layout_mode = 2
+text = "Configure Your Adventure"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="RootMargin/RootVBox/TopBar"]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="RootMargin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ContentVBox" type="VBoxContainer" parent="RootMargin/RootVBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 16
 
-[node name="GameplayTabBtn" type="Button" parent="TabsBar"]
-custom_minimum_size = Vector2(210, 0)
+[node name="DifficultyPanel" type="PanelContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4745098, 0.22745098, 0.21960784, 1)
-text = "Gameplay"
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_i47rn")
 
-[node name="GraphicsTabBtn" type="Button" parent="TabsBar"]
-custom_minimum_size = Vector2(210, 0)
+[node name="DifficultyVBox" type="VBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/DifficultyPanel"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4745098, 0.22745098, 0.21960784, 1)
-text = "Graphics"
 
-[node name="AudioTabBtn" type="Button" parent="TabsBar"]
-custom_minimum_size = Vector2(210, 0)
+[node name="DiffHeader" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/DifficultyPanel/DifficultyVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4745098, 0.22745098, 0.21960784, 1)
-text = "Audio"
 
-[node name="ControlsTabBtn" type="Button" parent="TabsBar"]
-custom_minimum_size = Vector2(210, 0)
+[node name="DiffLabel" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/DifficultyPanel/DifficultyVBox/DiffHeader"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4745098, 0.22745098, 0.21960784, 1)
-text = "Controls"
+theme_override_font_sizes/font_size = 30
+text = "⚔Combat Settings"
 
-[node name="AccessibilityTabBtn" type="Button" parent="TabsBar"]
-custom_minimum_size = Vector2(210, 0)
+[node name="RowDifficulty" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/DifficultyPanel/DifficultyVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4726907, 0.22585922, 0.2186119, 1)
-text = "Accessibility"
 
-[node name="ContentPanel" type="Panel" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = 193.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_rbmmp")
-
-[node name="GameplayPage" type="Control" parent="ContentPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="GraphicsPage" type="Control" parent="ContentPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="AudioPage" type="Control" parent="ContentPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="AudioVBox" type="VBoxContainer" parent="ContentPanel/AudioPage"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 16
-
-[node name="AudioTitle" type="Label" parent="ContentPanel/AudioPage/AudioVBox"]
+[node name="LabelDifficulty" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/DifficultyPanel/DifficultyVBox/RowDifficulty"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
-text = "Audio"
+size_flags_horizontal = 3
+size_flags_vertical = 8
+theme_override_colors/font_color = Color(0.9884526, 0.9743772, 0.97386295, 1)
+theme_override_font_sizes/font_size = 19
+text = "Difficulty Level"
 
-[node name="ControlsPage" type="Control" parent="ContentPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="DifficultyOption" type="OptionButton" parent="RootMargin/RootVBox/Scroll/ContentVBox/DifficultyPanel/DifficultyVBox/RowDifficulty"]
+unique_name_in_owner = true
+layout_mode = 2
+item_count = 3
+popup/item_0/text = "Easy"
+popup/item_0/id = 0
+popup/item_1/text = "Normal"
+popup/item_1/id = 1
+popup/item_2/text = "Hard"
+popup/item_2/id = 2
 
-[node name="AccessibilityPage" type="Control" parent="ContentPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="AudioPanel" type="PanelContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_46duy")
+
+[node name="AudioVBox" type="VBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel"]
+layout_mode = 2
+
+[node name="AudioHeader" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel/AudioVBox"]
+layout_mode = 2
+
+[node name="AudioLabel" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel/AudioVBox/AudioHeader"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "🔊Audio"
+
+[node name="RowMaster" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel/AudioVBox"]
+layout_mode = 2
+
+[node name="MasterVolumeLabel" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel/AudioVBox/RowMaster"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Master Volume"
+
+[node name="MasterVolume" type="HSlider" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel/AudioVBox/RowMaster"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+value = 75.0
+
+[node name="MasterValue" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel/AudioVBox/RowMaster"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "75%"
+horizontal_alignment = 2
+
+[node name="RowMusic" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel/AudioVBox"]
+layout_mode = 2
+
+[node name="LabelMusic" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel/AudioVBox/RowMusic"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Music Volume"
+
+[node name="MusicVolume" type="HSlider" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel/AudioVBox/RowMusic"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+value = 60.0
+
+[node name="MusicValue" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel/AudioVBox/RowMusic"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "60%"
+horizontal_alignment = 2
+
+[node name="RowSFX" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel/AudioVBox"]
+layout_mode = 2
+
+[node name="LabelSFX" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel/AudioVBox/RowSFX"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Sound Effects"
+
+[node name="SfxVolume" type="HSlider" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel/AudioVBox/RowSFX"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+value = 80.0
+
+[node name="SfxValue" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel/AudioVBox/RowSFX"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "80%"
+horizontal_alignment = 2
+
+[node name="ControlsPanel" type="PanelContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_1dggd")
+
+[node name="ControlsVBox" type="VBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel"]
+layout_mode = 2
+
+[node name="ControlsHeader" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/ControlsHeader"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "🎮Controls"
+
+[node name="RowMoveForward" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
+layout_mode = 2
+
+[node name="MoveForward" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowMoveForward"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Move Forward "
+
+[node name="ControlKey" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowMoveForward"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.1
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_8e7v8")
+text = "W"
+horizontal_alignment = 1
+
+[node name="RowMoveBackward" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
+layout_mode = 2
+
+[node name="MoveBackward" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowMoveBackward"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Move Backward"
+
+[node name="ControlKey" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowMoveBackward"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.1
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_j1j16")
+text = "S"
+horizontal_alignment = 1
+
+[node name="RowMoveRight" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
+layout_mode = 2
+
+[node name="MoveRight" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowMoveRight"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Move Right"
+
+[node name="ControlKey" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowMoveRight"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.1
+theme_override_styles/normal = SubResource("StyleBoxFlat_slqrs")
+text = "D"
+horizontal_alignment = 1
+
+[node name="RowMoveLeft2" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
+layout_mode = 2
+
+[node name="MoveLeft" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowMoveLeft2"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Move Left"
+
+[node name="ControlKey" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowMoveLeft2"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.1
+theme_override_styles/normal = SubResource("StyleBoxFlat_y661j")
+text = "A"
+horizontal_alignment = 1
+
+[node name="RowSprint" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
+layout_mode = 2
+
+[node name="Sprint" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowSprint"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Sprint"
+
+[node name="ControlKey" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowSprint"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.1
+theme_override_styles/normal = SubResource("StyleBoxFlat_3ba70")
+text = "Shift"
+horizontal_alignment = 1
+
+[node name="RowJump" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
+layout_mode = 2
+
+[node name="Jump" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowJump"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Jump"
+
+[node name="ControlKey" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowJump"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.1
+theme_override_styles/normal = SubResource("StyleBoxFlat_oej8g")
+text = "Space"
+horizontal_alignment = 1
+
+[node name="RowPause" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
+layout_mode = 2
+
+[node name="Pause" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowPause"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Pause"
+
+[node name="ControlKey" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowPause"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.1
+theme_override_styles/normal = SubResource("StyleBoxFlat_0xugd")
+text = "Tab"
+horizontal_alignment = 1
+
+[node name="RowShoot" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
+layout_mode = 2
+
+[node name="Shoot" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowShoot"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Shoot"
+
+[node name="ControlKey" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowShoot"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.1
+theme_override_styles/normal = SubResource("StyleBoxFlat_i0b0f")
+text = "Left Click"
+horizontal_alignment = 1
+
+[node name="RowDash" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
+layout_mode = 2
+
+[node name="Dash" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowDash"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Dash"
+
+[node name="ControlKey" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox/RowDash"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.1
+theme_override_styles/normal = SubResource("StyleBoxFlat_nve26")
+text = "E"
+horizontal_alignment = 1

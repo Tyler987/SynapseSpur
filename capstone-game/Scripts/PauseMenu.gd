@@ -1,41 +1,43 @@
-extends CanvasLayer
+extends Control
 
-@export_file("*.tscn") var main_menu_scene_path := "res://scenes/MainMenu.tscn"
-@export_file("*.tscn") var settings_scene_path := "res://scenes/Settings.tscn"
+const MAIN_MENU_SCENE  := "res://scenes/MainMenu.tscn"
+const SETTINGS_SCENE   := "res://scenes/Settings.tscn"
 
-@onready var resume_button: Button = %ResumeButton
-@onready var settings_button: Button = %SettingsButton
-@onready var quit_button: Button = %QuitButton
-
-var is_open := false
+@onready var resume_btn: Button   = %ResumeButton
+@onready var settings_btn: Button = %SettingsButton
+@onready var quit_btn: Button     = %QuitButton
 
 func _ready() -> void:
-	hide()
-	resume_button.pressed.connect(_on_resume_pressed)
-	settings_button.pressed.connect(_on_settings_pressed)
-	quit_button.pressed.connect(_on_quit_pressed)
+	# Start hidden by default
+	visible = false
 
-func open_pause_menu() -> void:
-	is_open = true
+	resume_btn.pressed.connect(_on_resume_pressed)
+	settings_btn.pressed.connect(_on_settings_pressed)
+	quit_btn.pressed.connect(_on_quit_pressed)
+
+func show_pause_menu() -> void:
+	visible = true
 	get_tree().paused = true
-	show()
-	resume_button.grab_focus()
+	resume_btn.grab_focus()
 
-func close_pause_menu() -> void:
-	is_open = false
+func hide_pause_menu() -> void:
+	visible = false
 	get_tree().paused = false
-	hide()
 
 func _on_resume_pressed() -> void:
-	close_pause_menu()
+	hide_pause_menu()
 
 func _on_settings_pressed() -> void:
-	# Optional behavior:
-	# - unpause and go to Settings scene
-	# OR keep paused and change scene
+	
 	get_tree().paused = false
-	get_tree().change_scene_to_file(settings_scene_path)
+	if ResourceLoader.exists(SETTINGS_SCENE):
+		get_tree().change_scene_to_file(SETTINGS_SCENE)
+	else:
+		push_warning("Settings scene not found at: %s" % SETTINGS_SCENE)
 
 func _on_quit_pressed() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file(main_menu_scene_path)
+	if ResourceLoader.exists(MAIN_MENU_SCENE):
+		get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	else:
+		push_warning("Main menu scene not found at: %s" % MAIN_MENU_SCENE)

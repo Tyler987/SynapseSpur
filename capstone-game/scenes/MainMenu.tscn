@@ -96,11 +96,11 @@ theme_override_font_sizes/font_size = 40
 theme_override_styles/normal = SubResource("StyleBoxFlat_0ykhv")
 text = "⚙️ SETTINGS ⚙️"
 
-[node name="Characters" type="Button" parent="ButtonContainer"]
+[node name="Quit" type="Button" parent="ButtonContainer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(500, 90)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
 theme_override_font_sizes/font_size = 40
 theme_override_styles/normal = SubResource("StyleBoxFlat_2wh52")
-text = "🗡️ CHARACTERS 🗡️"
+text = "🗡️ QUIT 🗡️"

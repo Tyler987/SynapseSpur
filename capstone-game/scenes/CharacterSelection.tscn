@@ -1,0 +1,271 @@
+[gd_scene load_steps=5 format=3 uid="uid://bbwsnwhagakec"]
+
+[ext_resource type="Script" uid="uid://dq3opnw20cpm1" path="res://Scripts/CharacterSelection.gd" id="1_o564h"]
+[ext_resource type="Texture2D" uid="uid://dgjl5donlelbj" path="res://icon.svg" id="2_5se5x"]
+[ext_resource type="Texture2D" uid="uid://c1o0jkij3jrp2" path="res://CharUnlock.png" id="3_jrisq"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ta0h7"]
+bg_color = Color(0.2509804, 0.8509804, 0.2509804, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+
+[node name="CharacterSelection" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_o564h")
+
+[node name="Backgorund" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1254902, 0.0627451, 0.0627451, 1)
+
+[node name="TopBar" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+
+[node name="TopBarHBox" type="HBoxContainer" parent="TopBar"]
+layout_mode = 2
+
+[node name="TitleSpacer" type="Control" parent="TopBar/TopBarHBox"]
+layout_mode = 2
+size_flags_stretch_ratio = 1.44
+
+[node name="TitleBox" type="VBoxContainer" parent="TopBar/TopBarHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 4.3
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="TopBar/TopBarHBox/TitleBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.2, 1)
+theme_override_font_sizes/font_size = 52
+text = "CHARACTER SELECTION"
+horizontal_alignment = 1
+vertical_alignment = 3
+
+[node name="SubtitleLabel" type="Label" parent="TopBar/TopBarHBox/TitleBox"]
+layout_mode = 2
+size_flags_stretch_ratio = 3.86
+theme_override_colors/font_color = Color(1, 0.8, 0.2, 1)
+text = "CHOOSE YOUR CHAMPION"
+horizontal_alignment = 1
+
+[node name="MainArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 60
+theme_override_constants/margin_top = 120
+theme_override_constants/margin_right = 60
+theme_override_constants/margin_bottom = 40
+
+[node name="Columns" type="HBoxContainer" parent="MainArea"]
+layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="YourCharacterPanel" type="Panel" parent="MainArea/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="YourCharMargin" type="MarginContainer" parent="MainArea/Columns/YourCharacterPanel"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -126.5
+offset_right = 126.5
+offset_bottom = 107.0
+grow_horizontal = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 30
+
+[node name="YourCharVBox" type="VBoxContainer" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin"]
+layout_mode = 2
+alignment = 1
+
+[node name="YourCharacterTitle" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.2, 1)
+theme_override_font_sizes/font_size = 20
+text = "🗡 YOUR CHARACTER 🗡"
+horizontal_alignment = 1
+
+[node name="TitleSpacing" type="Control" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="Portrait" type="TextureRect" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("2_5se5x")
+
+[node name="CharacterName" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
+theme_override_font_sizes/font_size = 20
+text = "SWIFT ARCHER"
+horizontal_alignment = 1
+
+[node name="ClassAndLevel" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
+theme_override_font_sizes/font_size = 13
+text = "MAGE • LEVEL 1"
+horizontal_alignment = 1
+
+[node name="StatsBox" type="VBoxContainer" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox"]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox/HBoxContainer"]
+layout_mode = 2
+text = "Magic Power"
+
+[node name="Label2" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox/HBoxContainer"]
+layout_mode = 2
+text = "★★★★★"
+horizontal_alignment = 2
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox/HBoxContainer2"]
+layout_mode = 2
+text = "Health"
+
+[node name="Label2" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox/HBoxContainer2"]
+layout_mode = 2
+text = "★★★★★"
+horizontal_alignment = 2
+
+[node name="HBoxContainer3" type="HBoxContainer" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox/HBoxContainer3"]
+layout_mode = 2
+text = "Speed"
+
+[node name="Label2" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox/HBoxContainer3"]
+layout_mode = 2
+text = "★★☆☆☆"
+horizontal_alignment = 2
+
+[node name="HBoxContainer4" type="HBoxContainer" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox/HBoxContainer4"]
+layout_mode = 2
+text = "Defense"
+
+[node name="Label2" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox/HBoxContainer4"]
+layout_mode = 2
+text = "★★☆☆☆"
+horizontal_alignment = 2
+
+[node name="BottomSpacing" type="Control" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="StartGame" type="Button" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89295167, 0.8976359, 0.9104503, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_ta0h7")
+text = "START GAME"
+
+[node name="UnlockPanel" type="Panel" parent="MainArea/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="UnlockMargin" type="MarginContainer" parent="MainArea/Columns/UnlockPanel"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -170.5
+offset_right = 170.5
+offset_bottom = 316.0
+grow_horizontal = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 30
+
+[node name="UnlockVBox" type="VBoxContainer" parent="MainArea/Columns/UnlockPanel/UnlockMargin"]
+layout_mode = 2
+alignment = 1
+
+[node name="UnlockTitle" type="Label" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
+theme_override_font_sizes/font_size = 20
+text = "🗡 UNLOCK NEW HEROES 🗡"
+horizontal_alignment = 1
+
+[node name="UnlockSpacing" type="Control" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="HeroesScroll" type="ScrollContainer" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox"]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+size_flags_vertical = 3
+vertical_scroll_mode = 2
+
+[node name="HeroesGrid" type="GridContainer" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll"]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.1
+columns = 2
+
+[node name="HeroCard_MasterWizard" type="Panel" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesGrid"]
+layout_mode = 2
+
+[node name="HeroVBox" type="VBoxContainer" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesGrid/HeroCard_MasterWizard"]
+layout_mode = 0
+offset_right = 140.0
+offset_bottom = 146.0
+alignment = 1
+
+[node name="HeroIcon" type="TextureRect" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesGrid/HeroCard_MasterWizard/HeroVBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("3_jrisq")
+
+[node name="HeroName" type="Label" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesGrid/HeroCard_MasterWizard/HeroVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
+theme_override_font_sizes/font_size = 20
+text = "Master Wizard"
+horizontal_alignment = 1
+
+[node name="UnlockCondition" type="Label" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesGrid/HeroCard_MasterWizard/HeroVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
+theme_override_font_sizes/font_size = 13
+text = "CAST 100 SPELLS"
+horizontal_alignment = 1
