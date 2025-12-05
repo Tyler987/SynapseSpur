@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cp7n0hpsvf4yc"
-path="res://.godot/imported/basicArrow.glb-db75624d4563842901ebd08b76ad333d.scn"
+path="res://.godot/imported/basicArrow.glb-6d55d09b835b29d744efe8d0dc1ebf9c.scn"
 
 [deps]
 
-source_file="res://scenes/Projectiles/basicArrow.glb"
-dest_files=["res://.godot/imported/basicArrow.glb-db75624d4563842901ebd08b76ad333d.scn"]
+source_file="res://scenes/Projectiles/basicArrow/basicArrow.glb"
+dest_files=["res://.godot/imported/basicArrow.glb-6d55d09b835b29d744efe8d0dc1ebf9c.scn"]
 
 [params]
 
