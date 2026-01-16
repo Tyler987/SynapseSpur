@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3 uid="uid://cumh65w3loda0"]
+
+[ext_resource type="Script" uid="uid://d1rr2hkynfk78" path="res://scenes/Projectiles/explodingArrowExplosionScript.gd" id="1_ttghm"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_bca0w"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_bikje"]
+radius = 0.1
+height = 0.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y5hbu"]
+albedo_color = Color(1, 0.5, 0, 1)
+emission_enabled = true
+emission = Color(1, 0.3, 0, 1)
+emission_energy_multiplier = 2.0
+
+[node name="Area3D" type="Area3D"]
+script = ExtResource("1_ttghm")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_bca0w")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CollisionShape3D"]
+transform = Transform3D(4.745, 0, 0, 0, 4.745, 0, 0, 0, 4.745, 0, 0, 0)
+mesh = SubResource("SphereMesh_bikje")
+skeleton = NodePath("../../..")
+surface_material_override/0 = SubResource("StandardMaterial3D_y5hbu")

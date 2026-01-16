@@ -46,6 +46,11 @@ func _on_body_entered(_body: Node) -> void:
 
 func onCollision(collided_body: Node) -> void:
 	# This function should be overridden in child scripts
+	
+	#if collided_body.is_in_group("enemies"):
+		#if collided_body.has_method("take_damage"):
+			#var final_damage = damage * damage_multiplier
+			#collided_body.take_damage(final_damage)
 	pass
 
 func get_mana_cost() -> float:
