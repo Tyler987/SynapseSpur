@@ -14,4 +14,8 @@ func _ready():
 
 func onCollision(collided_body: Node) -> void:
 	# Ice shard-specific collision logic
+	if collided_body.is_in_group("enemies"):
+		if collided_body.has_method("take_damage"):
+			var final_damage = damage * damage_multiplier
+			collided_body.take_damage(final_damage)
 	pass

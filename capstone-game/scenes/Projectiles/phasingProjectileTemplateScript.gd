@@ -5,6 +5,7 @@ extends RigidBody3D
 @export var lifetime: float = 0.0
 @export var damage: float = 0.0
 @export var manacost: float = 0.0
+@export var damage_multiplier: float = 1.0
 
 var direction: Vector3 = Vector3.ZERO
 var shooter: Node3D = null
@@ -21,9 +22,10 @@ func _ready():
 	await get_tree().create_timer(lifetime).timeout
 	queue_free()
 
-func initialize(initial_shooter: Node3D, initial_direction: Vector3, initial_speed: float = -1.0):
+func initialize(initial_shooter: Node3D, initial_direction: Vector3, initial_speed: float = -1.0, initial_damage_multiplier: float = 1.0):
 	shooter = initial_shooter
 	direction = initial_direction
+	damage_multiplier = initial_damage_multiplier
 	if initial_speed > 0.0:
 		speed = initial_speed
 	# Disable collisions - phasing projectiles pass through everything

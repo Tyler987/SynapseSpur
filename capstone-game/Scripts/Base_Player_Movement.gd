@@ -23,6 +23,17 @@ var is_jumping = false
 var is_shooting = false
 var jump_played = false
 
+# Stamina system
+@export var maximum_stamina = 100
+@export var current_stamina = 100
+var stamina_drain_timer := 0.0
+var stamina_regen_timer := 0.0
+var stamina_use_cooldown_timer := 0.0
+const sprint_stamina_cost_per_second = 15.0
+const dash_stamina_cost = 25.0
+const stamina_regen_per_second = 2.0
+const stamina_regen_delay = 3.0
+
 @export_group("Health")
 @export var max_health: int = 100
 @export var current_health: int = 100
@@ -45,8 +56,7 @@ var has_damage_boost: bool = false
 var flying = false
 
 # Combat / Shooting
-#@export var projectile_scene: PackedScene = preload("res://scenes/Projectiles/spinningRocks/spinningRocksProjectile.tscn")
-@export var projectile_scene: PackedScene = preload("res://scenes/Projectiles/ice_shard_projectile.tscn")
+@export var projectile_scene: PackedScene = preload("res://scenes/Projectiles/homingProjectile/homingProjectile.tscn")
 @export var projectile_speed_multiplier: float = 1.0
 @export var projectile_spawn_offset: float = 0.75
 @export var mouse_sensitivity = 0.001
@@ -65,6 +75,7 @@ func _ready():
 	add_to_group("player")
 	
 	current_health = max_health
+	current_stamina = maximum_stamina
 	emit_signal("health_changed", current_health, max_health)
 	
 	process_mode = Node.PROCESS_MODE_DISABLED
@@ -114,6 +125,18 @@ func _physics_process(delta):
 		if current_mana < maximum_mana:
 			current_mana += 5
 	
+	# Handle stamina regeneration
+	stamina_use_cooldown_timer = max(stamina_use_cooldown_timer - delta, 0.0)
+	if stamina_use_cooldown_timer <= 0.0 and current_stamina < maximum_stamina:
+		stamina_regen_timer += delta
+		while stamina_regen_timer >= 1.0:
+			stamina_regen_timer -= 1.0
+			if current_stamina < maximum_stamina:
+				current_stamina = min(current_stamina + stamina_regen_per_second, maximum_stamina)
+	else:
+		# Reset regen timer when not regenerating
+		stamina_regen_timer = 0.0
+	
 	# Handle damage boost timer
 	if has_damage_boost:
 		damage_boost_timer -= delta
@@ -149,8 +172,24 @@ func _physics_process(delta):
 		var input_dir = Input.get_vector("move_right", "move_left", "move_backward", "move_forward")
 		var direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 		
+		# Handle stamina drain for sprinting
+		var wants_to_sprint = Input.is_action_pressed("sprint")
+		var can_sprint = wants_to_sprint and current_stamina > 0
+		var is_sprinting = can_sprint and direction.length() > 0
+		
+		if is_sprinting:
+			# Reset stamina regen cooldown while actively sprinting
+			stamina_use_cooldown_timer = stamina_regen_delay
+			stamina_drain_timer += delta
+			while stamina_drain_timer >= 1.0:
+				stamina_drain_timer -= 1.0
+				current_stamina = max(current_stamina - sprint_stamina_cost_per_second, 0)
+		else:
+			# Reset timer when not sprinting
+			stamina_drain_timer = 0.0
+		
 		if direction:
-			var current_speed = sprint_speed if Input.is_action_pressed("sprint") else speed
+			var current_speed = sprint_speed if can_sprint else speed
 			velocity.x = direction.x * current_speed
 			velocity.z = direction.z * current_speed
 		else:
@@ -294,6 +333,15 @@ func _shoot():
 	is_shooting = false
 
 func _start_dash():
+	# Check if player has enough stamina for dash
+	if current_stamina < dash_stamina_cost:
+		return
+	
+	# Deduct stamina cost
+	current_stamina = max(current_stamina - dash_stamina_cost, 0)
+	# Reset stamina regen cooldown when using stamina
+	stamina_use_cooldown_timer = stamina_regen_delay
+	
 	is_dashing = true
 	dash_timer = dash_duration
 	dash_cooldown_timer = dash_cooldown
@@ -357,6 +405,7 @@ func respawn() -> void:
 	
 	current_health = max_health
 	current_mana = maximum_mana
+	current_stamina = maximum_stamina
 	is_dead = false
 	is_invincible = false
 	damage_multiplier = 1.0

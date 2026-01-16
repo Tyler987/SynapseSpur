@@ -12,7 +12,7 @@ func _init():
 	manacost = 4.0
 	speed = 0.0
 	lifetime = 5.0
-	damage = 0.0
+	damage = 12.0
 	rotation.x = 0
 	rotation.z = 0
 
@@ -22,7 +22,7 @@ func _ready():
 	await get_tree().process_frame
 	_spawn_orbiting_projectiles()
 
-func initialize(initial_shooter: Node3D, initial_direction: Vector3, initial_speed: float = -1.0):
+func initialize(initial_shooter: Node3D, initial_direction: Vector3, initial_speed: float = -1.0, initial_damage_multiplier: float = 1.0):
 	super.initialize(initial_shooter, initial_direction, initial_speed)
 	# Re-spawn orbiting projectiles after initialization if they don't exist yet
 	if orbiting_projectiles.is_empty():
@@ -97,5 +97,5 @@ func _physics_process(delta):
 			projectile.look_at(projectile.global_position + tangent, Vector3.UP)
 
 func onCollision(collided_body: Node) -> void:
-	# Spinning projectile collision logic
+	
 	pass
