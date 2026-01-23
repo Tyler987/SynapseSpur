@@ -16,8 +16,8 @@ extends CharacterBody3D
 @export var dash_timer = 0.0
 @export var dash_cooldown_timer = 0.0
 @export var dash_direction = Vector3.ZERO
-@export var maximum_mana = 100
-@export var current_mana = 100
+@export var maximum_mana = 10
+@export var current_mana = 10
 var mana_regen_timer := 0.0
 var is_jumping = false
 var is_shooting = false
@@ -60,6 +60,20 @@ var flying = false
 @export var projectile_speed_multiplier: float = 1.0
 @export var projectile_spawn_offset: float = 0.75
 @export var mouse_sensitivity = 0.001
+@export var crit_chance: float = 2
+@export var crit_damage_multiplier: float = 1.25
+
+# Array of all projectiles in scenes/Projectiles folder
+var all_projectiles: Array[PackedScene] = [
+	preload("res://scenes/Projectiles/basicArrow/basicArrowProjectile.tscn"),
+	preload("res://scenes/Projectiles/explosiveArrow/explosiveArrowProjectile.tscn"),
+	preload("res://scenes/Projectiles/fireball/fireballProjectile.tscn"),
+	preload("res://scenes/Projectiles/homingProjectile/homingProjectile.tscn"),
+	preload("res://scenes/Projectiles/iceShard/ice_shard_projectile.tscn"),
+	preload("res://scenes/Projectiles/lightningBolt/lightningBoltProjectile.tscn"),
+	preload("res://scenes/Projectiles/spinningRocks/spinningRocksProjectile.tscn")
+]
+var current_projectile_index: int = 0
 
 @onready var camera_pivot = $CameraPivot
 @onready var camera_arm = $CameraPivot/CameraArm
@@ -77,6 +91,12 @@ func _ready():
 	current_health = max_health
 	current_stamina = maximum_stamina
 	emit_signal("health_changed", current_health, max_health)
+	
+	# Find the index of the default projectile in the array
+	for i in range(all_projectiles.size()):
+		if all_projectiles[i] == projectile_scene:
+			current_projectile_index = i
+			break
 	
 	process_mode = Node.PROCESS_MODE_DISABLED
 	
@@ -286,6 +306,9 @@ func _input(event):
 		_start_dash()
 	if event.is_action_pressed("shoot"):
 		_shoot()
+	
+	if event is InputEventKey and event.pressed and event.keycode == KEY_0:
+		_swap_to_next_projectile()
 		
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
@@ -326,11 +349,30 @@ func _shoot():
 	projectile.look_at(spawn_position + shoot_direction, Vector3.UP)
 	
 	if projectile.has_method("initialize"):
+		# Roll for critical hit
+		var crit_roll = randi_range(1, 100)
+		var final_damage_multiplier = damage_multiplier
+		
+		if crit_roll <= crit_chance:
+			final_damage_multiplier = damage_multiplier * crit_damage_multiplier
+			print("Critical hit! Roll: ", crit_roll, " <= ", crit_chance, " | Damage multiplier: ", final_damage_multiplier)
+		
 		# Pass damage multiplier to projectile
-		projectile.initialize(self, shoot_direction, projectile.speed * projectile_speed_multiplier, damage_multiplier)
+		projectile.initialize(self, shoot_direction, projectile.speed * projectile_speed_multiplier, final_damage_multiplier)
+		
 	
 	await get_tree().create_timer(0.5).timeout
 	is_shooting = false
+
+func _swap_to_next_projectile():
+	if all_projectiles.is_empty():
+		return
+	
+	# Cycle to the next projectile
+	current_projectile_index = (current_projectile_index + 1) % all_projectiles.size()
+	projectile_scene = all_projectiles[current_projectile_index]
+	
+	print("Swapped to projectile: ", current_projectile_index + 1, "/", all_projectiles.size())
 
 func _start_dash():
 	# Check if player has enough stamina for dash
