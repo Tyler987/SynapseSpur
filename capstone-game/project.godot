@@ -23,6 +23,10 @@ SaveManager="*res://Scripts/SaveManager.gd"
 
 project/assembly_name="Capstone game"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gut/plugin.cfg")
+
 [filesystem]
 
 import/blender/enabled.android=true
