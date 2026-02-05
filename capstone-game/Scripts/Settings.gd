@@ -100,5 +100,9 @@ func _on_back_pressed() -> void:
 
 # --- Helpers -----------------------------------------------------
 
-func _update_volume_label(label: Label, value: float) -> void:
-	label.text = "%d%%" % int(round(value))
+func _update_volume_label(lbl: Label, value: float) -> void:
+	if lbl == null:
+		return
+	var percent: int = int(round(value * 100.0))
+	lbl.text = "%d%%" % percent
+	
