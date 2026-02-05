@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3 uid="uid://c0ega472koovf"]
+
+[ext_resource type="Script" uid="uid://cvjjv3257vah7" path="res://test/testscenes/playertestscene.gd" id="1_dfasl"]
+[ext_resource type="PackedScene" uid="uid://cw3uo0fsbetf" path="res://Character/Mage_Character.tscn" id="2_sa6sf"]
+[ext_resource type="Script" uid="uid://b5rlmlg3etg8x" path="res://Scripts/Base_Player_Movement.gd" id="3_sa6sf"]
+[ext_resource type="PackedScene" uid="uid://pg1bedpfu7y4" path="res://Terrain/TerrainRoot.tscn" id="3_u3j1l"]
+
+[node name="Playertestscene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_dfasl")
+player_path = NodePath("Player")
+terrain_path = NodePath("TerrainRoot")
+
+[node name="Player" parent="." instance=ExtResource("2_sa6sf")]
+script = ExtResource("3_sa6sf")
+
+[node name="TerrainRoot" parent="." instance=ExtResource("3_u3j1l")]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
