@@ -62,6 +62,7 @@ var flying = false
 @export var mouse_sensitivity = 0.001
 @export var crit_chance: float = 2
 @export var crit_damage_multiplier: float = 1.25
+var attack_cooldown_timer: float = 0.0
 
 # Array of all projectiles in scenes/Projectiles folder
 var all_projectiles: Array[PackedScene] = [
@@ -156,6 +157,10 @@ func _physics_process(delta):
 	else:
 		# Reset regen timer when not regenerating
 		stamina_regen_timer = 0.0
+
+	# Handle attack cooldown timer
+	if attack_cooldown_timer > 0.0:
+		attack_cooldown_timer = max(attack_cooldown_timer - delta, 0.0)
 	
 	# Handle damage boost timer
 	if has_damage_boost:
@@ -304,7 +309,7 @@ func _input(event):
 	
 	if event.is_action_pressed("dash") and dash_cooldown_timer == 0 and not is_dashing and not flying:
 		_start_dash()
-	if event.is_action_pressed("shoot"):
+	if event.is_action_pressed("shoot") and attack_cooldown_timer <= 0.0:
 		_shoot()
 	
 	if event is InputEventKey and event.pressed and event.keycode == KEY_0:
@@ -333,6 +338,12 @@ func _shoot():
 		projectile.free()
 		return
 	current_mana -= mana_cost
+
+	# Set attack cooldown based on the projectile's configured cooldown
+	if projectile.has_method("get_attack_cooldown"):
+		var attack_cd: float = projectile.get_attack_cooldown()
+		if attack_cd > 0.0:
+			attack_cooldown_timer = attack_cd
 	
 	is_shooting = true
 	state_machine.travel("Spellcast_Shoot")

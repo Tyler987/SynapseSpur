@@ -6,6 +6,7 @@ extends RigidBody3D
 @export var damage: float = 0.0
 @export var manacost: float = 0.0
 @export var damage_multiplier: float = 1.0
+@export var attack_cooldown: float = 0.0
 
 var direction: Vector3 = Vector3.ZERO
 var shooter: Node3D = null
@@ -47,3 +48,6 @@ func onCollision(collided_body: Node) -> void:
 
 func get_mana_cost() -> float:
 	return manacost
+
+func get_attack_cooldown() -> float:
+	return attack_cooldown
