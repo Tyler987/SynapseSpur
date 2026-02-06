@@ -16,6 +16,7 @@ var time_since_last_update: float = 0.0
 
 func _init():
 	manacost = 5.0
+	attack_cooldown = 2.0
 	speed = 12.0
 	lifetime = 5.0
 	damage = 15.0

@@ -4,6 +4,7 @@ extends "res://scenes/Projectiles/projectileTemplateScript.gd"
 
 func _init():
 	manacost = 3.0
+	attack_cooldown = 0.2
 	speed = 35.0
 	lifetime = 0.7
 	damage = 10.0

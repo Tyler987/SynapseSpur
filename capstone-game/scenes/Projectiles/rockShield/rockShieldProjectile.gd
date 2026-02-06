@@ -4,6 +4,7 @@ extends "res://scenes/Projectiles/phasingProjectileTemplateScript.gd"
 
 func _init():
 	manacost = 0.0
+	attack_cooldown = 0.0
 	speed = 6.0
 	lifetime = 5.0
 	damage = 10.0

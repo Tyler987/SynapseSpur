@@ -10,6 +10,7 @@ var rotation_angle: float = 0.0
 
 func _init():
 	manacost = 4.0
+	attack_cooldown = 7.0
 	speed = 0.0
 	lifetime = 5.0
 	damage = 12.0

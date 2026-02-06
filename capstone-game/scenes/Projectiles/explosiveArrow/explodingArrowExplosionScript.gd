@@ -7,6 +7,7 @@ extends Area3D
 @export var manacost: float = 0.0
 @export var blast_radius: float = 25.0
 @export var damage_multiplier: float = 1.0
+@export var attack_cooldown: float = 0.0
 
 var direction: Vector3 = Vector3.ZERO
 var shooter: Node3D = null
@@ -86,3 +87,6 @@ func onCollision(collided_body: Node) -> void:
 			var final_damage = damage * damage_multiplier
 			collided_body.take_damage(final_damage)
 	pass
+
+func get_attack_cooldown() -> float:
+	return attack_cooldown
