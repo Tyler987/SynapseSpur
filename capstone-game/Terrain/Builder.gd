@@ -125,7 +125,7 @@ func _build_lowpoly(hm: PackedFloat32Array, cfg: Resource) -> Dictionary:
 		body.add_child(cs)
 		
 		# DEBUG: Print collision info
-		print("Created terrain collision - Layer: ", body.collision_layer, " Mask: ", body.collision_mask)
+		#print("Created terrain collision - Layer: ", body.collision_layer, " Mask: ", body.collision_mask)
 	else:
 		push_error("Failed to create any collision shape from mesh.")
 

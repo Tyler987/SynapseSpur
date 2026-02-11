@@ -22,9 +22,12 @@ func _ready() -> void:
 
 func get_terrain_height(world_x: float, world_z: float) -> float:
 	# Convert world position to chunk coordinates
+	var local = to_local(Vector3(world_x, 0, world_z))
+	var local_x = local.x
+	var local_z = local.z
 	var chunk_world_size = (config.chunk_size - 1) * config.tile_size
-	var chunk_x = int(floor(world_x / chunk_world_size))
-	var chunk_z = int(floor(world_z / chunk_world_size))
+	var chunk_x = int(floor(local_x / chunk_world_size))
+	var chunk_z = int(floor(local_z / chunk_world_size))
 	
 	# Find the chunk
 	var chunk_name = "chunk_%d_%d" % [chunk_x, chunk_z]
@@ -35,8 +38,8 @@ func get_terrain_height(world_x: float, world_z: float) -> float:
 		return 5.0
 	
 	# Get local position within chunk
-	var local_x = world_x - (chunk_x * chunk_world_size)
-	var local_z = world_z - (chunk_z * chunk_world_size)
+	#var local_x = local_x - (chunk_x * chunk_world_size)
+	#var local_z = local_z - (chunk_z * chunk_world_size)
 	
 	# Convert to grid coordinates
 	var grid_x = local_x / config.tile_size

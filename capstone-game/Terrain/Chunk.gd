@@ -40,4 +40,5 @@ func set_chunk_coords(cx: int, cz: int):
 	chunk_z = cz
 	var world_x = cx * (cfg.chunk_size-1) * cfg.tile_size
 	var world_z = cz * (cfg.chunk_size-1) * cfg.tile_size
-	global_transform.origin = Vector3(world_x, 0, world_z)
+	# local position to align with the node3d LOL
+	position = Vector3(world_x, 0, world_z)
