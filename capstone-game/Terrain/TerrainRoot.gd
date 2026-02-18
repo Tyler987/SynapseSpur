@@ -46,7 +46,8 @@ func get_terrain_height(world_x: float, world_z: float) -> float:
 	var grid_z = local_z / config.tile_size
 	
 	# Generate heightmap for this chunk to sample from
-	var hm = generator.generate_heightmap(chunk_x, chunk_z, config)
+	var hmd = generator.generate_heightmap(chunk_x, chunk_z, config)
+	var hm = hmd["terrain"]
 	var size = config.chunk_size
 	
 	# Clamp to valid range

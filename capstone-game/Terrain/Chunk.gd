@@ -13,26 +13,50 @@ func _ready():
 	builder = Builder.new()
 
 # build the chunk from a heightmap (blocking; small enough for prototype)
-func build_from_heightmap(heightmap: PackedFloat32Array, config: TerrainConfig) -> void:
+func build_from_heightmap(hm: Dictionary, config: TerrainConfig) -> void:
+	var heightmap: PackedFloat32Array = hm["terrain"]
 	cfg = config
 	# clear previous children
 	for c in get_children():
 		c.queue_free()
 	
-	var out = builder.build_from_heightmap(heightmap, cfg)
+	var terrains = builder.build_from_heightmap(hm, cfg)
+	#var out = terrains["terrain"]
 	
-	if out.has("visual") and out.visual:
-		# ensure it's a Node3D (not a Mesh resource)
-		if out.visual is Node3D:
-			var visual_node := out.visual as Node3D
-			add_child(visual_node)
-			# reset local transform / position reliably
-			visual_node.transform = Transform3D(Basis(), Vector3.ZERO)
-		else:
-			push_warning("Builder returned a visual that is not a Node3D: %s" % [str(out.visual)])
-	
-	if out.has("collision_body") and out.collision_body:
-		add_child(out.collision_body)
+	for namer in terrains.keys():
+		#if namer == "terrain":
+			#continue
+		var out = terrains[namer]
+		if out.has("visual") and out.visual:
+			# ensure it's a Node3D (not a Mesh resource)
+			if out.visual is Node3D:
+				var visual_node := out.visual as Node3D
+				if namer != "terrain":
+					visual_node.name = namer+"_wall"
+				add_child(visual_node)
+				# reset local transform / position reliably
+				visual_node.transform = Transform3D(Basis(), Vector3.ZERO)
+			else:
+				push_warning("Builder returned a visual that is not a Node3D: %s" % [str(out.visual)])
+		_get_wall_root(namer)
+		
+		if out.has("collision_body") and out.collision_body:
+			if namer != "terrain":
+				out.collision_body.name = namer+"_wall"
+			add_child(out.collision_body)
+
+func _get_wall_root(namer: String) -> Node3D:
+	# This section written by ChatGPT Codex 5.3
+	var root = get_tree().root.get_parent() # or get_parent() if TerrainRoot is your parent
+	print(root)
+	if not root:
+		return null
+	var node = root.get_node_or_null(namer)
+	if not node:
+		node = Node3D.new()
+		node.name = namer
+		root.add_child(node)
+	return node
 
 # convenience: set world transform from chunk coords
 func set_chunk_coords(cx: int, cz: int):
