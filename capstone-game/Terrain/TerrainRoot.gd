@@ -7,6 +7,7 @@ class_name TerrainRoot
 @export var generator_scene: PackedScene
 @export var chunk_scene: PackedScene
 @export var next_dir: String
+@export var tunnel_scene: PackedScene = preload("res://Terrain/Tunnel.tscn")
 
 var generator: TerrainGenerator
 
@@ -107,6 +108,41 @@ func carve_tunnel(dir: String) -> void:
 			var chunk := child as Chunk
 			if _is_chunk_on_edge(chunk, edge_key, radius):
 				_remove_wall_from_chunk(chunk, edge_key)
+				
+				# now put in a tunnel
+				var t: Tunnel = tunnel_scene.instantiate() as Tunnel
+				t.tile_size = config.tile_size
+				# beta level info, maybe will be fixed more
+				t.width_tiles = config.chunk_size
+				t.depth_tiles = config.chunk_size
+				t.height = config.wall_scale
+				t.thickness = 0.5 * config.height_scale
+				
+				var chunk_world = (config.chunk_size - 1) * config.tile_size
+				var mid = chunk_world * 0.5
+				var local_pos = Vector3.ZERO
+				var rot_y = 0.0
+				var y_off = 0.5 * config.height_scale # height offset
+				
+				match edge_key:
+					"north":
+						local_pos = Vector3(mid, 0, chunk_world)
+						rot_y = 0.0
+					"south":
+						local_pos = Vector3(mid, 0, 0)
+						rot_y = 0.0
+					"east":
+						local_pos = Vector3(0, 0, mid)
+						rot_y = PI / 2.0
+					"west":
+						local_pos = Vector3(chunk_world, 0, mid)
+						rot_y = PI / 2.0
+				
+				t.position = chunk.position + local_pos + Vector3(0, y_off, 0)
+				t.rotation.y = rot_y
+				add_child(t)
+		
+
 
 func _edge_key_for_dir(dir: String) -> String:
 	# Matches current create_grid edge labels.
@@ -125,13 +161,13 @@ func _edge_key_for_dir(dir: String) -> String:
 func _is_chunk_on_edge(chunk: Chunk, edge_key: String, radius: int) -> bool:
 	match edge_key:
 		"north":
-			return chunk.chunk_z == radius - 1
+			return chunk.chunk_z == radius - 1 and chunk.chunk_x == 0
 		"south":
-			return chunk.chunk_z == -radius
+			return chunk.chunk_z == -radius and chunk.chunk_x == 0
 		"west":
-			return chunk.chunk_x == radius - 1
+			return chunk.chunk_x == radius - 1 and chunk.chunk_z == 0
 		"east":
-			return chunk.chunk_x == -radius
+			return chunk.chunk_x == -radius and chunk.chunk_z == 0
 		_:
 			return false
 

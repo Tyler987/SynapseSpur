@@ -30,7 +30,7 @@ func _ready() -> void:
 	if start_on_ready:
 		_initialize()
 	await get_tree().process_frame
-	advance_room()
+	# advance_room()
 
 func _initialize() -> void:
 	print("WE SHOULD BE MAKING SOMETHING NOW")
@@ -251,3 +251,8 @@ func _cleanup_old_rooms() -> void:
 		_room_index -= 1
 		if is_instance_valid(removed):
 			removed.queue_free()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("advance_room"):
+		print("ADVAAAANCE!!!")
+		advance_room()
