@@ -36,3 +36,23 @@ func explode():
 
 func get_enemy_type() -> String:
 	return "Exploder"
+
+func get_current_health() -> float:
+	return current_health
+
+func get_maximum_health() -> float:
+	return max_health
+
+func set_current_health(value: float):
+	current_health = value
+	if current_health < 0:
+		current_health = 0
+	if current_health > max_health:
+		current_health = max_health
+
+func set_maximum_health(value: float):
+	max_health = value
+	if max_health < 0:
+		max_health = 0
+	if current_health > max_health:
+		current_health = max_health
