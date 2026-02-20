@@ -25,6 +25,7 @@ func _ready() -> void:
 	#debug_chunk_visual(chunk)
 
 func get_terrain_height(world_x: float, world_z: float) -> float:
+	## Samples height at a world posision by regenrating the chunk's heightmap. Returns the height.
 	# Convert world position to chunk coordinates
 	var local = to_local(Vector3(world_x, 0, world_z))
 	var local_x = local.x
@@ -62,6 +63,7 @@ func get_terrain_height(world_x: float, world_z: float) -> float:
 	return hm[gx + gz * size]
 	
 func create_chunk_at(cx: int, cz: int, edge: Array = []) -> Node:
+	## Generates and builds a chunk at the given local coordinates. Returns the Node it makes.
 	# generate heightmap
 	var hm = generator.generate_heightmap(cx, cz, config, edge)
 	var chunk: Node3D
@@ -84,6 +86,7 @@ func create_chunk_at(cx: int, cz: int, edge: Array = []) -> Node:
 
 # create a grid of chunks centered at (0,0)
 func create_grid(radius_in_chunks: int = 1):
+	# Creates a square grid of chunks centered around (local) (0,0).
 	for cz in range(-radius_in_chunks, radius_in_chunks):
 		for cx in range(-radius_in_chunks, radius_in_chunks):
 			#print("DEBUG: Creating grid at (", cz, ", ", cx, ")")
@@ -99,6 +102,7 @@ func create_grid(radius_in_chunks: int = 1):
 			create_chunk_at(cx, cz, edge)
 
 func carve_tunnel(dir: String) -> void:
+	## Removes the wall for a direction. Creates a tunnel to place in the hole.
 	var edge_key := _edge_key_for_dir(dir)
 	if edge_key == "":
 		return
@@ -145,7 +149,7 @@ func carve_tunnel(dir: String) -> void:
 
 
 func _edge_key_for_dir(dir: String) -> String:
-	# Matches current create_grid edge labels.
+	## Matches current create_grid edge labels.
 	match dir:
 		"north":
 			return "south"
@@ -159,6 +163,7 @@ func _edge_key_for_dir(dir: String) -> String:
 			return ""
 
 func _is_chunk_on_edge(chunk: Chunk, edge_key: String, radius: int) -> bool:
+	## Checks if the chunk is an edge chunk. Returns true if it is.
 	match edge_key:
 		"north":
 			return chunk.chunk_z == radius - 1 and chunk.chunk_x == 0
@@ -172,6 +177,7 @@ func _is_chunk_on_edge(chunk: Chunk, edge_key: String, radius: int) -> bool:
 			return false
 
 func _remove_wall_from_chunk(chunk: Chunk, edge_key: String) -> void:
+	## Finds the children of the chunk, and removes the ones that are labeled with "_wall" (visual and collission)
 	var target1 := edge_key + "_wall"
 	var target2 := edge_key + "_wall_col"
 	for c in chunk.get_children():
@@ -180,6 +186,7 @@ func _remove_wall_from_chunk(chunk: Chunk, edge_key: String) -> void:
 
 # DEBUG helper: inspect the chunk node & created visual
 func debug_chunk_visual(chunk_node: Node) -> void:
+	## Debug function to print information about chunk children and mesh bounds.
 	# print children and types
 	print("--- debug_chunk_visual ---")
 	print("chunk:", chunk_node.name, "class:", chunk_node.get_class())

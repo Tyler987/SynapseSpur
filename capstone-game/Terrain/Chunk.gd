@@ -14,6 +14,8 @@ func _ready():
 
 # build the chunk from a heightmap (blocking; small enough for prototype)
 func build_from_heightmap(hm: Dictionary, config: TerrainConfig) -> void:
+	## Builds this chunk from a heightmap dictionary, attaching visual meshes and collision nodes per section.
+	## Also names the wall nodes that are seperate for easy deletion
 	var heightmap: PackedFloat32Array = hm["terrain"]
 	cfg = config
 	# clear previous children
@@ -47,6 +49,7 @@ func build_from_heightmap(hm: Dictionary, config: TerrainConfig) -> void:
 			add_child(col)
 
 func _get_wall_root(namer: String) -> Node3D:
+	## Gets the root node for the wall in a chunk and returns it
 	# This section written by ChatGPT Codex 5.3
 	var root = get_tree().root.get_parent() # or get_parent() if TerrainRoot is your parent
 	if not root:
@@ -60,6 +63,7 @@ func _get_wall_root(namer: String) -> Node3D:
 
 # convenience: set world transform from chunk coords
 func set_chunk_coords(cx: int, cz: int):
+	## Sets chunk grid coordinates and updated the chunk's position using a given config.
 	chunk_x = cx
 	chunk_z = cz
 	var world_x = cx * (cfg.chunk_size-1) * cfg.tile_size

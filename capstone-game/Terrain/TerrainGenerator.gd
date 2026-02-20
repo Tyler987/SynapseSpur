@@ -3,6 +3,7 @@
 extends Node
 class_name TerrainGenerator
 func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Array = []) -> Dictionary:
+	## Generates an array (or a set of arrays) for height values to turn into a mesh. Returns a dictionary of given heights and walls.
 	'''
 	north = positive x
 	west = positive z
@@ -83,6 +84,8 @@ func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Ar
 	return result
 
 func _wall_height(base_height: float, dist_from_edge: float, wall_width: float, wall_top: float, noise: float) -> float:
+	## Helper function to determine wall height to set to a certain boundery
+	# Note: Math assisted by ChatGPT Codex 5.3
 	# dist_from_edge = 0 at boundary; wall fades inward
 	var t: float = 1.0 - clamp(dist_from_edge / wall_width, 0.0, 1.0)
 	var bump = noise * (1.0 - t) * (wall_top * 0.25)

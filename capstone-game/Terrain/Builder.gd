@@ -5,6 +5,7 @@ extends Node
 class_name Builder
 
 class MeshBones:
+	## Base set of information for meshes, including a counter
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
@@ -16,14 +17,14 @@ class MeshBones:
 		name = namer
 
 func build_from_heightmap(hm: Dictionary, cfg: TerrainConfig) -> Dictionary:
+	## Entrypoint to build a physical and visual terrain based on heightmap (note: only supports lowpoly)
+	## Returns dictionary of visual and collision bodies
 	#var mode := cfg.mode
 	# rn only focus on lowpoly
 	return _build_lowpoly(hm, cfg)
 
 func _which_walls(xs: Array, hm: Dictionary) -> Array:
-	"""
-	Helper function just to make everything clean.
-	"""
+	## Helper function to determine if this chunk has any walls, and returns an array of which
 	var result = []
 	# we need any of the 4 xs to be in the wall to continue
 	for x in xs:
@@ -52,6 +53,7 @@ func _which_walls(xs: Array, hm: Dictionary) -> Array:
 
 # robust lowpoly builder replacement for Builder.gd
 func _build_lowpoly(heightmap: Dictionary, cfg: Resource) -> Dictionary:
+	# Stip 1 of lopoly builder. Generates low-poly mesh verticies before sending it to part 2. Returns a dictionary of visual and collision meshes
 	var hm = heightmap["terrain"]
 	var size := int(cfg.chunk_size)
 	# sanity check
@@ -118,7 +120,8 @@ func _build_lowpoly(heightmap: Dictionary, cfg: Resource) -> Dictionary:
 	
 	return result
 
-func _vertex_append(terrain, v0, v1, v2, v3) -> int:
+func _vertex_append(terrain: MeshBones, v0, v1, v2, v3) -> int:
+	## Helper function to add vertex logic to a given MeshBones. Returns vi (unused)
 	# i love reusing stuff!!!
 	# triangle A: v0, v2, v1
 	terrain.verts.append(v0); terrain.verts.append(v2); terrain.verts.append(v1)
@@ -140,6 +143,7 @@ func _vertex_append(terrain, v0, v1, v2, v3) -> int:
 	return terrain.vi
 
 func _build_lowpoly_2(terrain: MeshBones, size) -> Dictionary:
+	## Part 2 of creating meshes, turns complete MeshBones object into visual and collision meshes. Returns said meshes.
 	# this is a stupid and terrible hack but this makes this section of the code reusable
 	var verts := terrain.verts
 	var idxs := terrain.idxs
@@ -163,7 +167,6 @@ func _build_lowpoly_2(terrain: MeshBones, size) -> Dictionary:
 
 	var am := ArrayMesh.new()
 	# add surface; wrap in a try/catch style guard
-	# (no try/catch in GDScript — but we check after)
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 
 	# verify surface count
