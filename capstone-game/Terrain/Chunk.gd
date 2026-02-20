@@ -41,9 +41,10 @@ func build_from_heightmap(hm: Dictionary, config: TerrainConfig) -> void:
 		_get_wall_root(namer)
 		
 		if out.has("collision_body") and out.collision_body:
+			var col := out.collision_body as Node3D
 			if namer != "terrain":
-				out.collision_body.name = namer+"_wall"
-			add_child(out.collision_body)
+				col.name = namer+"_wall_col"
+			add_child(col)
 
 func _get_wall_root(namer: String) -> Node3D:
 	# This section written by ChatGPT Codex 5.3

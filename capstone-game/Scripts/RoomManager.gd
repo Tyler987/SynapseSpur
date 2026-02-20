@@ -31,10 +31,6 @@ func _ready() -> void:
 		_initialize()
 	await get_tree().process_frame
 	advance_room()
-	advance_room()
-	advance_room()
-	advance_room()
-	advance_room()
 
 func _initialize() -> void:
 	print("WE SHOULD BE MAKING SOMETHING NOW")
@@ -64,6 +60,16 @@ func advance_room() -> Node3D:
 		return null
 	_room_index += 1
 	#_move_player_to_room(new_room)
+	if old_room and new_room:
+		var dir := _dir_from_delta(new_room.position - old_room.position)
+		if dir != "": # make sure we have a direction
+			if "carve_tunnel" in old_room:
+				old_room.carve_tunnel(dir)
+			# bro wait
+			await new_room.ready
+			await get_tree().process_frame # extra one for good luck!z
+			if "carve_tunnel" in new_room:
+				new_room.carve_tunnel(_opposite_dir(dir))
 	_cleanup_old_rooms()
 	emit_signal("room_advanced", new_room, old_room)
 	return new_room
@@ -147,6 +153,7 @@ func _compute_room_spacing(room: Node) -> float:
 	return room_world_size + room_gap
 
 func _dir_to_vec(dir: String) -> Vector3:
+	print(dir)
 	match dir:
 		"north":
 			return Vector3(0, 0, -1)
@@ -182,6 +189,24 @@ func _pick_next_dir(index: int, from_coord: Vector2i) -> String:
 		if not _occupied.has(next_coord):
 			return dir
 	return ""
+
+func _opposite_dir(dir: String) -> String:
+	match dir:
+		"north":
+			return "south"
+		"south":
+			return "north"
+		"east":
+			return "west"
+		"west":
+			return "east"
+		_:
+			return ""
+
+func _dir_from_delta(delta: Vector3) -> String:
+	if abs(delta.x) >= abs(delta.z):
+		return "east" if delta.x >= 0.0 else "west"
+	return "south" if delta.z >= 0.0 else "north"
 
 func _get_room_config(room: Node) -> TerrainConfig:
 	if room_config:

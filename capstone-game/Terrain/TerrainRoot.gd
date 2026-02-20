@@ -16,7 +16,7 @@ func _ready() -> void:
 		config = TerrainConfig.new()
 	generator = TerrainGenerator.new()
 	# temporary
-	next_dir = "east"
+	#next_dir = "east"
 	add_child(generator)
 	
 	#var chunk = create_chunk_at(0,0)
@@ -96,6 +96,51 @@ func create_grid(radius_in_chunks: int = 1):
 			if cx == -radius_in_chunks: # left of map
 				edge.append('e')
 			create_chunk_at(cx, cz, edge)
+
+func carve_tunnel(dir: String) -> void:
+	var edge_key := _edge_key_for_dir(dir)
+	if edge_key == "":
+		return
+	var radius := config.arena_size
+	for child in get_children():
+		if child is Chunk:
+			var chunk := child as Chunk
+			if _is_chunk_on_edge(chunk, edge_key, radius):
+				_remove_wall_from_chunk(chunk, edge_key)
+
+func _edge_key_for_dir(dir: String) -> String:
+	# Matches current create_grid edge labels.
+	match dir:
+		"north":
+			return "south"
+		"south":
+			return "north"
+		"east":
+			return "west"
+		"west":
+			return "east"
+		_:
+			return ""
+
+func _is_chunk_on_edge(chunk: Chunk, edge_key: String, radius: int) -> bool:
+	match edge_key:
+		"north":
+			return chunk.chunk_z == radius - 1
+		"south":
+			return chunk.chunk_z == -radius
+		"west":
+			return chunk.chunk_x == radius - 1
+		"east":
+			return chunk.chunk_x == -radius
+		_:
+			return false
+
+func _remove_wall_from_chunk(chunk: Chunk, edge_key: String) -> void:
+	var target1 := edge_key + "_wall"
+	var target2 := edge_key + "_wall_col"
+	for c in chunk.get_children():
+		if c.name == target1 or c.name == target2:
+			c.queue_free()
 
 # DEBUG helper: inspect the chunk node & created visual
 func debug_chunk_visual(chunk_node: Node) -> void:
