@@ -40,6 +40,14 @@ script = ExtResource("4_3o7uq")
 
 [node name="RoomManager" type="Node3D" parent="."]
 script = ExtResource("7_tf471")
+room_scene = null
+room_parent_path = null
+player_path = null
+start_on_ready = null
+move_player_on_start = null
+max_rooms_to_keep = null
+room_gap = null
+player_spawn_local = null
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_p5gvv")

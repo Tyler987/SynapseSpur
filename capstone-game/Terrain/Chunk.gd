@@ -48,7 +48,6 @@ func build_from_heightmap(hm: Dictionary, config: TerrainConfig) -> void:
 func _get_wall_root(namer: String) -> Node3D:
 	# This section written by ChatGPT Codex 5.3
 	var root = get_tree().root.get_parent() # or get_parent() if TerrainRoot is your parent
-	print(root)
 	if not root:
 		return null
 	var node = root.get_node_or_null(namer)

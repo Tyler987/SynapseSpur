@@ -54,20 +54,26 @@ func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Ar
 			var wall_scale := float(cfg.wall_scale)
 			var fraction := float(cfg.fraction)
 			# create natural walls
-			if 'n' in edge and float(z)/float(size) > fraction:
-				out[idx] += wall_scale * (z - int(fraction*size)) # at z, start at 0 and increase there
+			var wall_width: float = max(1.0, float(size - 1) * fraction) # width of the wall band (tiles)
+			var max_idx := float(size - 1)
+			if 'n' in edge and float(z) > max_idx - wall_width:
+				var dist := max_idx - float(z)
+				out[idx] = _wall_height(out[idx], dist, wall_width, wall_scale, n)
 				result["north"][idx] = true
 				result["walls"][idx] = true
-			if 'e' in edge and float(x)/float(size) < fraction:
-				out[idx] += -wall_scale * (x - int(fraction*size))
+			if 'e' in edge and float(x) < wall_width:
+				var dist := float(x)
+				out[idx] = _wall_height(out[idx], dist, wall_width, wall_scale, n)
 				result["east"][idx] = true
 				result["walls"][idx] = true
-			if 's' in edge and float(z)/float(size) < fraction:
-				out[idx] += -wall_scale * (z - int(fraction*size))
+			if 's' in edge and float(z) < wall_width:
+				var dist := float(z)
+				out[idx] = _wall_height(out[idx], dist, wall_width, wall_scale, n)
 				result["south"][idx] = true
 				result["walls"][idx] = true
-			if 'w' in edge and float(x)/float(size) > fraction:
-				out[idx] += wall_scale * (x - int(fraction*size))
+			if 'w' in edge and float(x) > max_idx - wall_width:
+				var dist := max_idx - float(x)
+				out[idx] = _wall_height(out[idx], dist, wall_width, wall_scale, n)
 				result["west"][idx] = true
 				result["walls"][idx] = true
 			# debug test
@@ -75,3 +81,10 @@ func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Ar
 				#out[x + z * size] = normalized * 1000
 	result["terrain"] = out
 	return result
+
+func _wall_height(base_height: float, dist_from_edge: float, wall_width: float, wall_top: float, noise: float) -> float:
+	# dist_from_edge = 0 at boundary; wall fades inward
+	var t: float = 1.0 - clamp(dist_from_edge / wall_width, 0.0, 1.0)
+	var bump = noise * (1.0 - t) * (wall_top * 0.25)
+	return (base_height + (wall_top - base_height) * t) + bump
+	

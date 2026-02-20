@@ -5,18 +5,23 @@ class_name RoomManager
 signal room_spawned(room: Node3D, index: int)
 signal room_advanced(new_room: Node3D, old_room: Node3D)
 
-@export var room_scene: PackedScene = preload("res://Terrain/TerrainRoot.tscn")
+@export var room_scene: PackedScene = load("res://Terrain/TerrainRoot.tscn")
 @export var room_config: TerrainConfig
 @export var room_parent_path: NodePath
 @export var player_path: NodePath
 @export var start_on_ready: bool = true
 @export var move_player_on_start: bool = false
 @export var max_rooms_to_keep: int = 2
-@export var room_gap: float = 200
+@export var room_gap: float = 0
 @export var player_spawn_local: Vector3 = Vector3(0, 10, 0)
 
 var _rooms: Array[Node3D] = []
 var _room_index: int = -1
+
+#debug
+#func _ready() -> void:
+	#print(room_scene)
+
 
 func _ready() -> void:
 	if start_on_ready:
@@ -26,6 +31,8 @@ func _ready() -> void:
 
 func _initialize() -> void:
 	print("WE SHOULD BE MAKING SOMETHING NOW")
+	room_scene = load("res://Terrain/TerrainRoot.tscn") # terrible duct tape. WHY is preloading not working dude idk
+	room_config = TerrainConfig.new()
 	var existing = _find_existing_room()
 	if existing:
 		_rooms.append(existing)
@@ -100,6 +107,7 @@ func _apply_config_if_available(room: Node) -> void:
 func _compute_room_spacing(room: Node) -> float:
 	var cfg = _get_room_config(room)
 	if cfg == null:
+		print("no cfg")
 		return room_gap
 	var chunk_world = (cfg.chunk_size - 1) * cfg.tile_size
 	var grid_chunks = cfg.arena_size * 2
@@ -108,10 +116,15 @@ func _compute_room_spacing(room: Node) -> float:
 
 func _get_room_config(room: Node) -> TerrainConfig:
 	if room_config:
+		print("config")
 		return room_config
-	if "config" in room:
-		return room.config
+	#if "config" in room:
+		#print(".config")
+		#print(room.config)
+		#return room.config
 	return null
+	#print("yay!")
+	#return TerrainConfig.new()
 
 func _move_player_to_room(room: Node3D) -> void:
 	if room == null:
