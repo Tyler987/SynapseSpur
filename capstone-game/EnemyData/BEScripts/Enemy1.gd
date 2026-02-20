@@ -90,7 +90,26 @@ func die():
 
 func get_enemy_type() -> String:
 	return "Fast"
-	
+
+func get_current_health() -> float:
+	return current_health
+
+func get_maximum_health() -> float:
+	return max_health
+
+func set_current_health(value: float):
+	current_health = value
+	if current_health < 0:
+		current_health = 0
+	if current_health > max_health:
+		current_health = max_health
+
+func set_maximum_health(value: float):
+	max_health = value
+	if max_health < 0:
+		max_health = 0
+	if current_health > max_health:
+		current_health = max_health
 	
 func attack_player():
 	is_attacking = true
@@ -102,7 +121,7 @@ func attack_player():
 	# delay before applying damage
 	await get_tree().create_timer(0.5).timeout
 	if player and global_position.distance_to(player.global_position) <= attack_range:
-		player.take_damage(attack_damage, self)
+		player.take_damage(attack_damage, 0.0, self)
 	
 	# finish attack animation
 	await get_tree().create_timer(0.5).timeout
