@@ -26,6 +26,9 @@ glow_enabled = true
 [node name="world" type="Node3D" groups=["Boss", "Enemy", "Player"]]
 script = ExtResource("1_53fhs")
 
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.59150475, 0.5292382, -0.6083001, -0.3689532, 0.8484733, 0.37942934, 0.7169349, 0, 0.69714016, -37.3179, 23.239573, 0)
+
 [node name="EnemySpawner" parent="." instance=ExtResource("1_p5gvv")]
 spawn_height_offset = 100.0
 max_spawn_attempts = 100
@@ -40,14 +43,6 @@ script = ExtResource("4_3o7uq")
 
 [node name="RoomManager" type="Node3D" parent="."]
 script = ExtResource("7_tf471")
-room_scene = null
-room_parent_path = null
-player_path = null
-start_on_ready = null
-move_player_on_start = null
-max_rooms_to_keep = null
-room_gap = null
-player_spawn_local = null
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_p5gvv")

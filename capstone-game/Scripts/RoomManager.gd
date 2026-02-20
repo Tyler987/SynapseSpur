@@ -11,12 +11,15 @@ signal room_advanced(new_room: Node3D, old_room: Node3D)
 @export var player_path: NodePath
 @export var start_on_ready: bool = true
 @export var move_player_on_start: bool = false
-@export var max_rooms_to_keep: int = 2
+@export var max_rooms_to_keep: int = 8
 @export var room_gap: float = 0
+@export var room_seed: int = 12345
 @export var player_spawn_local: Vector3 = Vector3(0, 10, 0)
 
 var _rooms: Array[Node3D] = []
 var _room_index: int = -1
+var _room_coords: Array[Vector2i] = []
+var _occupied := {}
 
 #debug
 #func _ready() -> void:
@@ -28,6 +31,10 @@ func _ready() -> void:
 		_initialize()
 	await get_tree().process_frame
 	advance_room()
+	advance_room()
+	advance_room()
+	advance_room()
+	advance_room()
 
 func _initialize() -> void:
 	print("WE SHOULD BE MAKING SOMETHING NOW")
@@ -37,6 +44,8 @@ func _initialize() -> void:
 	if existing:
 		_rooms.append(existing)
 		_room_index = 0
+		_room_coords.append(Vector2i.ZERO)
+		_occupied[Vector2i.ZERO] = true
 		_apply_config_if_available(existing)
 		if move_player_on_start:
 			_move_player_to_room(existing)
@@ -44,12 +53,15 @@ func _initialize() -> void:
 		var room = _spawn_room_at_index(0)
 		_room_index = 0
 		#if move_player_on_start:
-			#_move_player_to_room(room)
+		_move_player_to_room(room)
 
 func advance_room() -> Node3D:
 	print("new one INBOUND")
 	var old_room = get_current_room()
 	var new_room = _spawn_room_at_index(_room_index + 1)
+	if new_room == null:
+		push_error("RoomManager: no available placement; stopping room generation.")
+		return null
 	_room_index += 1
 	#_move_player_to_room(new_room)
 	_cleanup_old_rooms()
@@ -93,10 +105,30 @@ func _spawn_room_at_index(index: int) -> Node3D:
 	if "config" in room and room_config:
 		room.config = room_config
 	room.name = "TerrainRoom_%d" % index
-	room.position = Vector3(_compute_room_spacing(room) * index, 0, 0)
+	var spacing := _compute_room_spacing(room)
+	var prev_coord := Vector2i.ZERO
+	if _room_coords.size() > 0:
+		prev_coord = _room_coords[_room_coords.size() - 1]
+	var dir := _pick_next_dir(index, prev_coord)
+	if dir == "":
+		push_error("RoomManager: no available direction from %s" % [str(prev_coord)])
+		return null
+	var next_coord := prev_coord + _dir_to_grid(dir)
+	if _occupied.has(next_coord):
+		push_error("RoomManager: target coord already occupied: %s" % [str(next_coord)])
+		return null
+	if "next_dir" in room:
+		room.next_dir = dir
+	if _rooms.size() == 0:
+		room.position = Vector3.ZERO
+	else:
+		var prev := _rooms[_rooms.size() - 1]
+		room.position = prev.position + (_dir_to_vec(dir) * spacing)
 	# Deferred add avoids "parent is busy setting up children" during _ready().
 	parent.add_child.call_deferred(room)
 	_rooms.append(room)
+	_room_coords.append(next_coord)
+	_occupied[next_coord] = true
 	emit_signal("room_spawned", room, index)
 	return room
 
@@ -114,6 +146,43 @@ func _compute_room_spacing(room: Node) -> float:
 	var room_world_size = chunk_world * grid_chunks
 	return room_world_size + room_gap
 
+func _dir_to_vec(dir: String) -> Vector3:
+	match dir:
+		"north":
+			return Vector3(0, 0, -1)
+		"south":
+			return Vector3(0, 0, 1)
+		"west":
+			return Vector3(-1, 0, 0)
+		"east":
+			return Vector3(1, 0, 0)
+		_:
+			return Vector3(1, 0, 0)
+
+func _dir_to_grid(dir: String) -> Vector2i:
+	match dir:
+		"north":
+			return Vector2i(0, -1)
+		"south":
+			return Vector2i(0, 1)
+		"west":
+			return Vector2i(-1, 0)
+		"east":
+			return Vector2i(1, 0)
+		_:
+			return Vector2i(1, 0)
+
+func _pick_next_dir(index: int, from_coord: Vector2i) -> String:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = room_seed + index
+	var dirs := ["north", "east", "south", "west"]
+	dirs.shuffle()
+	for dir in dirs:
+		var next_coord := from_coord + _dir_to_grid(dir)
+		if not _occupied.has(next_coord):
+			return dir
+	return ""
+
 func _get_room_config(room: Node) -> TerrainConfig:
 	if room_config:
 		print("config")
@@ -129,6 +198,8 @@ func _get_room_config(room: Node) -> TerrainConfig:
 func _move_player_to_room(room: Node3D) -> void:
 	if room == null:
 		return
+	if not room.is_inside_tree():
+		await room.ready
 	var player = _get_player()
 	if player == null:
 		push_warning("RoomManager: player not found; cannot move.")
@@ -149,6 +220,9 @@ func _cleanup_old_rooms() -> void:
 	while _rooms.size() > max_rooms_to_keep:
 		var removed = _rooms[0]
 		_rooms.remove_at(0)
+		var removed_coord := _room_coords[0]
+		_room_coords.remove_at(0)
+		_occupied.erase(removed_coord)
 		_room_index -= 1
 		if is_instance_valid(removed):
 			removed.queue_free()

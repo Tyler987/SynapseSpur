@@ -6,6 +6,7 @@ class_name TerrainRoot
 @export var config: TerrainConfig
 @export var generator_scene: PackedScene
 @export var chunk_scene: PackedScene
+@export var next_dir: String
 
 var generator: TerrainGenerator
 
@@ -14,6 +15,8 @@ func _ready() -> void:
 		# not found!
 		config = TerrainConfig.new()
 	generator = TerrainGenerator.new()
+	# temporary
+	next_dir = "east"
 	add_child(generator)
 	
 	#var chunk = create_chunk_at(0,0)
