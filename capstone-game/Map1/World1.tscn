@@ -35,6 +35,7 @@ max_spawn_attempts = 100
 
 [node name="MageCharacter" parent="." groups=["player"] instance=ExtResource("1_2wev1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9170755, 0)
+platform_floor_layers = 4294967292
 script = ExtResource("4_3o7uq")
 
 [node name="RoundManager" parent="." instance=ExtResource("6_6lpfo")]

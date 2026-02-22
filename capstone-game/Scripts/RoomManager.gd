@@ -269,5 +269,5 @@ func _cleanup_old_rooms() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	## Debug key to make a new room
 	if event.is_action_pressed("advance_room"):
-		print("ADVAAAANCE!!!")
+		# print("ADVAAAANCE!!!")
 		advance_room()
