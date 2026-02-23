@@ -1,6 +1,7 @@
 extends "res://scenes/Projectiles/projectileTemplateScript.gd"
 
 # Projectile properties
+@export var weaponID: float = 4.0
 
 # How strongly the projectile turns toward targets
 @export var homing_strength: float = 5.0

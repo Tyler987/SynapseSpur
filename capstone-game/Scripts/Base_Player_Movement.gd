@@ -86,7 +86,7 @@ signal health_changed(new_health: int, max_health: int)
 var flying = false
 
 # Combat / Shooting
-@export var projectile_scene: PackedScene = preload("res://scenes/Projectiles/homingProjectile/homingProjectile.tscn")
+@export var projectile_scene: PackedScene = preload("res://scenes/Projectiles/fireball/fireballProjectile.tscn")
 @export var projectile_speed_multiplier: float = 1.0
 @export var projectile_spawn_offset: float = 0.75
 @export var mouse_sensitivity = 0.001
@@ -94,15 +94,11 @@ var flying = false
 @export var crit_damage_multiplier: float = 1.25
 var attack_cooldown_timer: float = 0.0
 
+@export var weapon_loot_chest_scene: PackedScene = preload("res://scenes/lootChests/weaponLootChest/weaponLootChest.tscn")
+
 # Array of all projectiles in scenes/Projectiles folder
-var all_projectiles: Array[PackedScene] = [
-	preload("res://scenes/Projectiles/basicArrow/basicArrowProjectile.tscn"),
-	preload("res://scenes/Projectiles/explosiveArrow/explosiveArrowProjectile.tscn"),
-	preload("res://scenes/Projectiles/fireball/fireballProjectile.tscn"),
-	preload("res://scenes/Projectiles/homingProjectile/homingProjectile.tscn"),
-	preload("res://scenes/Projectiles/iceShard/ice_shard_projectile.tscn"),
-	preload("res://scenes/Projectiles/lightningBolt/lightningBoltProjectile.tscn"),
-	preload("res://scenes/Projectiles/spinningRocks/spinningRocksProjectile.tscn")
+var equipped_projectiles: Array[PackedScene] = [
+	preload("res://scenes/Projectiles/fireball/fireballProjectile.tscn")
 ]
 var current_projectile_index: int = 0
 
@@ -123,11 +119,7 @@ func _ready():
 	current_stamina = max_stamina
 	emit_signal("health_changed", current_health, max_health)
 	
-	# Find the index of the default projectile in the array
-	for i in range(all_projectiles.size()):
-		if all_projectiles[i] == projectile_scene:
-			current_projectile_index = i
-			break
+	_reconcile_equipped_projectiles()
 	
 	process_mode = Node.PROCESS_MODE_DISABLED
 	
@@ -155,6 +147,8 @@ func _ready():
 	else:
 		push_error("TerrainRoot not found! Cannot spawn player.")
 		process_mode = Node.PROCESS_MODE_INHERIT
+
+	_spawn_initial_weapon_chest()
 
 func _physics_process(delta):
 	if is_dead:
@@ -334,7 +328,7 @@ func _input(event):
 	if event.is_action_pressed("kill_all_enemies"):
 		_kill_all_enemies()
 	
-	if Input.is_action_just_pressed("ui_page_down"):
+	if event.is_action_pressed("ui_page_down"):
 		take_damage(10)
 		print("debug: Took 10 damage")
 	
@@ -343,7 +337,7 @@ func _input(event):
 	if event.is_action_pressed("shoot"):
 		attack()
 	
-	if event is InputEventKey and event.pressed and event.keycode == KEY_0:
+	if event.is_action_pressed("swap_weapon"):
 		_swap_to_next_projectile()
 		
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
@@ -399,14 +393,68 @@ func _shoot():
 	is_shooting = false
 
 func _swap_to_next_projectile():
-	if all_projectiles.is_empty():
+	_reconcile_equipped_projectiles()
+	if equipped_projectiles.is_empty():
 		return
 	
-	# Cycle to the next projectile
-	current_projectile_index = (current_projectile_index + 1) % all_projectiles.size()
-	projectile_scene = all_projectiles[current_projectile_index]
+	# Cycle to the next valid projectile (skip nulls defensively).
+	current_projectile_index = clamp(current_projectile_index, 0, max(equipped_projectiles.size() - 1, 0))
+	var tries := 0
+	while tries < equipped_projectiles.size():
+		current_projectile_index = (current_projectile_index + 1) % equipped_projectiles.size()
+		var candidate: PackedScene = equipped_projectiles[current_projectile_index]
+		if candidate != null:
+			projectile_scene = candidate
+			break
+		tries += 1
 	
-	print("Swapped to projectile: ", current_projectile_index + 1, "/", all_projectiles.size())
+	print("Swapped to projectile: ", current_projectile_index + 1, "/", equipped_projectiles.size())
+
+func _spawn_initial_weapon_chest() -> void:
+	if weapon_loot_chest_scene == null:
+		return
+	var chest := weapon_loot_chest_scene.instantiate()
+	if chest == null:
+		return
+	
+	var left_dir: Vector3 = -transform.basis.x
+	if left_dir == Vector3.ZERO:
+		left_dir = Vector3.LEFT
+	
+	var spawn_position := global_position + left_dir.normalized() * 50.0
+	chest.transform.origin = spawn_position
+	get_tree().current_scene.add_child(chest)
+
+func add_equipped_projectile(scene: PackedScene) -> void:
+	if scene == null:
+		return
+	# Keep the list unique and usable for swapping.
+	if equipped_projectiles.has(scene):
+		return
+	equipped_projectiles.append(scene)
+	_reconcile_equipped_projectiles()
+
+func _reconcile_equipped_projectiles() -> void:
+	# Remove nulls and ensure `projectile_scene` is included (so swapping always reaches it).
+	for i in range(equipped_projectiles.size() - 1, -1, -1):
+		if equipped_projectiles[i] == null:
+			equipped_projectiles.remove_at(i)
+	
+	if projectile_scene != null and not equipped_projectiles.has(projectile_scene):
+		equipped_projectiles.insert(0, projectile_scene)
+	
+	# Keep index in range and aligned to current projectile_scene when possible.
+	if equipped_projectiles.is_empty():
+		current_projectile_index = 0
+		return
+	
+	if projectile_scene != null:
+		var idx := equipped_projectiles.find(projectile_scene)
+		if idx != -1:
+			current_projectile_index = idx
+			return
+	
+	current_projectile_index = clamp(current_projectile_index, 0, equipped_projectiles.size() - 1)
 
 func _start_dash():
 	# Check if player has enough stamina for dash

@@ -1,0 +1,7 @@
+	preload("res://scenes/Projectiles/basicArrow/basicArrowProjectile.tscn"),
+	preload("res://scenes/Projectiles/explosiveArrow/explosiveArrowProjectile.tscn"),
+	preload("res://scenes/Projectiles/fireball/fireballProjectile.tscn"),
+	preload("res://scenes/Projectiles/homingProjectile/homingProjectile.tscn"),
+	preload("res://scenes/Projectiles/iceShard/ice_shard_projectile.tscn"),
+	preload("res://scenes/Projectiles/lightningBolt/lightningBoltProjectile.tscn"),
+	preload("res://scenes/Projectiles/spinningRocks/spinningRocksProjectile.tscn")

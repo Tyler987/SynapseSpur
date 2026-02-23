@@ -1,6 +1,7 @@
 extends "res://scenes/Projectiles/phasingProjectileTemplateScript.gd"
 
 # Projectile properties
+@export var weaponID: float = 7.0
 
 func _init():
 	manacost = 0.0
