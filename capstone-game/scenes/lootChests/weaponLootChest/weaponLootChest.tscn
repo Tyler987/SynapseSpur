@@ -1,0 +1,29 @@
+[gd_scene load_steps=6 format=3 uid="uid://b8ebywshhpff3"]
+
+[ext_resource type="Script" uid="uid://l6aov7p0jq7g" path="res://scenes/lootChests/weaponLootChest/weapon_loot_chest.gd" id="1_gckvl"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_r78nh"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gckvl"]
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lhkjl"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vc3te"]
+albedo_color = Color(0.7439081, 0.0022478986, 0.93981624, 1)
+
+[node name="WeaponLootChest" type="RigidBody3D"]
+script = ExtResource("1_gckvl")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0169208, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CollisionShape3D"]
+mesh = SubResource("BoxMesh_r78nh")
+surface_material_override/0 = SubResource("StandardMaterial3D_gckvl")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CollisionShape3D2"]
+mesh = SubResource("BoxMesh_lhkjl")
+surface_material_override/0 = SubResource("StandardMaterial3D_vc3te")
