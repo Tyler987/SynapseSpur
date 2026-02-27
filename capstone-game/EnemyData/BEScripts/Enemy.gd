@@ -20,6 +20,9 @@ var max_health: float
 var current_damage: float
 var current_speed: float
 
+# slow effect tracking
+var _slow_effect_id: int = 0
+
 # state tracking
 var player: Node3D
 var is_attacking: bool = false
@@ -169,6 +172,26 @@ func scale_stats(round_num: int, wave: int):
 	current_health = max_health
 	current_damage = base_damage * total_multiplier
 	current_speed = base_speed * (1.0 + (total_multiplier - 1.0) * 0.5)
+
+
+func apply_slow(slow_factor: float, duration: float) -> void:
+	if is_dead:
+		return
+	
+	slow_factor = clamp(slow_factor, 0.0, 1.0)
+	
+	_slow_effect_id += 1
+	var this_id := _slow_effect_id
+	
+	current_speed = base_speed * slow_factor
+	
+	var timer := get_tree().create_timer(duration)
+	await timer.timeout
+	
+	if is_dead or this_id != _slow_effect_id:
+		return
+	
+	current_speed = base_speed
 
 func get_enemy_type() -> String:
 	return "Basic"

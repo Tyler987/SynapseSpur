@@ -1,7 +1,14 @@
 extends RigidBody3D
 
-# The weaponID float variable of the weapon to give the player
-@export var weapon_to_give: float = 4.0
+# The weaponID float variable of the weapon to give the player.
+# Defaults to -1.0, which means "not initialized" and will be rejected
+# when trying to give the weapon unless set explicitly.
+# Example usage: -------------------------------------
+# var chest = weapon_loot_chest_scene.instantiate()
+# chest.initialize(4.0)
+# # This chest will give the player the weapon with the weaponID of 4.0 (the homing projectile)
+# ----------------------------------------------------
+@export var weapon_to_give: float = -1.0
 @export var pickup_radius: float = 2.5
 
 var has_given_weapon: bool = false
@@ -41,6 +48,11 @@ func _on_body_entered(body: Node) -> void:
 
 
 func giveWeapon() -> void:
+	# Ensure the chest has been initialized with a valid weapon ID.
+	if weapon_to_give < 0.0:
+		push_error("weapon_loot_chest: weapon_to_give not initialized. Call initialize(weapon_id) or set it in the editor.")
+		return
+	
 	# Find the weapon with the weaponID matching this scripts weapon_to_give variable
 	var player = get_tree().get_first_node_in_group("player")
 	if player == null:
@@ -121,6 +133,11 @@ func _give_to_player(player: Node) -> void:
 	giveWeapon()
 	has_given_weapon = true
 	queue_free()
+
+
+# Allows this chest to be initialized at runtime with a specific weapon ID.
+func initialize(weapon_id: float) -> void:
+	weapon_to_give = weapon_id
 
 
 func _make_chest_visible_through_walls() -> void:

@@ -94,8 +94,6 @@ var flying = false
 @export var crit_damage_multiplier: float = 1.25
 var attack_cooldown_timer: float = 0.0
 
-@export var weapon_loot_chest_scene: PackedScene = preload("res://scenes/lootChests/weaponLootChest/weaponLootChest.tscn")
-
 # Array of all projectiles in scenes/Projectiles folder
 var equipped_projectiles: Array[PackedScene] = [
 	preload("res://scenes/Projectiles/fireball/fireballProjectile.tscn")
@@ -147,8 +145,6 @@ func _ready():
 	else:
 		push_error("TerrainRoot not found! Cannot spawn player.")
 		process_mode = Node.PROCESS_MODE_INHERIT
-
-	_spawn_initial_weapon_chest()
 
 func _physics_process(delta):
 	if is_dead:
@@ -409,21 +405,6 @@ func _swap_to_next_projectile():
 		tries += 1
 	
 	print("Swapped to projectile: ", current_projectile_index + 1, "/", equipped_projectiles.size())
-
-func _spawn_initial_weapon_chest() -> void:
-	if weapon_loot_chest_scene == null:
-		return
-	var chest := weapon_loot_chest_scene.instantiate()
-	if chest == null:
-		return
-	
-	var left_dir: Vector3 = -transform.basis.x
-	if left_dir == Vector3.ZERO:
-		left_dir = Vector3.LEFT
-	
-	var spawn_position := global_position + left_dir.normalized() * 50.0
-	chest.transform.origin = spawn_position
-	get_tree().current_scene.add_child(chest)
 
 func add_equipped_projectile(scene: PackedScene) -> void:
 	if scene == null:
