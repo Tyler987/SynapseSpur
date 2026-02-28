@@ -33,6 +33,8 @@ func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Ar
 	result["west"] = {}
 	# bonus for speed
 	result["walls"] = {}
+	# obstacles
+	result["obstacle"] = {}
 	
 	
 	var stride := size - 1	# proper sizing to get accurate coords
@@ -77,9 +79,23 @@ func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Ar
 				out[idx] = _wall_height(out[idx], dist, wall_width, wall_scale, n)
 				result["west"][idx] = true
 				result["walls"][idx] = true
-			# debug test
-			#if x == size - 1:
-				#out[x + z * size] = normalized * 1000
+			
+			# random generator for placing a plant here
+			var rarity = cfg.obstacle_rarity
+			if ((randi() % rarity) == 1):
+				var random = randf()
+				var total = 0.0
+				var obstacle: PackedScene
+				for i in len(cfg.obstacle_weights):
+					var total_old = total
+					total += cfg.obstacle_weights[i]
+					if total_old <= random and random <= total:
+						obstacle = cfg.obstacles[i]
+					
+				# print(obstacle.resource_path)
+				result["obstacle"][idx] = (obstacle)
+				
+			
 	result["terrain"] = out
 	return result
 

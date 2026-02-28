@@ -22,7 +22,7 @@ func test_advance_room_spawns_and_tracks_room():
 	manager.room_scene = _make_room_scene()
 	add_child_autofree(manager)
 	
-	var room = manager.advance_room()
+	var room = await manager.advance_room()
 	assert_ne(room, null, "advance_room should return a room")
 	assert_eq(manager.get_room_count(), 1, "Room count should be 1 after first advance")
 	assert_eq(manager.get_current_room(), room, "Current room should be the spawned room")
@@ -37,7 +37,7 @@ func test_cleanup_keeps_only_latest_room():
 	add_child_autofree(manager)
 	
 	manager.advance_room()
-	var second = manager.advance_room()
+	var second = await manager.advance_room()
 	
 	assert_eq(manager.get_room_count(), 1, "Old rooms should be cleaned up")
 	assert_eq(manager.get_current_room(), second, "Current room should be the most recent")

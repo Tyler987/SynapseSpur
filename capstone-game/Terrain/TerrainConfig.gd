@@ -22,3 +22,13 @@ class_name TerrainConfig
 # wall config
 @export var fraction: float = 0.5
 @export var wall_scale : float = 10
+
+# extra items config
+@export var obstacle_rarity : int = 50 # 1/50 chance on any item
+# @export var obstacle_amount : int = 1 # flower for rn
+@export var obstacles: Array[PackedScene] = [
+	preload("res://Terrain/Obstacles/flower.tscn"),
+	preload("res://Terrain/Obstacles/tree1.tscn"),
+	preload("res://Terrain/Obstacles/tree2.tscn")
+]
+@export var obstacle_weights : Array[float] = [0.5, 0.4, 0.1]

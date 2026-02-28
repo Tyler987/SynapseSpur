@@ -15,6 +15,8 @@ func _ready() -> void:
 	if not config:
 		# not found!
 		config = TerrainConfig.new()
+	# Make truly random terrain generation
+	config.noise_seed = randi()
 	generator = TerrainGenerator.new()
 	# temporary
 	#next_dir = "east"
