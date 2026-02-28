@@ -22,6 +22,9 @@ signal all_enemies_defeated()
 func _ready():
 	print("=== EnemySpawner Initializing ===")
 	
+	#clean up
+	cleanup_leftover_enemies()
+	
 	# Find player in the scene
 	player = get_tree().get_first_node_in_group("player")
 	print("Player found: ", player != null)
@@ -30,13 +33,14 @@ func _ready():
 	
 	# Find terrain for height calculation
 	terrain_root = get_node_or_null("../TerrainRoot")
-	# === AIDAN TERRAIN CODE ===
+	#finds room manager instead of terrain, waits and then gets current room
 	var room_manager: RoomManager = get_node_or_null("../RoomManager")
 	if not room_manager:
 		await get_tree().create_timer(5.0).timeout
-	await get_tree().create_timer(2.0).timeout # wait for the rooms to spawn
+	# wait for the rooms to spawn
+	await get_tree().create_timer(2.0).timeout
 	terrain_root = room_manager.get_current_room()
-	# === FIN TERRAIN CODE ===
+	#
 	print("TerrainRoot found: ", terrain_root != null)
 	
 	if not player:
@@ -69,8 +73,8 @@ func spawn_enemy(enemy_type_index: int, round_num: int, wave: int):
 	# Create enemy instance
 	var enemy = enemy_scenes[enemy_type_index].instantiate()
 	
-	# Add to tree first before setting position
-	get_tree().root.add_child(enemy)
+	# enemies were persisting between games played since root didnt get cleaned but current scene does
+	get_tree().current_scene.add_child(enemy)
 	enemy.global_position = spawn_position
 	
 	# Scale stats based on round and wave
@@ -108,8 +112,8 @@ func spawn_boss(boss_type_index: int, round_num: int):
 	# Create boss instance
 	var boss = boss_scenes[boss_type_index].instantiate()
 	
-	# Add to tree first before setting position
-	get_tree().root.add_child(boss)
+	# current scene and not root
+	get_tree().current_scene.add_child(boss)
 	boss.global_position = spawn_position
 	
 	# Scale stats for boss wave (wave 6)
@@ -184,7 +188,24 @@ func get_active_enemy_count() -> int:
 
 # Remove all active enemies from the scene
 func clear_all_enemies():
+	print("Clearing all active enemies...")
 	for enemy in active_enemies:
 		if is_instance_valid(enemy):
 			enemy.queue_free()
 	active_enemies.clear()
+	print("All enemies cleared!")
+
+# gets rid of enemies after game
+func cleanup_leftover_enemies() -> void:
+	"""Remove any enemies that persisted from previous scenes"""
+	print("Checking for leftover enemies...")
+	
+	var leftover_enemies = get_tree().get_nodes_in_group("enemies")
+	if leftover_enemies.size() > 0:
+		print("WARNING: Found %d leftover enemies from previous run, removing..." % leftover_enemies.size())
+		for enemy in leftover_enemies:
+			if is_instance_valid(enemy):
+				enemy.queue_free()
+		print("Leftover enemies removed!")
+	else:
+		print("No leftover enemies found - clean start!")

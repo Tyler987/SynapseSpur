@@ -1,0 +1,32 @@
+[gd_scene load_steps=6 format=3 uid="uid://g2ogtikb1j5e"]
+
+[ext_resource type="Script" uid="uid://byrdby4h3ilqj" path="res://Scripts/PickupItem.gd" id="1_dxy75"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_d7w8k"]
+radius = 0.15
+height = 0.3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dxy75"]
+albedo_color = Color(0.28235295, 1, 1, 1)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_d7w8k"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_d7w8k"]
+
+[node name="PickupItem" type="RigidBody3D" groups=["pickupable"]]
+collision_layer = 8
+collision_mask = 7
+lock_rotation = true
+script = ExtResource("1_dxy75")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("CapsuleMesh_d7w8k")
+surface_material_override/0 = SubResource("StandardMaterial3D_dxy75")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("CapsuleShape3D_d7w8k")
+
+[node name="DetectionArea" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DetectionArea"]
+shape = SubResource("SphereShape3D_d7w8k")
