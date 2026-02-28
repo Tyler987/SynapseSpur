@@ -4,6 +4,3 @@
 
 [node name="TerrainRoot" type="Node3D"]
 script = ExtResource("1_biebg")
-
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.59150475, 0.5292382, -0.60830015, -0.3689532, 0.8484733, 0.37942937, 0.7169349, 0, 0.6971401, -37.3179, 23.239573, 0)

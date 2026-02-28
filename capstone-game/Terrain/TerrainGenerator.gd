@@ -2,12 +2,16 @@
 # generates an array based on noise to build terrain from
 extends Node
 class_name TerrainGenerator
-func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Array = []) -> PackedFloat32Array:
+func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Array = []) -> Dictionary:
+	## Generates an array (or a set of arrays) for height values to turn into a mesh. Returns a dictionary of given heights and walls.
 	'''
 	north = positive x
 	west = positive z
 	
 	edge can be ["n","e","s","w","ne","se","sw","nw"]
+	
+	note: Dictionary contains the terrain as a PackedFloat32Array, and the walls as dicts, and finall a "walls" one for quicker access
+	this is called in TerrainRoot!
 	'''
 	var size := int(cfg.chunk_size)
 	var out := PackedFloat32Array()
@@ -20,6 +24,15 @@ func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Ar
 	noise.fractal_octaves = int(cfg.octaves)
 	noise.fractal_lacunarity = float(cfg.lacunarity)
 	noise.fractal_gain = float(cfg.persistence)
+	
+	# dict for wall detection
+	var result := {}
+	result["north"] = {}
+	result["south"] = {}
+	result["east"] = {}
+	result["west"] = {}
+	# bonus for speed
+	result["walls"] = {}
 	
 	
 	var stride := size - 1	# proper sizing to get accurate coords
@@ -37,19 +50,44 @@ func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Ar
 			var n := noise.get_noise_2d(sx, sz)
 			var normalized := (n * 0.5) + 0.5
 			#if edge == []:
-			out[x + z * size] = normalized * height_mul
+			var idx = x + z * size
+			out[idx] = normalized * height_mul
 			var wall_scale := float(cfg.wall_scale)
 			var fraction := float(cfg.fraction)
 			# create natural walls
-			if 'n' in edge and float(z)/float(size) > fraction:
-				out[x+z*size] += wall_scale * (z - int(fraction*size)) # at z, start at 0 and increase there
-			if 'e' in edge and float(x)/float(size) < fraction:
-				out[x+z*size] += -wall_scale * (x - int(fraction*size))
-			if 's' in edge and float(z)/float(size) < fraction:
-				out[x+z*size] += -wall_scale * (z - int(fraction*size))
-			if 'w' in edge and float(x)/float(size) > fraction:
-				out[x+z*size] += wall_scale * (x - int(fraction*size))
+			var wall_width: float = max(1.0, float(size - 1) * fraction) # width of the wall band (tiles)
+			var max_idx := float(size - 1)
+			if 'n' in edge and float(z) > max_idx - wall_width:
+				var dist := max_idx - float(z)
+				out[idx] = _wall_height(out[idx], dist, wall_width, wall_scale, n)
+				result["north"][idx] = true
+				result["walls"][idx] = true
+			if 'e' in edge and float(x) < wall_width:
+				var dist := float(x)
+				out[idx] = _wall_height(out[idx], dist, wall_width, wall_scale, n)
+				result["east"][idx] = true
+				result["walls"][idx] = true
+			if 's' in edge and float(z) < wall_width:
+				var dist := float(z)
+				out[idx] = _wall_height(out[idx], dist, wall_width, wall_scale, n)
+				result["south"][idx] = true
+				result["walls"][idx] = true
+			if 'w' in edge and float(x) > max_idx - wall_width:
+				var dist := max_idx - float(x)
+				out[idx] = _wall_height(out[idx], dist, wall_width, wall_scale, n)
+				result["west"][idx] = true
+				result["walls"][idx] = true
 			# debug test
 			#if x == size - 1:
 				#out[x + z * size] = normalized * 1000
-	return out
+	result["terrain"] = out
+	return result
+
+func _wall_height(base_height: float, dist_from_edge: float, wall_width: float, wall_top: float, noise: float) -> float:
+	## Helper function to determine wall height to set to a certain boundery
+	# Note: Math assisted by ChatGPT Codex 5.3
+	# dist_from_edge = 0 at boundary; wall fades inward
+	var t: float = 1.0 - clamp(dist_from_edge / wall_width, 0.0, 1.0)
+	var bump = noise * (1.0 - t) * (wall_top * 0.25)
+	return (base_height + (wall_top - base_height) * t) + bump
+	

@@ -6,6 +6,8 @@ class_name TerrainRoot
 @export var config: TerrainConfig
 @export var generator_scene: PackedScene
 @export var chunk_scene: PackedScene
+@export var next_dir: String
+@export var tunnel_scene: PackedScene = preload("res://Terrain/Tunnel.tscn")
 
 var generator: TerrainGenerator
 
@@ -14,6 +16,8 @@ func _ready() -> void:
 		# not found!
 		config = TerrainConfig.new()
 	generator = TerrainGenerator.new()
+	# temporary
+	#next_dir = "east"
 	add_child(generator)
 	
 	#var chunk = create_chunk_at(0,0)
@@ -21,10 +25,14 @@ func _ready() -> void:
 	#debug_chunk_visual(chunk)
 
 func get_terrain_height(world_x: float, world_z: float) -> float:
+	## Samples height at a world posision by regenrating the chunk's heightmap. Returns the height.
 	# Convert world position to chunk coordinates
+	var local = to_local(Vector3(world_x, 0, world_z))
+	var local_x = local.x
+	var local_z = local.z
 	var chunk_world_size = (config.chunk_size - 1) * config.tile_size
-	var chunk_x = int(floor(world_x / chunk_world_size))
-	var chunk_z = int(floor(world_z / chunk_world_size))
+	var chunk_x = int(floor(local_x / chunk_world_size))
+	var chunk_z = int(floor(local_z / chunk_world_size))
 	
 	# Find the chunk
 	var chunk_name = "chunk_%d_%d" % [chunk_x, chunk_z]
@@ -35,15 +43,16 @@ func get_terrain_height(world_x: float, world_z: float) -> float:
 		return 5.0
 	
 	# Get local position within chunk
-	var local_x = world_x - (chunk_x * chunk_world_size)
-	var local_z = world_z - (chunk_z * chunk_world_size)
+	#var local_x = local_x - (chunk_x * chunk_world_size)
+	#var local_z = local_z - (chunk_z * chunk_world_size)
 	
 	# Convert to grid coordinates
 	var grid_x = local_x / config.tile_size
 	var grid_z = local_z / config.tile_size
 	
 	# Generate heightmap for this chunk to sample from
-	var hm = generator.generate_heightmap(chunk_x, chunk_z, config)
+	var hmd = generator.generate_heightmap(chunk_x, chunk_z, config)
+	var hm = hmd["terrain"]
 	var size = config.chunk_size
 	
 	# Clamp to valid range
@@ -54,6 +63,7 @@ func get_terrain_height(world_x: float, world_z: float) -> float:
 	return hm[gx + gz * size]
 	
 func create_chunk_at(cx: int, cz: int, edge: Array = []) -> Node:
+	## Generates and builds a chunk at the given local coordinates. Returns the Node it makes.
 	# generate heightmap
 	var hm = generator.generate_heightmap(cx, cz, config, edge)
 	var chunk: Node3D
@@ -76,6 +86,7 @@ func create_chunk_at(cx: int, cz: int, edge: Array = []) -> Node:
 
 # create a grid of chunks centered at (0,0)
 func create_grid(radius_in_chunks: int = 1):
+	# Creates a square grid of chunks centered around (local) (0,0).
 	for cz in range(-radius_in_chunks, radius_in_chunks):
 		for cx in range(-radius_in_chunks, radius_in_chunks):
 			#print("DEBUG: Creating grid at (", cz, ", ", cx, ")")
@@ -90,8 +101,92 @@ func create_grid(radius_in_chunks: int = 1):
 				edge.append('e')
 			create_chunk_at(cx, cz, edge)
 
+func carve_tunnel(dir: String) -> void:
+	## Removes the wall for a direction. Creates a tunnel to place in the hole.
+	var edge_key := _edge_key_for_dir(dir)
+	if edge_key == "":
+		return
+	var radius := config.arena_size
+	for child in get_children():
+		if child is Chunk:
+			var chunk := child as Chunk
+			if _is_chunk_on_edge(chunk, edge_key, radius):
+				_remove_wall_from_chunk(chunk, edge_key)
+				
+				# now put in a tunnel
+				var t: Tunnel = tunnel_scene.instantiate() as Tunnel
+				t.tile_size = config.tile_size
+				# beta level info, maybe will be fixed more
+				t.width_tiles = config.chunk_size
+				t.depth_tiles = config.chunk_size
+				t.height = config.wall_scale
+				t.thickness = 0.5 * config.height_scale
+				
+				var chunk_world = (config.chunk_size - 1) * config.tile_size
+				var mid = chunk_world * 0.5
+				var local_pos = Vector3.ZERO
+				var rot_y = 0.0
+				var y_off = 0.5 * config.height_scale # height offset
+				
+				match edge_key:
+					"north":
+						local_pos = Vector3(mid, 0, chunk_world)
+						rot_y = 0.0
+					"south":
+						local_pos = Vector3(mid, 0, 0)
+						rot_y = 0.0
+					"east":
+						local_pos = Vector3(0, 0, mid)
+						rot_y = PI / 2.0
+					"west":
+						local_pos = Vector3(chunk_world, 0, mid)
+						rot_y = PI / 2.0
+				
+				t.position = chunk.position + local_pos + Vector3(0, y_off, 0)
+				t.rotation.y = rot_y
+				add_child(t)
+		
+
+
+func _edge_key_for_dir(dir: String) -> String:
+	## Matches current create_grid edge labels.
+	match dir:
+		"north":
+			return "south"
+		"south":
+			return "north"
+		"east":
+			return "west"
+		"west":
+			return "east"
+		_:
+			return ""
+
+func _is_chunk_on_edge(chunk: Chunk, edge_key: String, radius: int) -> bool:
+	## Checks if the chunk is an edge chunk. Returns true if it is.
+	match edge_key:
+		"north":
+			return chunk.chunk_z == radius - 1 and chunk.chunk_x == 0
+		"south":
+			return chunk.chunk_z == -radius and chunk.chunk_x == 0
+		"west":
+			return chunk.chunk_x == radius - 1 and chunk.chunk_z == 0
+		"east":
+			return chunk.chunk_x == -radius and chunk.chunk_z == 0
+		_:
+			return false
+
+func _remove_wall_from_chunk(chunk: Chunk, edge_key: String) -> void:
+	## Finds the children of the chunk, and removes the ones that are labeled with "_wall" (visual and collission)
+	var target1 := edge_key + "_wall"
+	var target2 := edge_key + "_wall_col"
+	for c in chunk.get_children():
+		if c.name == target1 or c.name == target2:
+			c.queue_free()
+
 # DEBUG helper: inspect the chunk node & created visual
 func debug_chunk_visual(chunk_node: Node) -> void:
+	## Debug function to print information about chunk children and mesh bounds.
 	# print children and types
 	print("--- debug_chunk_visual ---")
 	print("chunk:", chunk_node.name, "class:", chunk_node.get_class())

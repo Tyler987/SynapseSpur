@@ -1,6 +1,7 @@
 extends "res://scenes/Projectiles/phasingProjectileTemplateScript.gd"
 
 # Projectile properties
+@export var weaponID: float = 8.0
 @export var orbit_radius: float = 5.0
 @export var rotation_speed: float = 2.0  # radians per second
 

@@ -21,4 +21,4 @@ class_name TerrainConfig
 
 # wall config
 @export var fraction: float = 0.5
-@export var wall_scale : float = 3
+@export var wall_scale : float = 10
