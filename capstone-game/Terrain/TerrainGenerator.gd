@@ -36,6 +36,14 @@ func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Ar
 	# obstacles
 	result["obstacle"] = {}
 	
+	# texture
+	var texture: Array[float] = []
+	texture.resize(size * size)
+	var tex_noise = FastNoiseLite.new()
+	tex_noise.seed = cfg.noise_seed
+	tex_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	tex_noise.frequency = 0.01
+	
 	
 	var stride := size - 1	# proper sizing to get accurate coords
 	var tile_world := float(cfg.tile_size)
@@ -94,8 +102,11 @@ func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Ar
 					
 				# print(obstacle.resource_path)
 				result["obstacle"][idx] = (obstacle)
-				
 			
+			# texture collector
+			texture[idx] = (tex_noise.get_noise_2d(sx, sz) + 1) / 2
+				
+	result["texture"] = texture		
 	result["terrain"] = out
 	return result
 

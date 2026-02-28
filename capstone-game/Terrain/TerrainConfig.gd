@@ -32,3 +32,12 @@ class_name TerrainConfig
 	preload("res://Terrain/Obstacles/tree2.tscn")
 ]
 @export var obstacle_weights : Array[float] = [0.5, 0.4, 0.1]
+
+# textures
+@export var textures: Array[Texture2D] = [
+	preload("res://MapResouces/low_poly_low_faces_a_1107191944_texture_0.jpg"),
+	preload("res://MapResouces/low_poly_low_faces_a_1107191944_texture_1.jpg"),
+	preload("res://MapResouces/low_poly_low_faces_a_1107191944_texture_2.jpg")
+]
+
+@export var texture_weights: Array[float] = [0.35, 0.15, 0.5]

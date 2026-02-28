@@ -33,7 +33,8 @@ func build_from_heightmap(hm: Dictionary, config: TerrainConfig) -> void:
 			# ensure it's a Node3D (not a Mesh resource)
 			if out.visual is Node3D:
 				var visual_node := out.visual as Node3D
-				if namer != "terrain":
+				# if namer != "terrain":
+				if namer in ["north", "south", "east", "west"]:
 					visual_node.name = namer+"_wall"
 				add_child(visual_node)
 				# reset local transform / position reliably
@@ -44,7 +45,8 @@ func build_from_heightmap(hm: Dictionary, config: TerrainConfig) -> void:
 		
 		if out.has("collision_body") and out.collision_body:
 			var col := out.collision_body as Node3D
-			if namer != "terrain":
+			# if namer != "terrain":
+			if namer in ["north", "south", "east", "west"]:
 				col.name = namer+"_wall_col"
 			add_child(col)
 

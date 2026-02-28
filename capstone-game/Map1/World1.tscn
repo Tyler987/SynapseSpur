@@ -14,8 +14,10 @@
 [ext_resource type="PackedScene" uid="uid://b8ebywshhpff3" path="res://scenes/lootChests/weaponLootChest/weaponLootChest.tscn" id="12_kiigc"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_p5gvv"]
-sky_top_color = Color(0.5724966, 0.40866333, 0.27940744, 1)
-sky_horizon_color = Color(0.2650996, 0.22931948, 0.089293025, 1)
+sky_top_color = Color(0.6440005, 0.86476773, 0.9988144, 1)
+sky_horizon_color = Color(0.013300933, 0.45173562, 0.8007109, 1)
+ground_bottom_color = Color(0.28790566, 0.37983897, 0.44894832, 1)
+ground_horizon_color = Color(0.011764706, 0.4509804, 0.8, 1)
 
 [sub_resource type="Sky" id="Sky_p5gvv"]
 sky_material = SubResource("ProceduralSkyMaterial_p5gvv")
