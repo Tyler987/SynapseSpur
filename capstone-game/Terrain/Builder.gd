@@ -52,7 +52,7 @@ func _which_walls(xs: Array, hm: Dictionary) -> Array:
 	
 
 # robust lowpoly builder replacement for Builder.gd
-func _build_lowpoly(heightmap: Dictionary, cfg: Resource) -> Dictionary:
+func _build_lowpoly(heightmap: Dictionary, cfg: TerrainConfig) -> Dictionary:
 	# Stip 1 of lopoly builder. Generates low-poly mesh verticies before sending it to part 2. Returns a dictionary of visual and collision meshes
 	var hm = heightmap["terrain"]
 	var size := int(cfg.chunk_size)
@@ -75,6 +75,12 @@ func _build_lowpoly(heightmap: Dictionary, cfg: Resource) -> Dictionary:
 	var eastt := MeshBones.new("east")
 	var southt := MeshBones.new("south")
 	var westt := MeshBones.new("west")
+	
+	# terrain
+	var tex_layers := cfg.textures.size()
+	var layers: Array[MeshBones] = []
+	for i in range (tex_layers):
+		layers.append(MeshBones.new("terrain_%d" % i))
 	
 
 
@@ -99,7 +105,15 @@ func _build_lowpoly(heightmap: Dictionary, cfg: Resource) -> Dictionary:
 			var walls = _which_walls(xs, heightmap)
 			if walls == []:
 				# not as stupid
-				_vertex_append(terrain, v0, v1, v2, v3)
+				# _vertex_append(terrain, v0, v1, v2, v3)
+				
+				var tex = heightmap["texture"]
+				# averagenoise value for quad, 0,1
+				var t: float = (tex[x00] + tex[x10] + tex[x01] + tex[x11]) * 0.25 #what is this?
+				# var idx: float = clamp(int(floor(t * float(tex_layers))), 0, tex_layers - 1)
+				var idx: int = _pick_weighted_index(t, cfg.texture_weights)
+				_vertex_append(layers[idx], v0, v1, v2, v3)
+				
 			# is this stupid and a lot of 
 			if walls.has("north"):
 				_vertex_append(northt, v0, v1, v2, v3)
@@ -109,14 +123,28 @@ func _build_lowpoly(heightmap: Dictionary, cfg: Resource) -> Dictionary:
 				_vertex_append(southt, v0, v1, v2, v3)
 			if walls.has("west"):
 				_vertex_append(westt, v0, v1, v2, v3)
-	var terrains = [terrain, northt, eastt, southt, westt]
+	var terrains = [northt, eastt, southt, westt]
 	var result = {}
+	# walls
 	for t in terrains:
-		#it's so late bro
 		if t.verts.is_empty():
 			continue
 		result[t.name] = _build_lowpoly_2(t, size)
-		#print(t.name)
+	# terrains
+	for i in range(layers.size()):
+		var t = layers[i]
+		if t.verts.is_empty():
+			continue
+		var out = _build_lowpoly_2(t, size)
+		# assign teture
+		if cfg.textures.size() > i and out.has("visual") and out.visual:
+			var mi := out.visual as MeshInstance3D
+			var mat := StandardMaterial3D.new()
+			mat.albedo_texture = cfg.textures[i]
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			mi.material_override = mat
+		result[t.name] = out
 	
 	return result
 
@@ -222,3 +250,20 @@ func _build_lowpoly_2(terrain: MeshBones, size) -> Dictionary:
 		push_error("Failed to create any collision shape from mesh.")
 
 	return {"visual": mi, "collision_body": body}
+
+func _pick_weighted_index(t: float, weights: Array[float]) -> int:
+	# print(t)
+	## Helper function to properly get an index based on weights
+	var total := 0.0
+	for w in weights:
+		total += w
+	if total <= 0.0:
+		return 0
+	var acc := 0.0
+	var target := t * total # scaled
+	for i in range(weights.size()):
+		acc += weights[i] # add weight to index and check
+		if target <= acc:
+			return i
+	return weights.size() - 1 # maximum index
+	
