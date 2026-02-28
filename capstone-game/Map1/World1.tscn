@@ -1,16 +1,18 @@
-[gd_scene load_steps=16 format=3 uid="uid://dvkwb173m0v1h"]
+[gd_scene load_steps=18 format=3 uid="uid://dvkwb173m0v1h"]
 
 [ext_resource type="PackedScene" uid="uid://cw3uo0fsbetf" path="res://Character/Mage_Character.tscn" id="1_2wev1"]
 [ext_resource type="Script" uid="uid://dbveiq21qbqs2" path="res://Scripts/World1.gd" id="1_53fhs"]
 [ext_resource type="PackedScene" uid="uid://diakuqnurwdt3" path="res://EnemyData/Spawner/EnemySpawner.tscn" id="1_p5gvv"]
 [ext_resource type="Script" uid="uid://b5rlmlg3etg8x" path="res://Scripts/Base_Player_Movement.gd" id="4_3o7uq"]
-[ext_resource type="PackedScene" path="res://Map1/RoundManager.tscn" id="6_6lpfo"]
-[ext_resource type="PackedScene" path="res://Map1/WaveManager.tscn" id="7_6lpfo"]
+[ext_resource type="PackedScene" uid="uid://cgtvlbvinm33q" path="res://scenes/Projectiles/fireball/fireballProjectile.tscn" id="5_4fhu7"]
+[ext_resource type="PackedScene" uid="uid://c86gcx5ico4lh" path="res://Map1/RoundManager.tscn" id="6_6lpfo"]
+[ext_resource type="PackedScene" uid="uid://dra314cacq68b" path="res://Map1/WaveManager.tscn" id="7_6lpfo"]
 [ext_resource type="Script" uid="uid://c50fyijcqquoa" path="res://Scripts/RoomManager.gd" id="7_tf471"]
 [ext_resource type="PackedScene" uid="uid://c3ae5syh6axsp" path="res://scenes/PauseMenu.tscn" id="8_tf471"]
 [ext_resource type="PackedScene" uid="uid://y5n7adjctky3" path="res://scenes/ControlsOverlay.tscn" id="9_tf471"]
-[ext_resource type="PackedScene" uid="uid://covii58roe1bb" path="res://scenes/HotBar.tscn" id="10_rew8a"]
-[ext_resource type="Script" uid="uid://dpy6odhu2avfq" path="res://Scripts/ChestSpawner.gd" id="11_stctl"]
+[ext_resource type="PackedScene" path="res://scenes/HotBar.tscn" id="10_rew8a"]
+[ext_resource type="Script" path="res://Scripts/ChestSpawner.gd" id="11_stctl"]
+[ext_resource type="Texture2D" uid="uid://nxw1cxtqw302" path="res://CharacterAssets/MageAssets/crosshair.png" id="12_5osmh"]
 [ext_resource type="PackedScene" uid="uid://b8ebywshhpff3" path="res://scenes/lootChests/weaponLootChest/weaponLootChest.tscn" id="12_kiigc"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_p5gvv"]
@@ -42,6 +44,33 @@ max_spawn_attempts = 100
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9170755, 0)
 platform_floor_layers = 4294967292
 script = ExtResource("4_3o7uq")
+movement_speed = 5.0
+sprint_speed = 8.0
+jump_velocity = 4.5
+dash_speed = 20.0
+dash_duration = 0.2
+dash_cooldown = 1.0
+is_dashing = false
+dash_timer = 0.0
+dash_cooldown_timer = 0.0
+dash_direction = Vector3(0, 0, 0)
+max_mana = 10
+current_mana = 10
+max_stamina = 100
+current_stamina = 100
+max_health = 100
+current_health = 100
+invincibility_duration = 1.0
+fly_speed = 12.0
+fly_vertical_speed = 8.0
+fly_accel = 20.0
+fly_toggle_action = "fly_toggle"
+projectile_scene = ExtResource("5_4fhu7")
+projectile_speed_multiplier = 1.0
+projectile_spawn_offset = 0.75
+mouse_sensitivity = 0.001
+crit_chance = 2.0
+crit_damage_multiplier = 1.25
 
 [node name="RoundManager" parent="." instance=ExtResource("6_6lpfo")]
 
@@ -53,13 +82,30 @@ script = ExtResource("7_tf471")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_p5gvv")
 
-[node name="PauseMenu" parent="." instance=ExtResource("8_tf471")]
-
 [node name="ControlsOverlay" parent="." instance=ExtResource("9_tf471")]
 
 [node name="UI" type="CanvasLayer" parent="."]
 
 [node name="HotBar" parent="UI" instance=ExtResource("10_rew8a")]
+
+[node name="TextureRect" type="TextureRect" parent="UI"]
+modulate = Color(0.6681772, 0.7399487, 0.58824646, 0.569)
+visibility_layer = 2
+anchors_preset = -1
+anchor_left = 0.48900002
+anchor_top = 0.5
+anchor_right = 0.48900002
+anchor_bottom = 0.5
+offset_left = -48.328003
+offset_top = -49.0
+offset_right = 463.672
+offset_bottom = 463.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.19, 0.19)
+texture = ExtResource("12_5osmh")
+
+[node name="PauseMenu" parent="UI" instance=ExtResource("8_tf471")]
 
 [node name="ChestSpawner" type="Node3D" parent="."]
 script = ExtResource("11_stctl")

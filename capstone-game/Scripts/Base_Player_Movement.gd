@@ -117,6 +117,7 @@ var has_spawned = false
 var h_key_pressed_last_frame = false
 
 func _ready():
+	_change_transparency()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	animation_tree.active = true
 	
@@ -1089,6 +1090,37 @@ func end_run(victory: bool) -> void:
 	print("damage dealt: %.0f" % run_damage_dealt)
 	print("damage taken: %.0f" % run_damage_taken)
 	print("==================")
+
+# helper function to change transparency
+func _change_transparency(translucent_alpha: float = 0.5) -> void:
+	var mage = get_node_or_null("Mage")
+	if mage == null:
+		return
+	# grab meshes since it's a rig
+	var meshes = mage.find_children("*", "MeshInstance3D", true, false) # recursive = true, owned = false
+	for mesh: MeshInstance3D in meshes:
+		if mesh.mesh == null:
+			continue
+		var surface_count = mesh.mesh.get_surface_count()
+		for surface_index in range(surface_count):
+			var material = mesh.get_surface_override_material(surface_index)
+			if material == null:
+				material = mesh.mesh.surface_get_material(surface_index)
+			if material == null:
+				# whatever dude
+				continue
+			
+			var new_material = material.duplicate()
+			if new_material is BaseMaterial3D:
+				new_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				# the code below makes it so you can't see the players face (creepy), but it's kind of buggy. should be fine for now
+				new_material.depth_draw_mode = new_material.DEPTH_DRAW_ALWAYS
+				var color = new_material.albedo_color
+				color.a = translucent_alpha
+				new_material.albedo_color = color
+				mesh.set_surface_override_material(surface_index, new_material)
+
+
 
 # returns player to main menu
 func _return_to_menu() -> void:
