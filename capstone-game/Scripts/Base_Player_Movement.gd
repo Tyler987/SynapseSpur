@@ -31,9 +31,9 @@ var jump_played = false
 var stamina_drain_timer: float = 0.0
 var stamina_regen_timer: float = 0.0
 var stamina_use_cooldown_timer: float = 0.0
-const sprint_stamina_cost_per_second: float = 15.0
-const dash_stamina_cost: float = 25.0
-const stamina_regen_per_second: float = 2.0
+const sprint_stamina_cost_per_second: float = 5.0
+const dash_stamina_cost: float = 15.0
+const stamina_regen_per_second: float = 10.0
 const stamina_regen_delay: float = 3.0
 
 @export_group("Health")
@@ -43,7 +43,7 @@ const stamina_regen_delay: float = 3.0
 var is_invincible: bool = false
 var is_dead: bool = false
 
-# Core character stats
+# loaded from save system at start of run
 var character_name: String = ""
 var character_class: String = ""
 var base_damage: float = 10.0
@@ -60,12 +60,21 @@ var is_invulnerable: bool:
 	set(value):
 		is_invincible = value
 
-# Progression
+# persistent across runs
 var total_experience: int = 0
 var character_level: int = 1
 var coins: int = 0
 var ability_slots: Array = []
 var ability_levels: Dictionary = {}
+
+# resets each run, tracked for save system
+var run_currency_collected: int = 0
+var run_xp_collected: int = 0
+var run_enemies_killed: int = 0
+var run_bosses_killed: int = 0
+var run_damage_dealt: float = 0.0
+var run_damage_taken: float = 0.0
+var run_highest_wave: int = 0
 
 # Damage boost / combat stats
 var damage_multiplier: float = 1.0
@@ -113,45 +122,43 @@ func _ready():
 	
 	add_to_group("player")
 	
-	current_health = max_health
-	current_stamina = max_stamina
-	emit_signal("health_changed", current_health, max_health)
-	
 	_reconcile_equipped_projectiles()
-	
+	# disable physics until terrain is ready
 	process_mode = Node.PROCESS_MODE_DISABLED
 	
 	global_position = Vector3(0.0, 2.0, 0.0)
 	velocity = Vector3.ZERO
 	
-	# Wait for terrain to fully generate
-	print("Waiting for terrain to generate...")
-	# await get_tree().create_timer(5.0).timeout
+	# load character stats from save system
+	load_character_for_run()
+	
+	print("waiting for terrain to generate...")
 	
 	var terrain_root = get_node_or_null("../TerrainRoot")
-	# === AIDAN TERRAIN CODE ===
+	# wait for procedural terrain to generate
 	var room_manager: RoomManager = get_node_or_null("../RoomManager")
 	if not room_manager:
 		await get_tree().create_timer(5.0).timeout
-	await get_tree().create_timer(2.0).timeout # wait for the rooms to spawn
+	await get_tree().create_timer(2.0).timeout
 	terrain_root = room_manager.get_current_room()
-	# === FIN TERRAIN CODE ===
 	
 	if terrain_root:
 		var spawn_x = 0.0
 		var spawn_z = 0.0
+		# place player on terrain surface
 		var terrain_height = terrain_root.get_terrain_height(spawn_x, spawn_z)
 		
 		global_position = Vector3(spawn_x, terrain_height + 5.0, spawn_z)
 		velocity = Vector3.ZERO
 		has_spawned = true
 		
-		print("Player spawned at: ", global_position)
-		print("Terrain height at spawn: ", terrain_height)
+		print("player spawned at: ", global_position)
+		print("terrain height at spawn: ", terrain_height)
 		
+		# reenable physics now that spawn is complete
 		process_mode = Node.PROCESS_MODE_INHERIT
 	else:
-		push_error("TerrainRoot not found! Cannot spawn player.")
+		push_error("terrainroot not found! cannot spawn player")
 		process_mode = Node.PROCESS_MODE_INHERIT
 
 func _physics_process(delta):
@@ -163,15 +170,16 @@ func _physics_process(delta):
 	
 	if Engine.get_physics_frames() % 60 == 0:
 		var boost_text = " [boost: %.1fx]" % damage_multiplier if has_damage_boost else ""
-		print("Y Position: ", global_position.y, " | Health: %d/%d%s" % [current_health, max_health, boost_text])
+		print("y position: ", global_position.y, " | health: %d/%d%s | wave: %d | currency: %d | xp: %d" % [current_health, max_health, boost_text, run_highest_wave, run_currency_collected, run_xp_collected])
 	
+	# debug key to skip to boss wave
 	var h_key_currently_pressed = Input.is_key_pressed(KEY_H)
 	if h_key_currently_pressed and not h_key_pressed_last_frame:
-		print("h pressed - Skipping to boss!")
+		print("h pressed - skipping to boss!")
 		_skip_to_boss_wave()
 	h_key_pressed_last_frame = h_key_currently_pressed
 	
-	# Time-based effects and resource regeneration
+	# Uses time based effects and resource regeneration
 	update_effects(delta)
 	regenerate_mana(delta)
 	regenerate_stamina(delta)
@@ -186,7 +194,7 @@ func _physics_process(delta):
 		if damage_boost_timer <= 0:
 			damage_multiplier = 1.0
 			has_damage_boost = false
-			print("Damage boost expired")
+			print("damage boost expired")
 	
 	if flying:
 		_handle_flying(delta)
@@ -194,7 +202,7 @@ func _physics_process(delta):
 		move_and_slide()
 		return
 	
-	# If stunned, prevent all horizontal movement and actions but still apply physics
+	#if you get stunned then stops horizontal movements
 	if is_stunned:
 		velocity.x = move_toward(velocity.x, 0, movement_speed)
 		velocity.z = move_toward(velocity.z, 0, movement_speed)
@@ -325,16 +333,16 @@ func _input(event):
 		flying = !flying
 		if flying:
 			velocity.y = 0
-			print("Flying enabled")
+			print("flying enabled")
 		else:
-			print("Flying disabled")
+			print("flying disabled")
 	
 	if event.is_action_pressed("kill_all_enemies"):
 		_kill_all_enemies()
 	
 	if event.is_action_pressed("ui_page_down"):
 		take_damage(10)
-		print("debug: Took 10 damage")
+		print("debug: took 10 damage")
 	
 	if event.is_action_pressed("dash") and dash_cooldown_timer == 0 and not is_dashing and not flying:
 		_start_dash()
@@ -362,7 +370,7 @@ func _shoot():
 	var mana_cost := 0
 	if projectile.has_method("get_mana_cost"):
 		mana_cost = projectile.get_mana_cost()
-		print("Mana cost: ", mana_cost)
+		print("mana cost: ", mana_cost)
 	if not consume_mana(mana_cost):
 		projectile.free()
 		return
@@ -412,7 +420,7 @@ func _swap_to_next_projectile():
 			break
 		tries += 1
 	
-	print("Swapped to projectile: ", current_projectile_index + 1, "/", equipped_projectiles.size())
+	print("swapped to projectile: ", current_projectile_index + 1, "/", equipped_projectiles.size())
 
 func add_equipped_projectile(scene: PackedScene) -> void:
 	if scene == null:
@@ -474,7 +482,7 @@ func heal(amount: float) -> void:
 	current_health = min(current_health + int(round(amount)), max_health)
 	
 	var actual_heal = current_health - old_health
-	print("Player healed for %d HP! Health: %d/%d" % [actual_heal, current_health, max_health])
+	print("player healed for %d hp! health: %d/%d" % [actual_heal, current_health, max_health])
 	emit_signal("health_changed", current_health, max_health)
 
 # Damage boost
@@ -482,7 +490,7 @@ func apply_damage_boost(multiplier: float, duration: float) -> void:
 	damage_multiplier = multiplier
 	damage_boost_timer = duration
 	has_damage_boost = true
-	print("Damage boost applied! Multiplier: ", multiplier, "x for ", duration, " seconds")
+	print("damage boost applied! multiplier: ", multiplier, "x for ", duration, " seconds")
 	
 func take_damage(damage: float, damage_type: float = 0.0, attacker: Node = null) -> void:
 	if is_dead or is_invincible:
@@ -492,7 +500,10 @@ func take_damage(damage: float, damage_type: float = 0.0, attacker: Node = null)
 	current_health -= int(round(final_damage))
 	current_health = max(current_health, 0)
 	
-	print("Player took %d damage! Health: %d/%d" % [int(round(final_damage)), current_health, max_health])
+	# track damage taken for run stats
+	run_damage_taken += final_damage
+	
+	print("player took %d damage! health: %d/%d" % [int(round(final_damage)), current_health, max_health])
 	emit_signal("health_changed", current_health, max_health)
 	
 	if current_health <= 0:
@@ -509,14 +520,17 @@ func die() -> void:
 	
 	is_dead = true
 	is_alive = false
-	print("Player died!")
+	print("player died!")
 	velocity = Vector3.ZERO
 	
+	# save run progress and return to menu
+	end_run(false)
+	
 	await get_tree().create_timer(2.0).timeout
-	respawn()
+	_return_to_menu()
 
 func respawn() -> void:
-	print("Player respawning")
+	print("player respawning")
 	
 	current_health = max_health
 	current_mana = max_mana
@@ -538,10 +552,10 @@ func respawn() -> void:
 	
 	velocity = Vector3.ZERO
 	emit_signal("health_changed", current_health, max_health)
-	print("Player respawned with %d health" % current_health)
+	print("player respawned with %d health" % current_health)
 
 
-# --- Stats / utility accessors ---
+# STATS
 
 func get_player_stats() -> Dictionary:
 	return {
@@ -580,8 +594,7 @@ func is_player_alive() -> bool:
 	return not is_dead
 
 
-# --- Character getters / setters ---
-
+# Getters and setters for character
 func get_character_name() -> String:
 	return character_name
 
@@ -801,7 +814,7 @@ func set_can_attack(value: bool) -> void:
 	can_attack = value
 
 
-# --- Effects system ---
+# different effects applied
 
 func add_effect(effect_type: String, duration: float, strength: float) -> void:
 	var effect = {
@@ -842,30 +855,32 @@ func update_effects(delta: float) -> void:
 	is_poisoned = has_effect("poison")
 
 
-# --- Progression ---
+# GAME PROGRESSION
 
+# collects xp during run for save system
 func add_experience(amount: int) -> void:
 	if amount <= 0:
 		return
-	
+	run_xp_collected += amount
+	# for ui display during run
 	total_experience += amount
-	while total_experience >= _get_experience_to_next_level():
-		total_experience -= _get_experience_to_next_level()
-		character_level += 1
-		print("Player leveled up to level ", character_level)
+	print("xp collected this run: +%d (total: %d)" % [amount, run_xp_collected])
 
-
+# collects currency during run for save system
 func add_coins(amount: int) -> void:
 	if amount <= 0:
 		return
-	coins += amount
+	run_currency_collected += amount
+	# for ui display during run
+	coins = run_currency_collected
+	print("currency collected this run: +%d (total: %d)" % [amount, run_currency_collected])
 
 
 func _get_experience_to_next_level() -> int:
 	return 100 * character_level
 
 
-# --- Resource helpers / regeneration ---
+# HELPERS AND REGEN
 
 func restore_mana(amount: float) -> void:
 	if amount <= 0.0:
@@ -917,7 +932,7 @@ func regenerate_stamina(delta: float) -> void:
 		stamina_regen_timer = 0.0
 
 
-# --- Combat helpers ---
+# COMBAT
 
 func attack() -> void:
 	if not can_attack or is_stunned or is_dead:
@@ -931,6 +946,10 @@ func deal_damage_to(target: Node, amount: float, damage_type: float = 0.0) -> vo
 	if target == null:
 		return
 	var final_damage = calculate_damage(amount, target)
+	
+	# track damage dealt for run stats
+	run_damage_dealt += final_damage
+	
 	if target.has_method("take_damage"):
 		target.take_damage(final_damage, damage_type, self)
 	if lifesteal > 0.0 and final_damage > 0.0:
@@ -950,7 +969,7 @@ func roll_critical_hit() -> float:
 	var crit_roll = randi_range(1, 100)
 	if crit_roll <= crit_chance:
 		final_multiplier *= crit_damage_multiplier
-		print("Critical hit! Roll: ", crit_roll, " <= ", crit_chance, " | Damage multiplier: ", final_multiplier)
+		print("critical hit! roll: ", crit_roll, " <= ", crit_chance, " | damage multiplier: ", final_multiplier)
 	return final_multiplier
 
 
@@ -963,19 +982,132 @@ func apply_knockback_to(target: Node, direction: Vector3, strength: float = 1.0)
 		var body := target as CharacterBody3D
 		body.velocity += direction.normalized() * strength
 
-# debug
+# LOADS CHAR STATS
+func load_character_for_run() -> void:
+	var character_id = SaveManager.get_selected_character()
+	var char_data = SaveManager.get_character_data(character_id)
+	
+	if char_data.is_empty():
+		print("error: no character data found! using defaults")
+		character_name = "Mage"
+		character_class = "mage"
+	else:
+		character_name = character_id.capitalize()
+		character_class = character_id
+		
+		# apply base stats plus any level bonuses
+		var bonuses = char_data.get("stat_bonuses", {})
+		max_health = 100 + bonuses.get("max_health", 0)
+		max_mana = 10 + bonuses.get("max_mana", 0)
+		max_stamina = 100 + bonuses.get("max_stamina", 0)
+		base_damage = 10.0 + bonuses.get("base_damage", 0.0)
+		crit_chance = 2.0 + bonuses.get("crit_chance", 0.0)
+		movement_speed = 5.0 + bonuses.get("movement_speed", 0.0)
+		
+		print("loaded character: %s (level %d)" % [character_name, char_data["level"]])
+		print("stats - hp: %d, mana: %d, stamina: %d, damage: %.1f, speed: %.1f" % [max_health, max_mana, max_stamina, base_damage, movement_speed])
+	
+	# start run with full resources
+	current_health = max_health
+	current_mana = max_mana
+	current_stamina = max_stamina
+	
+	emit_signal("health_changed", current_health, max_health)
+	
+	# reset all run tracking stats
+	run_currency_collected = 0
+	run_xp_collected = 0
+	run_enemies_killed = 0
+	run_bosses_killed = 0
+	run_damage_dealt = 0.0
+	run_damage_taken = 0.0
+	run_highest_wave = 0
+	coins = 0
+	total_experience = 0
 
+# tracks highest wave reached for save system
+func update_run_wave(wave: int) -> void:
+	if wave > run_highest_wave:
+		run_highest_wave = wave
+		print("reached wave %d!" % wave)
+
+# awards xp and currency when enemy dies
+func on_enemy_killed(enemy: Node, is_boss: bool = false) -> void:
+	run_enemies_killed += 1
+	
+	if is_boss:
+		run_bosses_killed += 1
+	
+	# base rewards
+	var xp_reward = 10
+	var currency_reward = 5
+	
+	if is_boss:
+		xp_reward = 100
+		currency_reward = 50
+	
+	# scale rewards by current wave
+	xp_reward = int(xp_reward * (1.0 + run_highest_wave * 0.1))
+	currency_reward = int(currency_reward * (1.0 + run_highest_wave * 0.1))
+	
+	add_experience(xp_reward)
+	add_coins(currency_reward)
+	
+	if is_boss:
+		print("boss killed! +%d xp, +%d currency" % [xp_reward, currency_reward])
+
+# saves run progress to save system and shows summary
+func end_run(victory: bool) -> void:
+	var character_id = SaveManager.get_selected_character()
+	
+	# save all run stats to persistent storage
+	SaveManager.complete_run(
+		character_id,
+		run_highest_wave,
+		run_currency_collected,
+		run_xp_collected,
+		run_enemies_killed,
+		run_damage_dealt,
+		run_damage_taken,
+		run_bosses_killed
+	)
+	
+	if victory:
+		print("run completed successfully!")
+	else:
+		SaveManager.fail_run()
+		print("run failed!")
+	
+	# print run summary for player
+	print("=== run summary ===")
+	print("character: %s" % character_name)
+	print("currency earned: %d" % run_currency_collected)
+	print("xp earned: %d" % run_xp_collected)
+	print("highest wave: %d" % run_highest_wave)
+	print("enemies killed: %d" % run_enemies_killed)
+	print("bosses killed: %d" % run_bosses_killed)
+	print("damage dealt: %.0f" % run_damage_dealt)
+	print("damage taken: %.0f" % run_damage_taken)
+	print("==================")
+
+# returns player to main menu
+func _return_to_menu() -> void:
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
+
+# debug function to instantly kill all enemies
 func _kill_all_enemies():
 	var enemies = get_tree().get_nodes_in_group("enemies")
 	print("kill all enemies")
-	print("Found ", enemies.size(), " enemies")
+	print("found ", enemies.size(), " enemies")
 	
 	for enemy in enemies:
 		if enemy.has_method("die"):
 			enemy.die()
 	
-	print("All enemies killed!")
+	print("all enemies killed!")
 
+# debug function to skip directly to boss wave
 func _skip_to_boss_wave():
 	print("skip to boss wave")
 	_kill_all_enemies()
@@ -987,4 +1119,4 @@ func _skip_to_boss_wave():
 	if wave_manager and wave_manager.has_method("skip_to_boss_wave"):
 		wave_manager.skip_to_boss_wave()
 	else:
-		print("error: Wave manager not found or skip method missing!")
+		print("error: wave manager not found or skip method missing!")
