@@ -150,10 +150,13 @@ func die():
 	
 	is_dead = true
 	
-	# drop orb with chance
+	# Notify player of kill BEFORE death animation
+	var player_node = get_tree().get_first_node_in_group("player")
+	if player_node and player_node.has_method("on_enemy_killed"):
+		player_node.on_enemy_killed(self, false)  # false = not a boss
+	
 	spawn_orb()
 	
-	# wait before removing from scene
 	await get_tree().create_timer(1.5).timeout
 	
 	emit_signal("enemy_died", self, experience_value)

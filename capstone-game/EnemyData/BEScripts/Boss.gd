@@ -72,3 +72,21 @@ func set_maximum_health(value: float):
 		max_health = 0
 	if current_health > max_health:
 		current_health = max_health
+
+func die():
+	if is_dead:
+		return
+	
+	is_dead = true
+	
+	# Notify player of BOSS kill
+	var player_node = get_tree().get_first_node_in_group("player")
+	if player_node and player_node.has_method("on_enemy_killed"):
+		player_node.on_enemy_killed(self, true)  # true = is a boss
+	
+	spawn_orb()
+	
+	await get_tree().create_timer(1.5).timeout
+	
+	emit_signal("enemy_died", self, experience_value)
+	queue_free()

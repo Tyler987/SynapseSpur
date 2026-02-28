@@ -1,14 +1,17 @@
-[gd_scene load_steps=13 format=3 uid="uid://dvkwb173m0v1h"]
+[gd_scene load_steps=16 format=3 uid="uid://dvkwb173m0v1h"]
 
 [ext_resource type="PackedScene" uid="uid://cw3uo0fsbetf" path="res://Character/Mage_Character.tscn" id="1_2wev1"]
 [ext_resource type="Script" uid="uid://dbveiq21qbqs2" path="res://Scripts/World1.gd" id="1_53fhs"]
 [ext_resource type="PackedScene" uid="uid://diakuqnurwdt3" path="res://EnemyData/Spawner/EnemySpawner.tscn" id="1_p5gvv"]
 [ext_resource type="Script" uid="uid://b5rlmlg3etg8x" path="res://Scripts/Base_Player_Movement.gd" id="4_3o7uq"]
-[ext_resource type="PackedScene" uid="uid://c86gcx5ico4lh" path="res://Map1/RoundManager.tscn" id="6_6lpfo"]
-[ext_resource type="PackedScene" uid="uid://dra314cacq68b" path="res://Map1/WaveManager.tscn" id="7_6lpfo"]
+[ext_resource type="PackedScene" path="res://Map1/RoundManager.tscn" id="6_6lpfo"]
+[ext_resource type="PackedScene" path="res://Map1/WaveManager.tscn" id="7_6lpfo"]
 [ext_resource type="Script" uid="uid://c50fyijcqquoa" path="res://Scripts/RoomManager.gd" id="7_tf471"]
 [ext_resource type="PackedScene" uid="uid://c3ae5syh6axsp" path="res://scenes/PauseMenu.tscn" id="8_tf471"]
 [ext_resource type="PackedScene" uid="uid://y5n7adjctky3" path="res://scenes/ControlsOverlay.tscn" id="9_tf471"]
+[ext_resource type="PackedScene" uid="uid://covii58roe1bb" path="res://scenes/HotBar.tscn" id="10_rew8a"]
+[ext_resource type="Script" uid="uid://dpy6odhu2avfq" path="res://Scripts/ChestSpawner.gd" id="11_stctl"]
+[ext_resource type="PackedScene" uid="uid://b8ebywshhpff3" path="res://scenes/lootChests/weaponLootChest/weaponLootChest.tscn" id="12_kiigc"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_p5gvv"]
 sky_top_color = Color(0.6440005, 0.86476773, 0.9988144, 1)
@@ -53,3 +56,11 @@ environment = SubResource("Environment_p5gvv")
 [node name="PauseMenu" parent="." instance=ExtResource("8_tf471")]
 
 [node name="ControlsOverlay" parent="." instance=ExtResource("9_tf471")]
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HotBar" parent="UI" instance=ExtResource("10_rew8a")]
+
+[node name="ChestSpawner" type="Node3D" parent="."]
+script = ExtResource("11_stctl")
+chest_scene = ExtResource("12_kiigc")

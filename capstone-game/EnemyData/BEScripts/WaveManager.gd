@@ -20,7 +20,10 @@ signal enemy_spawned_in_wave(enemy, index, total)
 signal wave_completed(wave_number)
 signal wave_failed()
 
+#
 func _ready():
+	add_to_group("wave_manager")
+	
 	enemy_spawner = get_node_or_null("../EnemySpawner")
 	if not enemy_spawner:
 		push_error("WaveManager: EnemySpawner not found!")
@@ -31,6 +34,9 @@ func start_wave(wave_number: int, round_number: int, is_boss: bool = false):
 	is_boss_wave = is_boss
 	is_active = true
 	enemies_spawned = 0
+	
+	# Notify player of wave change
+	_update_player_wave(wave_number)
 	
 	# Calculate number of enemies to spawn
 	if is_boss_wave:
@@ -116,6 +122,10 @@ func complete_wave():
 	
 	is_active = false
 	print("Wave %d completed!" % current_wave)
+	
+	# Update player's highest wave
+	_update_player_wave(current_wave)
+	
 	emit_signal("wave_completed", current_wave)
 
 # Fail the current wave
@@ -145,6 +155,12 @@ func get_wave_progress() -> float:
 	if enemies_to_spawn == 0:
 		return 0.0
 	return float(enemies_spawned) / float(enemies_to_spawn)
+
+# Update player's wave tracking
+func _update_player_wave(wave: int) -> void:
+	var player = get_tree().get_first_node_in_group("player")
+	if player and player.has_method("update_run_wave"):
+		player.update_run_wave(wave)
 
 # DEBUG: Skip to boss wave with current round
 func skip_to_boss_wave():

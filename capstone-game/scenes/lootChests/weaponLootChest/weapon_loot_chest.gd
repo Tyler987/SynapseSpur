@@ -1,17 +1,31 @@
 extends RigidBody3D
 
-# The weaponID float variable of the weapon to give the player.
+# The weaponID/potionID float variable of the item to give the player
 # Defaults to -1.0, which means "not initialized" and will be rejected
-# when trying to give the weapon unless set explicitly.
-# Example usage: -------------------------------------
+# when trying to give the item unless set explicitly.
+# Example usage for weapons: ---------------------------------
 # var chest = weapon_loot_chest_scene.instantiate()
-# chest.initialize(4.0)
+# chest.initialize(4.0, false)
 # # This chest will give the player the weapon with the weaponID of 4.0 (the homing projectile)
+# Example usage for potions: ---------------------------------
+# var chest = weapon_loot_chest_scene.instantiate()
+# chest.initialize(1.0, true, 3)  # Drops 3 speed boost potions (ID 1.0)
 # ----------------------------------------------------
-@export var weapon_to_give: float = -1.0
+# renamed from weapon_to_give to support both weapons and potions
+@export var item_id: float = -1.0
+# true drops potions, false gives weapon
+@export var is_potion_chest: bool = false
+@export var min_potions: int = 1
+@export var max_potions: int = 4
 @export var pickup_radius: float = 2.5
 
-var has_given_weapon: bool = false
+var has_been_opened: bool = false
+var speed_potion_scene = preload("res://scenes/items/PickupItem.tscn")
+
+# Potion ID
+const POTION_SPEED_BOOST: float = 1.0
+const POTION_HEALTH: float = 2.0
+const POTION_DAMAGE_BOOST: float = 3.0
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -30,7 +44,7 @@ func _ready() -> void:
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	# Fallback proximity check in case physics contacts are missed.
-	if has_given_weapon:
+	if has_been_opened:
 		return
 	var player = get_tree().get_first_node_in_group("player")
 	if player == null:
@@ -48,20 +62,20 @@ func _on_body_entered(body: Node) -> void:
 
 
 func giveWeapon() -> void:
-	# Ensure the chest has been initialized with a valid weapon ID.
-	if weapon_to_give < 0.0:
-		push_error("weapon_loot_chest: weapon_to_give not initialized. Call initialize(weapon_id) or set it in the editor.")
+	# Ensure the chest has been initialized with a valid item ID.
+	if item_id < 0.0:
+		push_error("weapon_loot_chest: item_id not initialized. call initialize(item_id) or set it in the editor")
 		return
 	
-	# Find the weapon with the weaponID matching this scripts weapon_to_give variable
+	# Find the weapon with the weaponID matching this scripts item_id variable
 	var player = get_tree().get_first_node_in_group("player")
 	if player == null:
-		push_error("weapon_loot_chest: Player not found in 'player' group.")
+		push_error("weapon_loot_chest: player not found in 'player' group")
 		return
 	
-	var weapon_scene: PackedScene = _find_weapon_scene_by_id(weapon_to_give)
+	var weapon_scene: PackedScene = _find_weapon_scene_by_id(item_id)
 	if weapon_scene == null:
-		push_error("weapon_loot_chest: No projectile scene found for weaponID %s" % weapon_to_give)
+		push_error("weapon_loot_chest: no projectile scene found for weaponid %s" % item_id)
 		return
 	
 	# Give it to the player by adding the projectile to their equipped_projectiles variable
@@ -69,6 +83,82 @@ func giveWeapon() -> void:
 		player.add_equipped_projectile(weapon_scene)
 	elif not player.equipped_projectiles.has(weapon_scene):
 		player.equipped_projectiles.append(weapon_scene)
+
+# spawns random amount of pickup items in circle pattern
+func dropPotions() -> void:
+	# ensure the chest has been initialized with a valid potion id
+	if item_id < 0.0:
+		push_error("weapon_loot_chest: item_id not initialized for potion. call initialize(potion_id, true) or set it in the editor")
+		return
+	
+	print("chest opened! dropping potions...")
+	
+	# drop random amount of potions
+	var potion_count = randi_range(min_potions, max_potions)
+	
+	for i in range(potion_count):
+		_spawn_potion(i, potion_count)
+
+# creates single potion pickup and positions it in circle formation
+func _spawn_potion(index: int, total: int):
+	var potion = speed_potion_scene.instantiate()
+	
+	# get potion data based on id
+	var potion_data = _get_potion_data_by_id(item_id)
+	if potion_data.is_empty():
+		push_error("weapon_loot_chest: unknown potion id %s" % item_id)
+		potion.queue_free()
+		return
+	
+	# set item properties
+	potion.item_name = potion_data["name"]
+	potion.item_type = potion_data["type"]
+	
+	# load icon if it exists
+	if ResourceLoader.exists(potion_data["icon_path"]):
+		potion.item_icon = load(potion_data["icon_path"])
+	
+	# add to scene
+	var main_node = get_tree().root.get_node_or_null("Main")
+	if main_node:
+		main_node.add_child(potion)
+	else:
+		get_tree().root.add_child(potion)
+	
+	# position in a circle around chest
+	# spread evenly in circle
+	var angle = (TAU / total) * index
+	var offset = Vector3(cos(angle) * 1.5, 1.5, sin(angle) * 1.5)
+	potion.global_position = global_position + offset
+	
+	# give slight outward velocity
+	if potion is RigidBody3D:
+		var direction = Vector3(cos(angle), 0.5, sin(angle))
+		potion.linear_velocity = direction * 3.0
+
+# maps potion ids to their name, type, and icon path
+func _get_potion_data_by_id(potion_id: float) -> Dictionary:
+	# returns potion data based on id
+	if is_equal_approx(potion_id, POTION_SPEED_BOOST):
+		return {
+			"name": "Speed Boost",
+			"type": "speed_boost",
+			"icon_path": "res://Assets/Icons/speed_boost_icon.png"
+		}
+	elif is_equal_approx(potion_id, POTION_HEALTH):
+		return {
+			"name": "Health Potion",
+			"type": "health_potion",
+			"icon_path": "res://Assets/Icons/health_potion_icon.png"
+		}
+	elif is_equal_approx(potion_id, POTION_DAMAGE_BOOST):
+		return {
+			"name": "Damage Boost",
+			"type": "damage_boost",
+			"icon_path": "res://Assets/Icons/damage_boost_icon.png"
+		}
+	else:
+		return {}
 
 
 func _find_weapon_scene_by_id(target_id: float) -> PackedScene:
@@ -105,7 +195,7 @@ func _get_projectile_scene_paths(dir_path: String) -> Array:
 	var result: Array = []
 	var dir := DirAccess.open(dir_path)
 	if dir == null:
-		push_error("weapon_loot_chest: Could not open directory %s" % dir_path)
+		push_error("weapon_loot_chest: could not open directory %s" % dir_path)
 		return result
 	
 	dir.list_dir_begin()
@@ -125,26 +215,41 @@ func _get_projectile_scene_paths(dir_path: String) -> Array:
 	dir.list_dir_end()
 	return result
 
-
+# triggers weapon or potion drop based on chest type
 func _give_to_player(player: Node) -> void:
-	if has_given_weapon:
+	if has_been_opened:
 		return
-	print("Collided with player.")
-	giveWeapon()
-	has_given_weapon = true
+	
+	print("collided with player")
+	
+	# check if this is a potion chest or weapon chest
+	if is_potion_chest:
+		dropPotions()
+	else:
+		giveWeapon()
+	
+	has_been_opened = true
+	
+	# destroy chest after short delay
+	await get_tree().create_timer(0.5).timeout
 	queue_free()
 
 
-# Allows this chest to be initialized at runtime with a specific weapon ID.
-func initialize(weapon_id: float) -> void:
-	weapon_to_give = weapon_id
-
+# Allows this chest to be initialized at runtime with a specific item ID
+# For weapons: initialize(4.0, false)
+# For potions: initialize(1.0, true, 3) - drops 3 potions
+# sets up chest at runtime for weapon or potion mode
+func initialize(item_id_value: float, is_potion: bool = false, potion_count: int = -1) -> void:
+	item_id = item_id_value
+	is_potion_chest = is_potion
+	# if specific count provided, use that for both min and max
+	if potion_count > 0:
+		min_potions = potion_count
+		max_potions = potion_count
 
 func _make_chest_visible_through_walls() -> void:
 	for child in get_children():
 		_configure_mesh_recursive(child)
-
-
 func _configure_mesh_recursive(node: Node) -> void:
 	if node is MeshInstance3D:
 		var mesh := node as MeshInstance3D
@@ -157,7 +262,7 @@ func _configure_mesh_recursive(node: Node) -> void:
 				var base_mat := mat as BaseMaterial3D
 				base_mat.set_flag(BaseMaterial3D.FLAG_DISABLE_DEPTH_TEST, true)
 				base_mat.emission_enabled = true
-				base_mat.emission = Color(1.0, 0.8, 0.2, 1.0)
-				base_mat.emission_intensity = 2.0
+				# use brighter color since physical light units isn't enabled
+				base_mat.emission = Color(3.0, 2.4, 0.6, 1.0)
 	for grandchild in node.get_children():
 		_configure_mesh_recursive(grandchild)
