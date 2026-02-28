@@ -48,6 +48,22 @@ func build_from_heightmap(hm: Dictionary, config: TerrainConfig) -> void:
 				col.name = namer+"_wall_col"
 			add_child(col)
 
+	# add obstacles
+	if hm.has("obstacle"):
+		var size: int = int(cfg.chunk_size)
+		var tile: int = int(cfg.tile_size)
+		for idx in hm["obstacle"].keys():
+			if idx != 0 and not hm["walls"].has(idx):
+				var inst = hm["obstacle"][idx].instantiate()
+				# decode sizes
+				var x: int = idx % size
+				var z: int = idx / size
+				var y := float(hm["terrain"][idx])
+				if inst is Node3D or StaticBody3D:
+					var node := inst as Node3D
+					node.position = Vector3(x * tile, y, z * tile)
+					add_child(inst)
+
 func _get_wall_root(namer: String) -> Node3D:
 	## Gets the root node for the wall in a chunk and returns it
 	# This section written by ChatGPT Codex 5.3
