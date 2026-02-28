@@ -1,6 +1,6 @@
 extends Node3D
 
-@onready var pause_menu: Control = $PauseMenu
+@onready var pause_menu: Control = $UI/PauseMenu
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
