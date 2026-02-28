@@ -32,6 +32,14 @@ func _ready():
 	terrain_root = get_node_or_null("../TerrainRoot")
 	player = get_tree().get_first_node_in_group("player")
 	
+	# === AIDAN TERRAIN CODE ===
+	var room_manager: RoomManager = get_node_or_null("../RoomManager")
+	if not room_manager:
+		await get_tree().create_timer(5.0).timeout
+	await get_tree().create_timer(2.0).timeout # wait for the rooms to spawn
+	terrain_root = room_manager.get_current_room()
+	# === FIN TERRAIN CODE ===
+	
 	if not enemy_spawner:
 		push_error("RoundManager: EnemySpawner not found!")
 		return

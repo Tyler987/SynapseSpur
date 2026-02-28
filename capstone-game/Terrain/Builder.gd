@@ -4,13 +4,57 @@
 extends Node
 class_name Builder
 
-func build_from_heightmap(heightmap: PackedFloat32Array, cfg: TerrainConfig) -> Dictionary:
-	var mode := cfg.mode
-	# rn only focus on lowpoly
-	return _build_lowpoly(heightmap, cfg)
+class MeshBones:
+	## Base set of information for meshes, including a counter
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var idxs := PackedInt32Array()
+	var vi = 0
+	var name
 	
+	func _init(namer: String) -> void:
+		name = namer
+
+func build_from_heightmap(hm: Dictionary, cfg: TerrainConfig) -> Dictionary:
+	## Entrypoint to build a physical and visual terrain based on heightmap (note: only supports lowpoly)
+	## Returns dictionary of visual and collision bodies
+	#var mode := cfg.mode
+	# rn only focus on lowpoly
+	return _build_lowpoly(hm, cfg)
+
+func _which_walls(xs: Array, hm: Dictionary) -> Array:
+	## Helper function to determine if this chunk has any walls, and returns an array of which
+	var result = []
+	# we need any of the 4 xs to be in the wall to continue
+	for x in xs:
+		if hm["walls"].has(x):
+			break
+	# all 4 are in the walls... but which wall?
+	var nesw = [0,0,0,0]
+	for x in xs:
+		if hm["north"].has(x):
+			nesw[0] += 1
+		if hm["east"].has(x):
+			nesw[1] += 1
+		if hm["south"].has(x):
+			nesw[2] += 1
+		if hm["west"].has(x):
+			nesw[3] += 1
+	# if any has value 4, it is valid
+	# inefficient now who gaf
+	if nesw[0] > 0: result.append("north")
+	if nesw[1] > 0: result.append("east")
+	if nesw[2] > 0: result.append("south")
+	if nesw[3] > 0: result.append("west")
+	
+	return result
+	
+
 # robust lowpoly builder replacement for Builder.gd
-func _build_lowpoly(hm: PackedFloat32Array, cfg: Resource) -> Dictionary:
+func _build_lowpoly(heightmap: Dictionary, cfg: Resource) -> Dictionary:
+	# Stip 1 of lopoly builder. Generates low-poly mesh verticies before sending it to part 2. Returns a dictionary of visual and collision meshes
+	var hm = heightmap["terrain"]
 	var size := int(cfg.chunk_size)
 	# sanity check
 	var expected_len := size * size
@@ -21,41 +65,90 @@ func _build_lowpoly(hm: PackedFloat32Array, cfg: Resource) -> Dictionary:
 		return {"visual": empty_mi, "collision_body": null}
 	var tile := float(cfg.tile_size)
 
-	var verts := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var idxs := PackedInt32Array()
+	# we need to make one for each side, via a class?
+	#var verts := PackedVector3Array()
+	#var normals := PackedVector3Array()
+	#var uvs := PackedVector2Array()
+	#var idxs := PackedInt32Array()
+	var terrain := MeshBones.new("terrain")
+	var northt := MeshBones.new("north")
+	var eastt := MeshBones.new("east")
+	var southt := MeshBones.new("south")
+	var westt := MeshBones.new("west")
+	
+
 
 	var vi := 0
 	# We generate two triangles per cell (no shared verts -> flat shading)
 	for z in range(size - 1):
 		for x in range(size - 1):
-			var h00 = hm[x + z * size]
-			var h10 = hm[(x + 1) + z * size]
-			var h01 = hm[x + (z + 1) * size]
-			var h11 = hm[(x + 1) + (z + 1) * size]
+			var x00 = x + z * size
+			var x10 = (x + 1) + z * size
+			var x01 = x + (z + 1) * size
+			var x11 = (x + 1) + (z + 1) * size
+			var xs = [x00, x10, x01, x11]
+			var h00 = hm[x00]
+			var h10 = hm[x10]
+			var h01 = hm[x01]
+			var h11 = hm[x11]
 
 			var v0 = Vector3(x * tile, h00, z * tile)
 			var v1 = Vector3((x + 1) * tile, h10, z * tile)
 			var v2 = Vector3(x * tile, h01, (z + 1) * tile)
 			var v3 = Vector3((x + 1) * tile, h11, (z + 1) * tile)
+			var walls = _which_walls(xs, heightmap)
+			if walls == []:
+				# not as stupid
+				_vertex_append(terrain, v0, v1, v2, v3)
+			# is this stupid and a lot of 
+			if walls.has("north"):
+				_vertex_append(northt, v0, v1, v2, v3)
+			if walls.has("east"):
+				_vertex_append(eastt, v0, v1, v2, v3)
+			if walls.has("south"):
+				_vertex_append(southt, v0, v1, v2, v3)
+			if walls.has("west"):
+				_vertex_append(westt, v0, v1, v2, v3)
+	var terrains = [terrain, northt, eastt, southt, westt]
+	var result = {}
+	for t in terrains:
+		#it's so late bro
+		if t.verts.is_empty():
+			continue
+		result[t.name] = _build_lowpoly_2(t, size)
+		#print(t.name)
+	
+	return result
 
-			# triangle A: v0, v2, v1
-			verts.append(v0); verts.append(v2); verts.append(v1)
-			var nA = ((v2 - v0).cross(v1 - v0)).normalized()
-			normals.append(nA); normals.append(nA); normals.append(nA)
-			uvs.append(Vector2(0,0)); uvs.append(Vector2(0,1)); uvs.append(Vector2(1,0))
-			idxs.append(vi); idxs.append(vi + 1); idxs.append(vi + 2)
-			vi += 3
+func _vertex_append(terrain: MeshBones, v0, v1, v2, v3) -> int:
+	## Helper function to add vertex logic to a given MeshBones. Returns vi (unused)
+	# i love reusing stuff!!!
+	# triangle A: v0, v2, v1
+	terrain.verts.append(v0); terrain.verts.append(v2); terrain.verts.append(v1)
+	var nA = ((v2 - v0).cross(v1 - v0)).normalized()
+	terrain.normals.append(nA); terrain.normals.append(nA); terrain.normals.append(nA)
+	terrain.uvs.append(Vector2(0,0)); terrain.uvs.append(Vector2(0,1)); terrain.uvs.append(Vector2(1,0))
+	terrain.idxs.append(terrain.vi); terrain.idxs.append(terrain.vi + 1); terrain.idxs.append(terrain.vi + 2)
+	terrain.vi += 3
 
-			# triangle B: v2, v3, v1
-			verts.append(v2); verts.append(v3); verts.append(v1)
-			var nB = ((v3 - v2).cross(v1 - v2)).normalized()
-			normals.append(nB); normals.append(nB); normals.append(nB)
-			uvs.append(Vector2(0,1)); uvs.append(Vector2(1,1)); uvs.append(Vector2(1,0))
-			idxs.append(vi); idxs.append(vi + 1); idxs.append(vi + 2)
-			vi += 3
+	# triangle B: v2, v3, v1
+	terrain.verts.append(v2); terrain.verts.append(v3); terrain.verts.append(v1)
+	var nB = ((v3 - v2).cross(v1 - v2)).normalized()
+	terrain.normals.append(nB); terrain.normals.append(nB); terrain.normals.append(nB)
+	terrain.uvs.append(Vector2(0,1)); terrain.uvs.append(Vector2(1,1)); terrain.uvs.append(Vector2(1,0))
+	terrain.idxs.append(terrain.vi); terrain.idxs.append(terrain.vi + 1); terrain.idxs.append(terrain.vi + 2)
 
+	terrain.vi += 3
+	
+	return terrain.vi
+
+func _build_lowpoly_2(terrain: MeshBones, size) -> Dictionary:
+	## Part 2 of creating meshes, turns complete MeshBones object into visual and collision meshes. Returns said meshes.
+	# this is a stupid and terrible hack but this makes this section of the code reusable
+	var verts := terrain.verts
+	var idxs := terrain.idxs
+	var normals := terrain.normals
+	var uvs := terrain.uvs
 	# debug: make sure we produced data
 	#print("LOWPOLY builder debug: verts:", verts.size(), "normals:", normals.size(), "uvs:", uvs.size(), "indices:", idxs.size())
 	if verts.size() == 0 or idxs.size() == 0:
@@ -74,7 +167,6 @@ func _build_lowpoly(hm: PackedFloat32Array, cfg: Resource) -> Dictionary:
 
 	var am := ArrayMesh.new()
 	# add surface; wrap in a try/catch style guard
-	# (no try/catch in GDScript — but we check after)
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 
 	# verify surface count
@@ -125,7 +217,7 @@ func _build_lowpoly(hm: PackedFloat32Array, cfg: Resource) -> Dictionary:
 		body.add_child(cs)
 		
 		# DEBUG: Print collision info
-		print("Created terrain collision - Layer: ", body.collision_layer, " Mask: ", body.collision_mask)
+		#print("Created terrain collision - Layer: ", body.collision_layer, " Mask: ", body.collision_mask)
 	else:
 		push_error("Failed to create any collision shape from mesh.")
 
