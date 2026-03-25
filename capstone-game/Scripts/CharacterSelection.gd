@@ -1,6 +1,6 @@
 extends Control
 
-const COUNTDOWN_SCENE := "res://scenes/Countdown.tscn"
+const COUNTDOWN_SCENE := "res://scenes/Bootstrap.tscn"
  
 @onready var start_game_btn: Button = %StartGame   
 
