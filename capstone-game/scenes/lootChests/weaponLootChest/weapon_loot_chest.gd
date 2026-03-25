@@ -19,6 +19,8 @@ extends RigidBody3D
 @export var max_potions: int = 4
 @export var pickup_radius: float = 2.5
 
+@export var can_be_seen_through_walls: bool = false
+
 var has_been_opened: bool = false
 var speed_potion_scene = preload("res://scenes/items/PickupItem.tscn")
 
@@ -38,7 +40,8 @@ func _ready() -> void:
 	collision_mask = 1
 	if not body_entered.is_connected(_on_body_entered):
 		body_entered.connect(_on_body_entered)
-	_make_chest_visible_through_walls()
+	if can_be_seen_through_walls:
+		_make_chest_visible_through_walls()
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
