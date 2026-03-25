@@ -5,7 +5,7 @@ extends Control
 
 const GAME_SCENE := "res://Map1/World1.tscn"
 const READY_TIMEOUT := 12.0
-const COUNTDOWN := 7
+const COUNTDOWN := 1
 
 @onready var label: Label = %CountdownLabel
 @onready var timer: Timer = %TickTimer
@@ -15,6 +15,8 @@ const COUNTDOWN := 7
 
 var count: int = COUNTDOWN
 var world_instance: Node = null
+var enemy_spawner: Node = null
+var wave_manager: Node = null
 var player_ref: CharacterBody3D = null #?
 
 # current status of loading system
@@ -23,9 +25,16 @@ var world_loaded: bool = false
 var world_ready: bool = false
 var countdown_done: bool = false
 var gameplay_paused: bool = false
+var spawner_ready: bool = false
+var initial_wave_finished: bool = false
 
 var boot_started_at_sec: float = 0.0
 
+func _cache_world_nodes() -> void:
+	if world_instance == null:
+		return
+	enemy_spawner = world_instance.get_node_or_null("EnemySpawner")
+	wave_manager = world_instance.get_node_or_null("WaveManager")
 
 func _ready() -> void:
 	# global timer
@@ -87,6 +96,8 @@ func _poll_world_load() -> void:
 		
 		world_instance = packed.instantiate()
 		world.add_child(world_instance)
+		# get info
+		_cache_world_nodes()
 		world_loaded = true
 	
 	elif status == ResourceLoader.THREAD_LOAD_FAILED:
@@ -95,17 +106,48 @@ func _poll_world_load() -> void:
 func _check_world_ready() -> void:
 	# check if it's ready to continue
 
-	# get the player
-	if player_ref == null and world_instance != null:
-		player_ref = world_instance.get_node_or_null("MageCharacter") as CharacterBody3D
+	# # get the player
+	# if player_ref == null and world_instance != null:
+	# 	player_ref = world_instance.get_node_or_null("MageCharacter") as CharacterBody3D
 	
-	# fallback: first node in player group
-	if player_ref == null:
-		player_ref = get_tree().get_first_node_in_group("player") as CharacterBody3D
 	
-	# we have the player, is the player on the ground?
-	if player_ref != null and player_ref.is_on_floor():
-		world_ready = true
+	# # fallback: first node in player group
+	# if player_ref == null:
+	# 	player_ref = get_tree().get_first_node_in_group("player") as CharacterBody3D
+	
+	# # we have the player, is the player on the ground?
+	# if player_ref != null and player_ref.is_on_floor():
+	# 	world_ready = true
+	
+	# ensure that we have the sparners and such
+	if enemy_spawner == null or wave_manager == null:
+		return
+	
+	# is spawner ready?
+	spawner_ready = bool(enemy_spawner.get("is_ready"))
+	if not spawner_ready:
+		return
+	
+	#awesome. has the wave finished?
+	var total_to_spawn = 0
+	var spawned = 0
+	var wave_active = false
+	
+	if wave_manager.has_method("get_total_enemies_to_spawn"):
+		total_to_spawn = int(wave_manager.get_total_enemies_to_spawn())
+	if wave_manager.has_method("get_enemies_spawned"):
+		spawned = int(wave_manager.get_enemies_spawned())
+	if wave_manager.has_method("is_wave_active"):
+		wave_active = int(wave_manager.is_wave_active())
+		
+	
+	initial_wave_finished = (total_to_spawn > 0 and spawned >= total_to_spawn)
+	if not initial_wave_finished:
+		return
+	
+	# clear for go
+	world_ready = true
+	
 
 func _pause_gameplay() -> void:
 	# used to pause the game until the countdown ends
