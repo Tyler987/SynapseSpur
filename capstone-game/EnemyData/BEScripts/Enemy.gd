@@ -11,7 +11,7 @@ class_name Enemy
 @export var base_damage: float = 10.0
 @export var base_speed: float = 4.0
 @export var attack_range: float = 2.0
-@export var attack_cooldown: float = 0.5
+@export var attack_cooldown: float = 0.0
 @export var experience_value: int = 10
 
 # current stats (scaled by round/wave)
@@ -118,13 +118,19 @@ func update_audio():
 func attack_player():
 	if not can_attack or is_attacking:
 		return
-	
+
 	is_attacking = true
 	can_attack = false
-	
-	emit_signal("enemy_damaged_player", current_damage)
-	
-	# wait for attack cooldown
+
+	# wait before hit lands
+	await get_tree().create_timer(0.0).timeout
+
+	# only deal damage if still in range when hit lands
+	if player and not is_dead:
+		if global_position.distance_to(player.global_position) <= attack_range:
+			if player.has_method("take_damage"):
+				player.take_damage(current_damage, 0.0, self)
+
 	await get_tree().create_timer(attack_cooldown).timeout
 	can_attack = true
 	is_attacking = false
