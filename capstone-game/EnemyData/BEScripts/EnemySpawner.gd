@@ -7,7 +7,7 @@ extends Node3D
 # Spawn positioning settings
 @export var spawn_radius_min: float = 20.0
 @export var spawn_radius_max: float = 50.0
-@export var spawn_height_offset: float = 5.0
+@export var spawn_height_offset: float = 5.0 # does nothing?
 @export var max_spawn_attempts: int = 30
 
 # References to game objects
@@ -157,6 +157,9 @@ func find_valid_spawn_position() -> Vector3:
 		# Check if position is clear of obstacles
 		if is_position_clear(spawn_pos):
 			return spawn_pos
+		# aidan: if it's NOT clear, theow them up a little higher
+		else:
+			spawn_pos.y += 10 #? hard coded?
 	
 	# Failed to find valid position after max attempts
 	return Vector3.ZERO
@@ -168,7 +171,8 @@ func is_position_clear(spawn_pos: Vector3) -> bool:
 	
 	# Check sphere area for collisions
 	var shape = SphereShape3D.new()
-	shape.radius = 1.5
+	# shape.radius = 1.5
+	shape.radius = 0.1 # aidan: not even sure if this is needed due to the new terrain updates
 	query.shape = shape
 	query.transform = Transform3D(Basis(), spawn_pos)
 	
