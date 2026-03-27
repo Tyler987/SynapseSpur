@@ -293,11 +293,11 @@ func update_audio():
 		walk.pitch_scale = 1.2
 	else:
 		walk.pitch_scale = 1
-	if velocity.x == 0 and velocity.z == 0:
+	# Only play footsteps while grounded (never in air / while flying).
+	if flying or not is_on_floor() or (velocity.x == 0 and velocity.z == 0):
 		walk.stop()
-	else:
-		if not walk.playing:
-			walk.play()
+	elif not walk.playing:
+		walk.play()
 	#jumping
 	if not jump:
 		print("no jumping audio!")
@@ -338,6 +338,11 @@ func _input(event):
 			velocity.y = 0
 			print("flying enabled")
 		else:
+			# Clear carry-over flight momentum so walk SFX does not fire on toggle-off.
+			velocity.x = 0
+			velocity.z = 0
+			if walk and walk.playing:
+				walk.stop()
 			print("flying disabled")
 	
 	if event.is_action_pressed("kill_all_enemies"):

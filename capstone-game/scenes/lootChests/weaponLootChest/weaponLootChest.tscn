@@ -1,29 +1,63 @@
-[gd_scene load_steps=6 format=3 uid="uid://b8ebywshhpff3"]
+[gd_scene load_steps=12 format=3 uid="uid://b8ebywshhpff3"]
 
 [ext_resource type="Script" uid="uid://l6aov7p0jq7g" path="res://scenes/lootChests/weaponLootChest/weapon_loot_chest.gd" id="1_gckvl"]
+[ext_resource type="Texture2D" uid="uid://dmnigfvei3ovx" path="res://scenes/Projectiles/wood.jpg" id="2_rw8nh"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_r78nh"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gckvl"]
-albedo_color = Color(0, 0, 0, 1)
+albedo_color = Color(0.9009419, 0.8540671, 0.672809, 1)
+albedo_texture = ExtResource("2_rw8nh")
+metallic_specular = 0.8
 
 [sub_resource type="BoxMesh" id="BoxMesh_lhkjl"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vc3te"]
-albedo_color = Color(0.7439081, 0.0022478986, 0.93981624, 1)
+albedo_texture = ExtResource("2_rw8nh")
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lhkjl"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vthfa"]
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_f30sg"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blu1p"]
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="PrismMesh" id="PrismMesh_qap8g"]
 
 [node name="WeaponLootChest" type="RigidBody3D"]
 script = ExtResource("1_gckvl")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0169208, 0)
+transform = Transform3D(2.046, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0169208, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="CollisionShape3D"]
+transform = Transform3D(1, 0, 0, 0, 0.3004799, 0, 0, 0, 1, 0, -0.3671676, 0)
 mesh = SubResource("BoxMesh_r78nh")
 surface_material_override/0 = SubResource("StandardMaterial3D_gckvl")
 
 [node name="CollisionShape3D2" type="CollisionShape3D" parent="."]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="CollisionShape3D2"]
+transform = Transform3D(2.0462613, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("BoxMesh_lhkjl")
 surface_material_override/0 = SubResource("StandardMaterial3D_vc3te")
+
+[node name="lock" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.5, 0, 0, 0, -6.163306e-09, -0.5, 0, 0.141, -2.1855694e-08, 0, 0.264485, -0.38327277)
+
+[node name="lock_base" type="MeshInstance3D" parent="lock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.3841858e-07, -0.24193144)
+mesh = SubResource("CylinderMesh_lhkjl")
+
+[node name="lock_hole1" type="MeshInstance3D" parent="lock"]
+transform = Transform3D(0.25, 0, 0, 0, 0.25, 0, 0, 0, 0.25, 0, -0.8090184, -0.41926455)
+material_override = SubResource("StandardMaterial3D_vthfa")
+mesh = SubResource("CylinderMesh_f30sg")
+
+[node name="lock_hole2" type="MeshInstance3D" parent="lock"]
+transform = Transform3D(0.34, 0, 0, 0, -1.85087e-08, 0.34, 0, -0.4234298, -1.4861872e-08, 0, -0.89324903, -0.31804007)
+material_override = SubResource("StandardMaterial3D_blu1p")
+mesh = SubResource("PrismMesh_qap8g")
