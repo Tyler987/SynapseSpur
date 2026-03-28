@@ -28,6 +28,7 @@ var player: Node3D
 var is_attacking: bool = false
 var can_attack: bool = true
 var is_dead: bool = false
+var last_pos: Array[Vector3] = []
 
 # audio assistance
 @onready var hit : AudioStreamPlayer3D = $hit
@@ -90,6 +91,25 @@ func _physics_process(delta):
 		# move towards player
 		velocity.x = direction.x * current_speed
 		velocity.z = direction.z * current_speed
+	
+	# aidan: fallback in case the enemy spawns under the arena
+	if position.y <= -10:
+		# kill it, we can't reach it
+		push_error("enemy underground, killing!")
+		die()
+	# also check if it's been stuck
+	if last_pos.size() >= 3:
+		var last = last_pos[-1]
+		var last2 = last_pos[-2]
+		var last3 = last_pos[-3]
+		if not is_attacking and last == last2 and last2 == last3:
+			# stuck
+			push_error("enemy stuck, killing!")
+			die()
+	
+	# trim the array so it doesn't take a TON of space
+	if last_pos.size() >=4:
+		last_pos.pop_front()
 	
 	update_audio()
 	move_and_slide()

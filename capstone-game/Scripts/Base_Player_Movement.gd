@@ -117,6 +117,7 @@ var current_projectile_index: int = 0
 var gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 var has_spawned = false
 var h_key_pressed_last_frame = false
+var spawn_offset = 0.5
 
 func _ready():
 	_change_transparency()
@@ -129,7 +130,7 @@ func _ready():
 	# disable physics until terrain is ready
 	process_mode = Node.PROCESS_MODE_DISABLED
 	
-	global_position = Vector3(0.0, 2.0, 0.0)
+	global_position = Vector3(0.0, spawn_offset, 0.0)
 	velocity = Vector3.ZERO
 	
 	# load character stats from save system
@@ -151,7 +152,7 @@ func _ready():
 		# place player on terrain surface
 		var terrain_height = terrain_root.get_terrain_height(spawn_x, spawn_z)
 		
-		global_position = Vector3(spawn_x, terrain_height + 5.0, spawn_z)
+		global_position = Vector3(spawn_x, terrain_height + spawn_offset, spawn_z)
 		velocity = Vector3.ZERO
 		has_spawned = true
 		
@@ -561,7 +562,7 @@ func respawn() -> void:
 		var spawn_x = 0.0
 		var spawn_z = 0.0
 		var terrain_height = terrain_root.get_terrain_height(spawn_x, spawn_z)
-		global_position = Vector3(spawn_x, terrain_height + 5.0, spawn_z)
+		global_position = Vector3(spawn_x, terrain_height + spawn_offset, spawn_z)
 	else:
 		global_position = Vector3(0, 5, 0)
 	
