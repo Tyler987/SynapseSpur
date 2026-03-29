@@ -150,7 +150,8 @@ func find_valid_spawn_position() -> Vector3:
 		)
 		
 		# Get position and adjust to terrain height
-		var spawn_pos = player.global_position + offset
+		# var spawn_pos = player.global_position + offset
+		var spawn_pos = terrain_root.global_position + offset
 		var terrain_height = terrain_root.get_terrain_height(spawn_pos.x, spawn_pos.z)
 		spawn_pos.y = terrain_height + spawn_height_offset
 		
