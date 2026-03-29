@@ -172,7 +172,7 @@ func _physics_process(delta):
 	
 	if Engine.get_physics_frames() % 60 == 0:
 		var boost_text = " [boost: %.1fx]" % damage_multiplier if has_damage_boost else ""
-		print("y position: ", global_position.y, " | health: %d/%d%s | wave: %d | currency: %d | xp: %d" % [current_health, max_health, boost_text, run_highest_wave, run_currency_collected, run_xp_collected])
+		# print("y position: ", global_position.y, " | health: %d/%d%s | wave: %d | currency: %d | xp: %d" % [current_health, max_health, boost_text, run_highest_wave, run_currency_collected, run_xp_collected])
 	
 	# debug key to skip to boss wave
 	var h_key_currently_pressed = Input.is_key_pressed(KEY_H)
