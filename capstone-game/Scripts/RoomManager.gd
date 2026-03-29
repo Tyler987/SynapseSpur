@@ -266,7 +266,7 @@ func _cleanup_old_rooms() -> void:
 		if is_instance_valid(removed):
 			removed.queue_free()
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	## Debug key to make a new room
 	if event.is_action_pressed("advance_room"):
 		# print("ADVAAAANCE!!!")
