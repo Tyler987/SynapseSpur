@@ -213,3 +213,13 @@ func cleanup_leftover_enemies() -> void:
 		print("Leftover enemies removed!")
 	else:
 		print("No leftover enemies found - clean start!")
+
+func set_current_room(new_room: TerrainRoot) -> void:
+	# Function to target a new room. useful when advancing to a new room
+	if new_room == null:
+		push_warning("EnemySpawner: No new room provided to advance")
+		return
+	
+	terrain_root = new_room
+	# move spawner to new room
+	global_position = new_room.global_position

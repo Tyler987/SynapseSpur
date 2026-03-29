@@ -15,6 +15,7 @@ var is_round_active: bool = false
 var enemy_spawner
 var wave_manager
 var terrain_root: TerrainRoot
+var room_manager: RoomManager
 var player: Node3D
 
 signal round_starting(round_number)
@@ -33,7 +34,7 @@ func _ready():
 	player = get_tree().get_first_node_in_group("player")
 	
 	# === AIDAN TERRAIN CODE ===
-	var room_manager: RoomManager = get_node_or_null("../RoomManager")
+	room_manager = get_node_or_null("../RoomManager")
 	if not room_manager:
 		await get_tree().create_timer(5.0).timeout
 	await get_tree().create_timer(2.0).timeout
@@ -97,6 +98,10 @@ func _on_wave_completed(wave_number: int):
 	
 	# Check if boss wave was completed
 	if wave_number == waves_per_round:
+		# boss defeated! go ahead and advance the room
+		var new_room = await room_manager.advance_room() # async, wait to ensure we get the right thing
+		# let the enemyspawner know
+		enemy_spawner.set_current_room(new_room)
 		emit_signal("boss_defeated")
 		complete_round()
 	else:
