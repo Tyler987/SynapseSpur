@@ -116,6 +116,7 @@ var current_projectile_index: int = 0
 var gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 var has_spawned = false
 var h_key_pressed_last_frame = false
+var spawn_offset = 0.5
 
 func _ready():
 	_change_transparency()
@@ -128,7 +129,7 @@ func _ready():
 	# disable physics until terrain is ready
 	process_mode = Node.PROCESS_MODE_DISABLED
 	
-	global_position = Vector3(0.0, 2.0, 0.0)
+	global_position = Vector3(0.0, spawn_offset, 0.0)
 	velocity = Vector3.ZERO
 	
 	# load character stats from save system
@@ -150,7 +151,7 @@ func _ready():
 		# place player on terrain surface
 		var terrain_height = terrain_root.get_terrain_height(spawn_x, spawn_z)
 		
-		global_position = Vector3(spawn_x, terrain_height + 5.0, spawn_z)
+		global_position = Vector3(spawn_x, terrain_height + spawn_offset, spawn_z)
 		velocity = Vector3.ZERO
 		has_spawned = true
 		
@@ -296,11 +297,11 @@ func update_audio():
 		walk.pitch_scale = 1.2
 	else:
 		walk.pitch_scale = 1
-	if velocity.x == 0 and velocity.z == 0:
+	# Only play footsteps while grounded (never in air / while flying).
+	if flying or not is_on_floor() or (velocity.x == 0 and velocity.z == 0):
 		walk.stop()
-	else:
-		if not walk.playing:
-			walk.play()
+	elif not walk.playing:
+		walk.play()
 	#jumping
 	if not jump:
 		print("no jumping audio!")
@@ -341,6 +342,11 @@ func _input(event):
 			velocity.y = 0
 			print("flying enabled")
 		else:
+			# Clear carry-over flight momentum so walk SFX does not fire on toggle-off.
+			velocity.x = 0
+			velocity.z = 0
+			if walk and walk.playing:
+				walk.stop()
 			print("flying disabled")
 	
 	if event.is_action_pressed("kill_all_enemies"):
@@ -567,7 +573,7 @@ func respawn() -> void:
 		var spawn_x = 0.0
 		var spawn_z = 0.0
 		var terrain_height = terrain_root.get_terrain_height(spawn_x, spawn_z)
-		global_position = Vector3(spawn_x, terrain_height + 5.0, spawn_z)
+		global_position = Vector3(spawn_x, terrain_height + spawn_offset, spawn_z)
 	else:
 		global_position = Vector3(0, 5, 0)
 	

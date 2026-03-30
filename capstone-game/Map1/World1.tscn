@@ -38,8 +38,7 @@ script = ExtResource("1_53fhs")
 transform = Transform3D(0.59150475, 0.5292382, -0.6083001, -0.3689532, 0.8484733, 0.37942934, 0.7169349, 0, 0.69714016, -37.3179, 23.239573, 0)
 
 [node name="EnemySpawner" parent="." instance=ExtResource("1_p5gvv")]
-spawn_height_offset = 100.0
-max_spawn_attempts = 100
+spawn_height_offset = 0.0
 
 [node name="MageCharacter" parent="." groups=["player"] instance=ExtResource("1_2wev1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9170755, 0)
@@ -83,9 +82,9 @@ script = ExtResource("7_tf471")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_p5gvv")
 
-[node name="ControlsOverlay" parent="." instance=ExtResource("9_tf471")]
-
 [node name="UI" type="CanvasLayer" parent="."]
+
+[node name="ControlsOverlay" parent="UI" instance=ExtResource("9_tf471")]
 
 [node name="HotBar" parent="UI" instance=ExtResource("10_rew8a")]
 

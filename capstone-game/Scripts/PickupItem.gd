@@ -11,8 +11,10 @@ var player_ref = null
 
 # sets up collision detection and adds to pickupable group
 func _ready():
-	body_entered.connect(_on_body_entered)
-	body_exited.connect(_on_body_exited)
+	var detection_area := get_node_or_null("DetectionArea") as Area3D
+	if detection_area:
+		detection_area.body_entered.connect(_on_body_entered)
+		detection_area.body_exited.connect(_on_body_exited)
 	
 	add_to_group("pickupable")
 
@@ -32,14 +34,17 @@ func _on_body_exited(body):
 
 # shows message telling player they can pick this up
 func show_pickup_prompt():
+	ShowText.show_text("Press 6 to pick up item",Color.BLUE,4.0,20)
 	print("press t to pick up ", item_name)
 
 # hides the pickup message
 func hide_pickup_prompt():
+	ShowText.show_text("",Color.BLUE,0.1,20)
 	pass
 
 # removes the item from the world when picked up
 func pickup():
+	ShowText.show_text("You got:\n" + str(item_name),Color.YELLOW,3.0,20)
 	queue_free()
 
 # returns all the item's data for storing in inventory

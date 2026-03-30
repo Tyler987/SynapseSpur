@@ -2,6 +2,8 @@ extends Control
 
 const GAME_SCENE := "res://Map1/World1.tscn"
 
+const COUNTDOWN_SCENE := "res://scenes/Bootstrap.tscn"
+ 
 @onready var start_game_btn: Button = %StartGame   
 
 func _ready() -> void:
