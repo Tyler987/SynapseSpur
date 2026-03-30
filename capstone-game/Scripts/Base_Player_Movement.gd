@@ -4,6 +4,7 @@ extends CharacterBody3D
 @onready var state_machine = animation_tree.get("parameters/playback")
 @onready var walk: AudioStreamPlayer = $Walk
 @onready var jump: AudioStreamPlayer = $Jump
+@onready var health_ui := get_tree().current_scene.get_node("HealthUI")
 
 # Movement
 @export var movement_speed: float = 5.0
@@ -161,6 +162,10 @@ func _ready():
 	else:
 		push_error("terrainroot not found! cannot spawn player")
 		process_mode = Node.PROCESS_MODE_INHERIT
+		
+	var health_ui = get_tree().current_scene.get_node_or_null("HealthUI")
+	if health_ui:
+		health_ui.connect_to_player(self)
 
 func _physics_process(delta):
 	if is_dead:
@@ -518,6 +523,21 @@ func take_damage(damage: float, damage_type: float = 0.0, attacker: Node = null)
 func die() -> void:
 	if is_dead:
 		return
+	
+	is_dead = true
+	print("Player died!")
+	velocity = Vector3.ZERO
+	
+	# Show Game Over
+	var health_ui = get_tree().current_scene.get_node_or_null("HealthUI")
+	if health_ui:
+		health_ui.show_game_over()
+	
+	# Wait 2 seconds
+	await get_tree().create_timer(2.0).timeout
+	
+	# Go to Main Menu
+	get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
 	
 	is_dead = true
 	is_alive = false

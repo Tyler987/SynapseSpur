@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3 uid="uid://dvkwb173m0v1h"]
+[gd_scene load_steps=19 format=3 uid="uid://dvkwb173m0v1h"]
 
 [ext_resource type="PackedScene" uid="uid://cw3uo0fsbetf" path="res://Character/Mage_Character.tscn" id="1_2wev1"]
 [ext_resource type="Script" uid="uid://dbveiq21qbqs2" path="res://Scripts/World1.gd" id="1_53fhs"]
@@ -10,10 +10,11 @@
 [ext_resource type="Script" uid="uid://c50fyijcqquoa" path="res://Scripts/RoomManager.gd" id="7_tf471"]
 [ext_resource type="PackedScene" uid="uid://c3ae5syh6axsp" path="res://scenes/PauseMenu.tscn" id="8_tf471"]
 [ext_resource type="PackedScene" uid="uid://y5n7adjctky3" path="res://scenes/ControlsOverlay.tscn" id="9_tf471"]
-[ext_resource type="PackedScene" path="res://scenes/HotBar.tscn" id="10_rew8a"]
-[ext_resource type="Script" path="res://Scripts/ChestSpawner.gd" id="11_stctl"]
+[ext_resource type="PackedScene" uid="uid://covii58roe1bb" path="res://scenes/HotBar.tscn" id="10_rew8a"]
+[ext_resource type="Script" uid="uid://dpy6odhu2avfq" path="res://Scripts/ChestSpawner.gd" id="11_stctl"]
 [ext_resource type="Texture2D" uid="uid://nxw1cxtqw302" path="res://CharacterAssets/MageAssets/crosshair.png" id="12_5osmh"]
 [ext_resource type="PackedScene" uid="uid://b8ebywshhpff3" path="res://scenes/lootChests/weaponLootChest/weaponLootChest.tscn" id="12_kiigc"]
+[ext_resource type="PackedScene" uid="uid://mskserkevpi1" path="res://scenes/HealthUI.tscn" id="15_5osmh"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_p5gvv"]
 sky_top_color = Color(0.6440005, 0.86476773, 0.9988144, 1)
@@ -110,3 +111,5 @@ texture = ExtResource("12_5osmh")
 [node name="ChestSpawner" type="Node3D" parent="."]
 script = ExtResource("11_stctl")
 chest_scene = ExtResource("12_kiigc")
+
+[node name="HealthUI" parent="." instance=ExtResource("15_5osmh")]
