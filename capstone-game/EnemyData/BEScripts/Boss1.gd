@@ -2,7 +2,6 @@ extends Boss
 
 @export var minion_scene: PackedScene
 @export var max_minions: int = 5
-
 var active_minions: int = 0
 
 func _ready():
@@ -16,6 +15,10 @@ func _ready():
 
 func perform_special_ability():
 	if active_minions < max_minions and minion_scene:
+		#animation b4 summoning
+		if state_machine:
+			state_machine.travel("attack")  # plays the cast aniamtion
+		await get_tree().create_timer(0.4).timeout
 		summon_minions()
 	else:
 		area_damage_attack()
@@ -25,8 +28,7 @@ func summon_minions():
 	print("%s summoning %d minions!" % [boss_name, num_to_summon])
 	for i in range(num_to_summon):
 		var angle = randf() * TAU
-		var distance = 3.0
-		var offset = Vector3(cos(angle) * distance, 0, sin(angle) * distance)
+		var offset = Vector3(cos(angle) * 3.0, 0, sin(angle) * 3.0)
 		var minion = minion_scene.instantiate()
 		get_parent().add_child(minion)
 		minion.global_position = global_position + offset
@@ -39,28 +41,11 @@ func _on_minion_died(_enemy, _exp):
 
 func area_damage_attack():
 	print("%s uses Area Blast!" % boss_name)
+	if state_machine:
+		state_machine.travel("attack")
+	await get_tree().create_timer(0.4).timeout
 	if player and global_position.distance_to(player.global_position) <= special_ability_range:
 		emit_signal("enemy_damaged_player", special_ability_damage)
 
 func get_enemy_type() -> String:
 	return "Summoner Boss"
-
-func get_current_health() -> float:
-	return current_health
-
-func get_maximum_health() -> float:
-	return max_health
-
-func set_current_health(value: float):
-	current_health = value
-	if current_health < 0:
-		current_health = 0
-	if current_health > max_health:
-		current_health = max_health
-
-func set_maximum_health(value: float):
-	max_health = value
-	if max_health < 0:
-		max_health = 0
-	if current_health > max_health:
-		current_health = max_health
