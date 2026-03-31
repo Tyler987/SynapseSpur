@@ -18,8 +18,8 @@ extends CharacterBody3D
 @export var dash_direction: Vector3 = Vector3.ZERO
 
 # Resources - Mana
-@export var max_mana: int = 10
-@export var current_mana: int = 10
+@export var max_mana: int = 100
+@export var current_mana: int = 100
 var mana_regen_timer: float = 0.0
 var is_jumping = false
 var is_shooting = false
