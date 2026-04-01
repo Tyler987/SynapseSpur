@@ -538,32 +538,22 @@ func take_damage(damage: float, damage_type: float = 0.0, attacker: Node = null)
 func die() -> void:
 	if is_dead:
 		return
-	
+		
 	is_dead = true
 	print("Player died!")
 	velocity = Vector3.ZERO
 	
-	# Show Game Over
+	show_game_over()
+	await get_tree().create_timer(2.0).timeout
+	go_to_main_menu()
+	
+func show_game_over():
 	var health_ui = get_tree().current_scene.get_node_or_null("HealthUI")
 	if health_ui:
 		health_ui.show_game_over()
 	
-	# Wait 2 seconds
-	await get_tree().create_timer(2.0).timeout
-	
-	# Go to Main Menu
+func go_to_main_menu():
 	get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
-	
-	is_dead = true
-	is_alive = false
-	print("player died!")
-	velocity = Vector3.ZERO
-	
-	# save run progress and return to menu
-	end_run(false)
-	
-	await get_tree().create_timer(2.0).timeout
-	_return_to_menu()
 
 func respawn() -> void:
 	print("player respawning")
