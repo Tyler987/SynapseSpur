@@ -19,8 +19,8 @@ extends CharacterBody3D
 @export var dash_direction: Vector3 = Vector3.ZERO
 
 # Resources - Mana
-@export var max_mana: int = 10
-@export var current_mana: int = 10
+@export var max_mana: int = 100
+@export var current_mana: int = 100
 var mana_regen_timer: float = 0.0
 var is_jumping = false
 var is_shooting = false
@@ -40,9 +40,11 @@ const stamina_regen_delay: float = 3.0
 @export_group("Health")
 @export var max_health: int = 100
 @export var current_health: int = 100
-@export var invincibility_duration: float = 1.0
+@export var invincibility_duration: float = 0.0
 var is_invincible: bool = false
 var is_dead: bool = false
+var recently_hit_by: Array = []
+var is_flashing_damage: bool = false
 
 # loaded from save system at start of run
 var character_name: String = ""
@@ -505,26 +507,33 @@ func apply_damage_boost(multiplier: float, duration: float) -> void:
 	print("damage boost applied! multiplier: ", multiplier, "x for ", duration, " seconds")
 	
 func take_damage(damage: float, damage_type: float = 0.0, attacker: Node = null) -> void:
-	if is_dead or is_invincible:
+	if is_dead:
 		return
-	
+	if attacker != null and recently_hit_by.has(attacker):
+		return
+	if attacker == null and is_invincible:
+		return
+
 	var final_damage: float = calculate_damage(damage, attacker)
 	current_health -= int(round(final_damage))
 	current_health = max(current_health, 0)
-	
-	# track damage taken for run stats
 	run_damage_taken += final_damage
-	
-	print("player took %d damage! health: %d/%d" % [int(round(final_damage)), current_health, max_health])
+
+	print("player took %d damage from %s! health: %d/%d" % [int(round(final_damage)), str(attacker), current_health, max_health])
 	emit_signal("health_changed", current_health, max_health)
-	
+	_flash_damage_tint()
+
 	if current_health <= 0:
 		die()
 	else:
-		# Start invincibility frames
-		is_invincible = true
-		await get_tree().create_timer(invincibility_duration).timeout
-		is_invincible = false
+		if attacker != null:
+			recently_hit_by.append(attacker)
+			await get_tree().create_timer(invincibility_duration).timeout
+			recently_hit_by.erase(attacker)
+		else:
+			is_invincible = true
+			await get_tree().create_timer(invincibility_duration).timeout
+			is_invincible = false
 
 func die() -> void:
 	if is_dead:
@@ -1146,7 +1155,56 @@ func _change_transparency(translucent_alpha: float = 0.5) -> void:
 				new_material.albedo_color = color
 				mesh.set_surface_override_material(surface_index, new_material)
 
+#damage red flash indicator
+func _flash_damage_tint(duration: float = 0.15) -> void:
+	# prevent overlapping flashes corrupting the original colors
+	if is_flashing_damage:
+		return
+	is_flashing_damage = true
+	
+	var mage = get_node_or_null("Mage")
+	if mage == null:
+		is_flashing_damage = false
+		return
 
+	var meshes = mage.find_children("*", "MeshInstance3D", true, false)
+	var original_colors: Array = []
+
+	for mesh: MeshInstance3D in meshes:
+		if mesh.mesh == null:
+			original_colors.append(null)
+			continue
+		var surface_count = mesh.mesh.get_surface_count()
+		var mesh_originals: Array = []
+		for surface_index in range(surface_count):
+			var material = mesh.get_surface_override_material(surface_index)
+			if material == null:
+				material = mesh.mesh.surface_get_material(surface_index)
+			if material == null:
+				mesh_originals.append(null)
+				continue
+			var new_material = material.duplicate()
+			if new_material is BaseMaterial3D:
+				mesh_originals.append(new_material.albedo_color)
+				new_material.albedo_color = Color(1.0, 0.1, 0.1, new_material.albedo_color.a)
+				mesh.set_surface_override_material(surface_index, new_material)
+			else:
+				mesh_originals.append(null)
+		original_colors.append(mesh_originals)
+
+	await get_tree().create_timer(duration).timeout
+
+	for i in range(meshes.size()):
+		var mesh: MeshInstance3D = meshes[i]
+		if mesh == null or mesh.mesh == null or original_colors[i] == null:
+			continue
+		var surface_count = mesh.mesh.get_surface_count()
+		for surface_index in range(surface_count):
+			var material = mesh.get_surface_override_material(surface_index)
+			if material is BaseMaterial3D and original_colors[i][surface_index] != null:
+				material.albedo_color = original_colors[i][surface_index]
+
+	is_flashing_damage = false
 
 # returns player to main menu
 func _return_to_menu() -> void:
