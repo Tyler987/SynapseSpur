@@ -8,6 +8,9 @@ class_name TerrainRoot
 @export var chunk_scene: PackedScene
 @export var next_dir: String
 @export var tunnel_scene: PackedScene = preload("res://Terrain/Tunnel.tscn")
+@export var tunnel_showing: bool = false
+
+var carved_dirs = {}
 
 var generator: TerrainGenerator
 
@@ -103,8 +106,9 @@ func create_grid(radius_in_chunks: int = 1):
 				edge.append('e')
 			create_chunk_at(cx, cz, edge)
 
-func carve_tunnel(dir: String) -> void:
+func carve_tunnel(dir: String, uncarve: bool = false) -> void:
 	## Removes the wall for a direction. Creates a tunnel to place in the hole.
+	carved_dirs[dir] = not uncarve # log which is carved or not for uncarving
 	var edge_key := _edge_key_for_dir(dir)
 	if edge_key == "":
 		return
@@ -113,40 +117,40 @@ func carve_tunnel(dir: String) -> void:
 		if child is Chunk:
 			var chunk := child as Chunk
 			if _is_chunk_on_edge(chunk, edge_key, radius):
-				_remove_wall_from_chunk(chunk, edge_key)
+				_remove_wall_from_chunk(chunk, edge_key, not uncarve)
 				
-				# now put in a tunnel
-				var t: Tunnel = tunnel_scene.instantiate() as Tunnel
-				t.tile_size = config.tile_size
-				# beta level info, maybe will be fixed more
-				t.width_tiles = config.chunk_size
-				t.depth_tiles = config.chunk_size
-				t.height = config.wall_scale
-				t.thickness = 0.5 * config.height_scale
+				# # now put in a tunnel
+				# var t: Tunnel = tunnel_scene.instantiate() as Tunnel
+				# t.tile_size = config.tile_size
+				# # beta level info, maybe will be fixed more
+				# t.width_tiles = config.chunk_size
+				# t.depth_tiles = config.chunk_size
+				# t.height = config.wall_scale
+				# t.thickness = 0.5 * config.height_scale
 				
-				var chunk_world = (config.chunk_size - 1) * config.tile_size
-				var mid = chunk_world * 0.5
-				var local_pos = Vector3.ZERO
-				var rot_y = 0.0
-				var y_off = 0.5 * config.height_scale # height offset
+				# var chunk_world = (config.chunk_size - 1) * config.tile_size
+				# var mid = chunk_world * 0.5
+				# var local_pos = Vector3.ZERO
+				# var rot_y = 0.0
+				# var y_off = 0.5 * config.height_scale # height offset
 				
-				match edge_key:
-					"north":
-						local_pos = Vector3(mid, 0, chunk_world)
-						rot_y = 0.0
-					"south":
-						local_pos = Vector3(mid, 0, 0)
-						rot_y = 0.0
-					"east":
-						local_pos = Vector3(0, 0, mid)
-						rot_y = PI / 2.0
-					"west":
-						local_pos = Vector3(chunk_world, 0, mid)
-						rot_y = PI / 2.0
+				# match edge_key:
+				# 	"north":
+				# 		local_pos = Vector3(mid, 0, chunk_world)
+				# 		rot_y = 0.0
+				# 	"south":
+				# 		local_pos = Vector3(mid, 0, 0)
+				# 		rot_y = 0.0
+				# 	"east":
+				# 		local_pos = Vector3(0, 0, mid)
+				# 		rot_y = PI / 2.0
+				# 	"west":
+				# 		local_pos = Vector3(chunk_world, 0, mid)
+				# 		rot_y = PI / 2.0
 				
-				t.position = chunk.position + local_pos + Vector3(0, y_off, 0)
-				t.rotation.y = rot_y
-				add_child(t)
+				# t.position = chunk.position + local_pos + Vector3(0, y_off, 0)
+				# t.rotation.y = rot_y
+				# add_child(t)
 		
 
 
@@ -178,13 +182,32 @@ func _is_chunk_on_edge(chunk: Chunk, edge_key: String, radius: int) -> bool:
 		_:
 			return false
 
-func _remove_wall_from_chunk(chunk: Chunk, edge_key: String) -> void:
+func _remove_wall_from_chunk(chunk: Chunk, edge_key: String, tunnel: bool = true) -> void:
 	## Finds the children of the chunk, and removes the ones that are labeled with "_wall" (visual and collission)
-	var target1 := edge_key + "_wall"
-	var target2 := edge_key + "_wall_col"
+	var off = ""
+	var on = ""
+	if tunnel:
+		off = "main_"
+		on = "carved_"
+	else:
+		off = "carved_"
+		on = "main_"
+	
+	var offtarget1 = off + edge_key + "_wall"
+	var offtarget2 = off + edge_key + "_wall_col"
 	for c in chunk.get_children():
-		if c.name == target1 or c.name == target2:
-			c.queue_free()
+		if c.name == offtarget1:
+			(c as Node3D).visible = false
+		if c.name == offtarget2:
+			(c.get_child(0) as CollisionShape3D).disabled = true
+	# now, enable visual + collision for the carved ones
+	var ontarget1 = on + edge_key + "_wall"
+	var ontarget2 = on + edge_key + "_wall_col"
+	for c in chunk.get_children():
+		if c.name == ontarget1:
+			(c as Node3D).visible = true
+		if c.name == ontarget2:
+			(c.get_child(0) as CollisionShape3D).disabled = false
 
 # DEBUG helper: inspect the chunk node & created visual
 func debug_chunk_visual(chunk_node: Node) -> void:
@@ -229,3 +252,13 @@ func debug_chunk_visual(chunk_node: Node) -> void:
 	marker.transform = Transform3D(Basis(), chunk_node.global_transform.origin)
 	get_tree().root.add_child(marker) # put in root so it's not removed with chunk
 	print("placed visibility marker at", chunk_node.global_transform.origin)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_wall"):
+		if tunnel_showing:
+			carve_tunnel("north", true)
+			tunnel_showing = false
+		else:
+			carve_tunnel("north", false)
+			tunnel_showing = true
+			

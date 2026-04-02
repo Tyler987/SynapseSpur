@@ -31,15 +31,15 @@ func _build() -> void:
 	_set_box(left_mesh, left_col, Vector3(t, h, d), Vector3(-w * 0.5 - t * 0.5, h * 0.5, 0))
 	_set_box(right_mesh, right_col, Vector3(t, h, d), Vector3(w * 0.5 + t * 0.5, h * 0.5, 0))
 	_set_box(top_mesh, top_col, Vector3(w + t * 2.0, t, d), Vector3(0, h + t * 0.5, 0))
-	_set_box(bottom_mesh, bottom_col, Vector3(w + t * 2.0, t, d), Vector3(0, t * 0.5, 0))	
-   
+	_set_box(bottom_mesh, bottom_col, Vector3(w + t * 2.0, t, d), Vector3(0, t * 0.5, 0))
+
 func _set_box(mesh_node: MeshInstance3D, col_node: CollisionShape3D, size: Vector3, pos: Vector3) -> void:
 	# Actually makes the box (visual and collision) and places it in the world
 	var box = BoxMesh.new()
 	box.size = size
 	mesh_node.mesh = box
 	mesh_node.position = pos
-	
+
 	var shape = BoxShape3D.new()
 	shape.size = size
 	col_node.shape = shape
