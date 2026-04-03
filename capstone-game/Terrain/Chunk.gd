@@ -8,6 +8,7 @@ class_name Chunk
 
 var cfg: Resource
 var builder: Builder
+var heightmap_data: Dictionary = {}
 
 func _ready():
 	builder = Builder.new()
@@ -16,19 +17,22 @@ func _ready():
 func build_from_heightmap(hm: Dictionary, config: TerrainConfig) -> void:
 	## Builds this chunk from a heightmap dictionary, attaching visual meshes and collision nodes per section.
 	## Also names the wall nodes that are seperate for easy deletion
+	# ChatGPT Codex 5.4: keep the source heightmaps on the chunk so tunnel geometry can
+	# sample the prebuilt carved/non-carved boundary profiles without regenerating terrain.
+	heightmap_data = hm
 	var heightmap: PackedFloat32Array = hm["terrain"]
 	cfg = config
 	# clear previous children
 	for c in get_children():
 		c.queue_free()
-	
+
 	var terrains = builder.build_from_heightmap(hm, cfg)
 	var carved = builder.build_from_heightmap(hm, cfg, "zeroed", true)
 	#var out = terrains["terrain"]
-	
+
 	_namer(terrains, "main_")
 	_namer(carved, "carved_", false)
-	
+
 	# for namer in terrains.keys():
 	# 	#if namer == "terrain":
 	# 		#continue
@@ -46,7 +50,7 @@ func build_from_heightmap(hm: Dictionary, config: TerrainConfig) -> void:
 	# 		else:
 	# 			push_warning("Builder returned a visual that is not a Node3D: %s" % [str(out.visual)])
 	# 	_get_wall_root(namer)
-		
+
 	# 	if out.has("collision_body") and out.collision_body:
 	# 		var col := out.collision_body as Node3D
 	# 		# if namer != "terrain":
@@ -113,7 +117,7 @@ func _namer(terrains: Dictionary, idea: String = "", active: bool = true) -> voi
 			else:
 				push_warning("Builder returned a visual that is not a Node3D: %s" % [str(out.visual)])
 		_get_wall_root(namer)
-		
+
 		if out.has("collision_body") and out.collision_body:
 			var col := out.collision_body as Node3D
 			# var col := out.collision_body as CollisionShape3D
@@ -125,5 +129,5 @@ func _namer(terrains: Dictionary, idea: String = "", active: bool = true) -> voi
 					# if child is CollisionShape3D:
 						# (child as CollisionShape3D).disabled = true
 				(col.get_child(0) as CollisionShape3D).disabled = true # better?
-				
+
 			add_child(col)
