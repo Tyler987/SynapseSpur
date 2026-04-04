@@ -342,12 +342,3 @@ func debug_chunk_visual(chunk_node: Node) -> void:
 	marker.transform = Transform3D(Basis(), chunk_node.global_transform.origin)
 	get_tree().root.add_child(marker) # put in root so it's not removed with chunk
 	print("placed visibility marker at", chunk_node.global_transform.origin)
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("toggle_wall"):
-		if tunnel_showing:
-			carve_tunnel("north", true)
-			tunnel_showing = false
-		else:
-			carve_tunnel("north", false)
-			tunnel_showing = true

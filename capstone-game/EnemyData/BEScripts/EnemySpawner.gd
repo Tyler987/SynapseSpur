@@ -12,9 +12,12 @@ extends Node3D
 
 # References to game objects
 var player: Node3D
+var room_manager: RoomManager
 var terrain_root: TerrainRoot
 var active_enemies: Array = []
 var is_ready: bool = false
+
+const MAX_TERRAIN_RETRIES = 20
 
 signal enemy_spawned(enemy)
 signal all_enemies_defeated()
@@ -32,16 +35,25 @@ func _ready():
 		print("Player is at: ", player.name)
 	
 	# Find terrain for height calculation
-	terrain_root = get_node_or_null("../TerrainRoot")
-	#finds room manager instead of terrain, waits and then gets current room
-	var room_manager: RoomManager = get_node_or_null("../RoomManager")
+	for _i in range(MAX_TERRAIN_RETRIES):
+		room_manager = get_node_or_null("../RoomManager")
+		if room_manager:
+			break
+		await get_tree().create_timer(0.5).timeout
 	if not room_manager:
-		await get_tree().create_timer(5.0).timeout
-	# wait for the rooms to spawn
-	await get_tree().create_timer(2.0).timeout
-	terrain_root = room_manager.get_current_room()
-	#
-	print("TerrainRoot found: ", terrain_root != null)
+		push_error("EnemySpawner: Unable to find room manager. Exiting...")
+		return
+		# get actual room
+	for _i in range(MAX_TERRAIN_RETRIES):
+		terrain_root = room_manager.get_current_room()
+		if terrain_root:
+			break
+		await get_tree().create_timer(0.5).timeout
+	if not terrain_root:
+		push_error("EnemySpawner: Unable to find terrain root. Exiting...")
+		return
+	# print("EnemySpawner: TerrainRoot found: ", terrain_root != null)
+	# fin terrain
 	
 	if not player:
 		push_error("Player not found! Make sure MageCharacter is in 'player' group!")
