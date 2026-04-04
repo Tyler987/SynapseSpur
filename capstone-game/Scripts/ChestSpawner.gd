@@ -34,6 +34,8 @@ func _ready():
 	for _i in range(MAX_TERRAIN_RETRIES):
 		terrain_root = room_manager.get_current_room()
 		if terrain_root and terrain_root.is_inside_tree():
+			if room_manager.has_signal("room_advanced"):
+				room_manager.room_advanced.connect(_on_room_advanced)
 			break
 		await get_tree().create_timer(0.5).timeout
 	if not terrain_root:
@@ -159,6 +161,10 @@ func is_inside_room(pos: Vector3, room: TerrainRoot) -> bool:
 func _on_chest_removed(chest):
 	active_chests.erase(chest)
 	print("chest removed. remaining: ", active_chests.size())
+
+func _on_room_advanced(new_room: Node3D, _old_room:Node3D) -> void:
+	terrain_root = new_room as TerrainRoot
+	global_position = terrain_root.global_position
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_wall"):
