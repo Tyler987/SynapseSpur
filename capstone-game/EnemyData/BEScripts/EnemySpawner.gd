@@ -8,6 +8,8 @@ extends Node3D
 @export var spawn_radius_min: float = 20.0
 @export var spawn_radius_max: float = 50.0
 @export var spawn_height_offset: float = 5.0 # does nothing?
+@export var spawn_height_above_player: float = 1.0
+@export var spawn_radius: float = 75.0
 @export var max_spawn_attempts: int = 30
 
 # References to game objects
@@ -144,53 +146,81 @@ func spawn_boss(boss_type_index: int, round_num: int):
 
 # Finds a valid spawn position around the player
 func find_valid_spawn_position() -> Vector3:
-	if not player or not terrain_root:
-		print("ERROR: Missing player or terrain_root")
+	# taken from chestspawner
+	if player == null:
+		print("warning: no player found in 'player' group")
 		return Vector3.ZERO
 	
-	# Try multiple times to find a clear position
-	for attempt in range(max_spawn_attempts):
-		# Random angle and distance from player
-		var angle = randf() * TAU
-		var distance = randf_range(spawn_radius_min, spawn_radius_max)
-		
-		# Calculate offset from player
-		var offset = Vector3(
-			cos(angle) * distance,
-			0,
-			sin(angle) * distance
+	if terrain_root == null or terrain_root.config == null:
+		# log a warning, NOT a print!
+		push_error("No terrain root found!")
+		return Vector3.ZERO
+	
+	for _attempt in range(max_spawn_attempts):
+		# pick random offset from player
+		var random_offset = Vector2(
+			randf_range(-spawn_radius, spawn_radius),
+			randf_range(-spawn_radius, spawn_radius)
 		)
 		
-		# Get position and adjust to terrain height
-		# var spawn_pos = player.global_position + offset
-		var spawn_pos = terrain_root.global_position + offset
-		var terrain_height = terrain_root.get_terrain_height(spawn_pos.x, spawn_pos.z)
-		spawn_pos.y = terrain_height + spawn_height_offset
+		# start raycast high above player
+		var start_pos = player.global_position + Vector3(random_offset.x, 100, random_offset.y)
+		# check that it's within the arena (and not in a tree)
+		if not is_inside_room(start_pos, terrain_root) and is_position_clear(start_pos):
+			continue
 		
-		# Check if position is clear of obstacles
-		if is_position_clear(spawn_pos):
-			return spawn_pos
-		# aidan: if it's NOT clear, theow them up a little higher
+		# cast ray down to find ground
+		var space_state = get_world_3d().direct_space_state
+		var query = PhysicsRayQueryParameters3D.create(
+			start_pos,
+			start_pos + Vector3(0, -200, 0)
+		)
+		query.collision_mask = 0xFFFFFFFF
+		
+		var result = space_state.intersect_ray(query)
+		
+		if result:
+			return result.position + Vector3(0, spawn_height_above_player, 0)
 		else:
-			spawn_pos.y += 10 #? hard coded?
-	
-	# Failed to find valid position after max attempts
+			#  if raycast misses terrain
+			# print("raycast missed terrain, using player y position")
+			push_warning("raycast missed terrain, using player y position")
+			return player.global_position + Vector3(random_offset.x, spawn_height_above_player, random_offset.y)
+	# log spawning failed
+	push_warning("No valid spawn spot for enemy.")
 	return Vector3.ZERO
 
 # Checks if a position is clear using physics raycast
 func is_position_clear(spawn_pos: Vector3) -> bool:
-	var space_state = get_world_3d().direct_space_state
-	var query = PhysicsShapeQueryParameters3D.new()
+		var space_state = get_world_3d().direct_space_state
+		var query = PhysicsShapeQueryParameters3D.new()
+		
+		# Check sphere area for collisions
+		var shape = SphereShape3D.new()
+		shape.radius = 1.5
+		query.shape = shape
+		query.transform = Transform3D(Basis(), spawn_pos)
+		
+		var result = space_state.intersect_shape(query, 1)
+		return result.is_empty()
+
+func is_inside_room(pos: Vector3, room: TerrainRoot) -> bool:
+	if room == null or room.config == null:
+		return false
 	
-	# Check sphere area for collisions
-	var shape = SphereShape3D.new()
-	# shape.radius = 1.5
-	shape.radius = 0.1 # aidan: not even sure if this is needed due to the new terrain updates
-	query.shape = shape
-	query.transform = Transform3D(Basis(), spawn_pos)
+	var cfg = room.config
+	var chunk_world = (cfg.chunk_size - 1) * cfg.tile_size
+	var grid_chunks = cfg.arena_size * 2
+	var room_world_size = chunk_world * grid_chunks
+	var room_pos = room.global_position
+	var half = room_world_size * 0.5
 	
-	var result = space_state.intersect_shape(query, 1)
-	return result.is_empty()
+	return (
+		pos.x >= room_pos.x - half and
+		pos.x <= room_pos.x + half and
+		pos.z >= room_pos.z - half and
+		pos.z <= room_pos.z + half
+	)
 
 # Called when an enemy dies
 func _on_enemy_died(enemy, _exp_value: int):
