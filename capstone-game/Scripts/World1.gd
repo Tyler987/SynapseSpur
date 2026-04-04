@@ -1,7 +1,7 @@
 extends Node3D
 
 @onready var pause_menu: Control = $UI/PauseMenu
-@onready var label: Label = $CenterContainer/CountdownText
+# @onready var label: Label = $CenterContainer/CountdownText
 
 var count := 5
 
