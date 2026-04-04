@@ -19,16 +19,16 @@ func _ready():
 	# test direct animation playback
 	var anim_player = get_node_or_null("Skeleton_Warrior/AnimationPlayer")
 	if anim_player:
-		print("animationplayer found, has animations: ", anim_player.get_animation_list())
+		# print("animationplayer found, has animations: ", anim_player.get_animation_list())
 		anim_player.play("Idle_A")
-		print("playing idle_a directly")
+		# print("playing idle_a directly")
 	else:
 		print("error: animationplayer not found!")
 	
 	# activate animationtree
 	if animation_tree:
 		animation_tree.active = true
-		print("enemy1 animationtree activated")
+		# print("enemy1 animationtree activated")
 		
 		await get_tree().process_frame
 		if state_machine:

@@ -11,7 +11,7 @@ signal room_advanced(new_room: Node3D, old_room: Node3D)
 @export var player_path: NodePath
 @export var start_on_ready: bool = true
 @export var move_player_on_start: bool = false
-@export var max_rooms_to_keep: int = 8
+@export var max_rooms_to_keep: int = 2
 @export var room_gap: float = 0
 @export var room_seed: int = 12345
 @export var player_spawn_local: Vector3 = Vector3(0, 10, 0)
@@ -258,6 +258,13 @@ func _cleanup_old_rooms() -> void:
 		return
 	while _rooms.size() > max_rooms_to_keep:
 		var removed = _rooms[0]
+		var survivor = _rooms[1] if _rooms.size() > 1 else null
+		#uncarve survivor
+		if is_instance_valid(removed) and is_instance_valid(survivor):
+			var dir := _dir_from_delta(removed.position - survivor.position) # opposite side
+			if "carve_tunnel" in survivor:
+				survivor.carve_tunnel(dir, true)
+		
 		_rooms.remove_at(0)
 		var removed_coord := _room_coords[0]
 		_room_coords.remove_at(0)
@@ -266,7 +273,7 @@ func _cleanup_old_rooms() -> void:
 		if is_instance_valid(removed):
 			removed.queue_free()
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	## Debug key to make a new room
 	if event.is_action_pressed("advance_room"):
 		# print("ADVAAAANCE!!!")
