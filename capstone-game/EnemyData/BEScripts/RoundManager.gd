@@ -4,7 +4,7 @@ class_name RoundManager
 # Round configuration
 @export var waves_per_round: int = 6
 @export var time_between_waves: float = 5.0
-@export var time_between_rounds: float = 10.0
+@export var time_between_rounds: float = 2.0 # make it faster
 @export var map_transition_time: float = 3.0
 
 # State tracking
@@ -15,6 +15,7 @@ var is_round_active: bool = false
 var enemy_spawner
 var wave_manager
 var terrain_root: TerrainRoot
+var room_manager: RoomManager
 var player: Node3D
 
 signal round_starting(round_number)
@@ -33,7 +34,7 @@ func _ready():
 	player = get_tree().get_first_node_in_group("player")
 	
 	# === AIDAN TERRAIN CODE ===
-	var room_manager: RoomManager = get_node_or_null("../RoomManager")
+	room_manager = get_node_or_null("../RoomManager")
 	if not room_manager:
 		await get_tree().create_timer(5.0).timeout
 	await get_tree().create_timer(2.0).timeout
@@ -97,6 +98,10 @@ func _on_wave_completed(wave_number: int):
 	
 	# Check if boss wave was completed
 	if wave_number == waves_per_round:
+		# boss defeated! go ahead and advance the room
+		terrain_root = await room_manager.advance_room() # async, wait to ensure we get the right thing
+		# let the enemyspawner know
+		enemy_spawner.set_current_room(terrain_root)
 		emit_signal("boss_defeated")
 		complete_round()
 	else:
@@ -121,7 +126,15 @@ func complete_round():
 	
 	emit_signal("preparing_next_round")
 	print("Preparing next round...")
-	print("Next round in %.1f seconds..." % time_between_rounds)
+	# print("Next round in %.1f seconds..." % time_between_rounds)
+	
+	print("Waiting for player to enter the room to start...")
+
+	# hacky but wait
+	while not is_player_inside_room(terrain_root):
+		await get_tree().create_timer(0.1).timeout
+	
+	print("Player is inside room! Continuing...")
 	
 	# Reset wave counter
 	wave_manager.current_wave = 1
@@ -145,6 +158,33 @@ func get_wave_progress() -> String:
 func get_enemies_remaining() -> int:
 	return enemy_spawner.get_active_enemy_count()
 
+func is_player_inside_room(room: TerrainRoot) -> bool:
+	# checks if the player is inside a given room
+	var cfg = room.config
+	var chunk_world = (cfg.chunk_size - 1) * cfg.tile_size
+	var grid_chunks = cfg.arena_size * 2
+	var room_world_size = chunk_world * grid_chunks
+	var half_size = room_world_size * 0.5
+	
+	var player_pos = player.global_position
+	var room_pos = room.global_position
+	
+	return (
+		player_pos.x >= room_pos.x - half_size and
+		player_pos.x <= room_pos.x + half_size and
+		player_pos.z >= room_pos.z - half_size and
+		player_pos.z <= room_pos.z + half_size
+	)
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("check_in_room"):
+		print("is player inside room? %s" % is_player_inside_room(terrain_root))
+	if event.is_action_pressed("advance_room"):
+		# kinda a hack to wait
+		await get_tree().create_timer(1.0).timeout
+		terrain_root = room_manager.get_current_room()
+		
 # End the game and clean up
 func end_game():
 	is_round_active = false

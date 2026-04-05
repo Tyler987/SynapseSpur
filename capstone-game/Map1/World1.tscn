@@ -41,7 +41,7 @@ script = ExtResource("1_53fhs")
 transform = Transform3D(0.59150475, 0.5292382, -0.6083001, -0.3689532, 0.8484733, 0.37942934, 0.7169349, 0, 0.69714016, -37.3179, 23.239573, 0)
 
 [node name="EnemySpawner" parent="." instance=ExtResource("1_p5gvv")]
-spawn_height_offset = 0.0
+spawn_height_offset = 1.0
 
 [node name="RoundManager" parent="." instance=ExtResource("6_6lpfo")]
 

@@ -74,4 +74,5 @@ layout_mode = 2
 text = "Dedug/ Testing
 G- kill all enemies
 H- skip to boss wave
-N - Advance to next room"
+N - Advance to next room
+? - Query if player is in current room"
