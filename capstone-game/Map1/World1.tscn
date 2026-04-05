@@ -13,6 +13,8 @@
 [ext_resource type="Texture2D" uid="uid://nxw1cxtqw302" path="res://CharacterAssets/MageAssets/crosshair.png" id="12_5osmh"]
 [ext_resource type="PackedScene" uid="uid://b8ebywshhpff3" path="res://scenes/lootChests/weaponLootChest/weaponLootChest.tscn" id="12_kiigc"]
 [ext_resource type="PackedScene" uid="uid://mskserkevpi1" path="res://scenes/HealthUI.tscn" id="15_5osmh"]
+[ext_resource type="PackedScene" uid="uid://dolyo4do08o4m" path="res://scenes/GameOverMenu.tscn" id="16_8wljc"]
+[ext_resource type="PackedScene" uid="uid://bmucerf25vrh7" path="res://scenes/BossDefeatedNotice.tscn" id="17_vle6u"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_p5gvv"]
 sky_top_color = Color(0.6440005, 0.86476773, 0.9988144, 1)
@@ -82,3 +84,8 @@ script = ExtResource("11_stctl")
 chest_scene = ExtResource("12_kiigc")
 
 [node name="HealthUI" parent="." instance=ExtResource("15_5osmh")]
+
+[node name="GameOverMenu" parent="." instance=ExtResource("16_8wljc")]
+visible = false
+
+[node name="BossDefeatedNotice" parent="." instance=ExtResource("17_vle6u")]

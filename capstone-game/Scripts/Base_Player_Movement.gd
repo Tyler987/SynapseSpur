@@ -646,6 +646,7 @@ func take_damage(damage: float, damage_type: float = 0.0, attacker: Node = null)
 			await get_tree().create_timer(invincibility_duration).timeout
 			is_invincible = false
 
+
 func die() -> void:
 	if is_dead:
 		return
@@ -655,8 +656,14 @@ func die() -> void:
 	velocity = Vector3.ZERO
 
 	show_game_over()
+
 	await get_tree().create_timer(2.0).timeout
-	go_to_main_menu()
+
+	var game_over_menu = get_parent().get_node_or_null("GameOverMenu")
+	if game_over_menu:
+		game_over_menu.show_game_over_menu()
+	else:
+		push_error("GameOverMenu node not found.")
 
 func show_game_over():
 	var health_ui_node = get_tree().current_scene.get_node_or_null("HealthUI")
@@ -1115,6 +1122,12 @@ func on_enemy_killed(enemy: Node, is_boss: bool = false) -> void:
 
 	if is_boss:
 		print("boss killed! +%d xp, +%d currency" % [xp_reward, currency_reward])
+	
+	var notice = get_parent().get_node_or_null("BossDefeatedNotice")
+	if notice:
+		notice.show_notice()
+	else:
+			push_warning("BossDefeatedNotice not found")
 
 func end_run(victory: bool) -> void:
 	var character_id = SaveManager.get_selected_character()
