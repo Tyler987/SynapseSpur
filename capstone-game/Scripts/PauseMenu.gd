@@ -1,14 +1,13 @@
 extends Control
 
-const MAIN_MENU_SCENE  := "res://scenes/MainMenu.tscn"
-const SETTINGS_SCENE   := "res://scenes/Settings.tscn"
+const MAIN_MENU_SCENE := "res://scenes/MainMenu.tscn"
+const SETTINGS_SCENE := "res://scenes/Settings.tscn"
 
-@onready var resume_btn: Button   = %ResumeButton
+@onready var resume_btn: Button = %ResumeButton
 @onready var settings_btn: Button = %SettingsButton
-@onready var quit_btn: Button     = %QuitButton
+@onready var quit_btn: Button = %QuitButton
 
 func _ready() -> void:
-	# Start hidden by default
 	visible = false
 
 	resume_btn.pressed.connect(_on_resume_pressed)
@@ -28,12 +27,11 @@ func _on_resume_pressed() -> void:
 	hide_pause_menu()
 
 func _on_settings_pressed() -> void:
-	
-	get_tree().paused = false
-	if ResourceLoader.exists(SETTINGS_SCENE):
-		get_tree().change_scene_to_file(SETTINGS_SCENE)
-	else:
-		push_warning("Settings scene not found at: %s" % SETTINGS_SCENE)
+	var settings_scene = preload(SETTINGS_SCENE)
+	var settings_instance = settings_scene.instantiate()
+	settings_instance.return_to = "pause_menu"
+	get_parent().add_child(settings_instance)
+	hide()
 
 func _on_quit_pressed() -> void:
 	get_tree().paused = false
