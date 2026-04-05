@@ -37,9 +37,9 @@ import/blender/enabled.web=true
 
 Boss=""
 Enemy=""
-player=""
-Player=""
 pickupable=""
+Player=""
+player=""
 
 [input]
 

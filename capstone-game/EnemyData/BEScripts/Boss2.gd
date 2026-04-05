@@ -120,8 +120,13 @@ func die():
 	emit_signal("enemy_died", self, experience_value)
 	queue_free()
 
-func take_damage(damage: float):
-	super.take_damage(damage)
+func take_damage(damage: float, damage_type: float = 0.0, attacker: Node = null):
+	super.take_damage(damage, damage_type, attacker)
+	
+	# enraged absorbs 10% damage as health
+	if is_enraged and not is_dead:
+		current_health += damage * 0.1
+		current_health = min(current_health, max_health)
 	
 	# enraged absorbs 10% damage as health
 	if is_enraged and not is_dead:

@@ -1,9 +1,24 @@
 extends Node3D
 
 @onready var pause_menu: Control = $UI/PauseMenu
-@onready var label: Label = $CenterContainer/CountdownText
+@onready var mage:   CharacterBody3D = $MageCharacter
+@onready var knight: CharacterBody3D = $KnightCharacter
 
-var count := 5
+func _ready() -> void:
+	var selected = SaveManager.get_selected_character()
+	if selected == "knight":
+		_deactivate(mage)
+	else:
+		_deactivate(knight)
+	_start_countdown()
+
+func _deactivate(character: Node) -> void:
+	character.process_mode = Node.PROCESS_MODE_DISABLED
+	character.visible = false
+	character.global_position = Vector3(0, -1000, 0)
+	var col = character.get_node_or_null("CollisionShape3D")
+	if col:
+		col.set_deferred("disabled", true)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
@@ -14,9 +29,6 @@ func _toggle_pause() -> void:
 		pause_menu.hide_pause_menu()
 	else:
 		pause_menu.show_pause_menu()
-
-func _ready() -> void:
-	_start_countdown()
 
 func _start_countdown() -> void:
 	var countdown_scene = preload("res://scenes/Countdown.tscn")

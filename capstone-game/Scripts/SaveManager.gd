@@ -1,4 +1,3 @@
-# manages all persistent save data including character progression, currency, and stats
 
 extends Node
 
@@ -21,6 +20,8 @@ var data: Dictionary = {
 	"characters": {
 		"mage": {
 			"unlocked": true,
+			"unlock_type": "default",        # always unlocked
+			"unlock_requirement": 0,
 			"level": 1,
 			"experience": 0,
 			"experience_to_next_level": 100,
@@ -35,9 +36,30 @@ var data: Dictionary = {
 				"movement_speed": 0.0,
 			}
 		},
+
+		"knight": {
+			"unlocked": false,
+			"unlock_type": "runs_completed",
+			"unlock_requirement": 3,
+			"level": 1,
+			"experience": 0,
+			"experience_to_next_level": 100,
+			"times_played": 0,
+			"best_wave": 0,
+			"stat_bonuses": {
+				"max_health": 25,
+				"max_mana": -5,
+				"max_stamina": 25,
+				"base_damage": 5.0,
+				"crit_chance": 0.0,
+				"movement_speed": -0.5,
+			}
+		},
 		"warrior": {
 			"unlocked": false,
+			"unlock_type": "currency",
 			"unlock_cost": 500,
+			"unlock_requirement": 500,
 			"level": 1,
 			"experience": 0,
 			"experience_to_next_level": 100,
@@ -54,7 +76,9 @@ var data: Dictionary = {
 		},
 		"archer": {
 			"unlocked": false,
+			"unlock_type": "currency",
 			"unlock_cost": 500,
+			"unlock_requirement": 500,
 			"level": 1,
 			"experience": 0,
 			"experience_to_next_level": 100,
@@ -89,6 +113,7 @@ var data: Dictionary = {
 		"reached_wave_20": false,
 		"unlock_all_characters": false,
 		"max_level_character": false,
+		"knight_unlocked": false,
 	},
 	"selected_character": "mage",
 }
@@ -110,13 +135,12 @@ func _notification(what: int) -> void:
 # writes all game data to a json file
 func save_data() -> void:
 	_update_playtime()
-	
+
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
 		push_error("savemanager: could not open %s for writing" % SAVE_PATH)
 		return
-	
-	# convert data to formatted json text
+
 	var json_text: String = JSON.stringify(data, "\t")
 	file.store_string(json_text)
 	file.close()
@@ -127,16 +151,15 @@ func load_data() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
 		print("savemanager: no save file, using defaults")
 		return
-	
+
 	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
 	if file == null:
 		push_error("savemanager: could not open %s for reading" % SAVE_PATH)
 		return
-	
+
 	var text: String = file.get_as_text()
 	file.close()
-	
-	# parse json and merge with defaults
+
 	var parsed: Variant = JSON.parse_string(text)
 	if typeof(parsed) == TYPE_DICTIONARY:
 		_merge_data(parsed)
@@ -153,7 +176,7 @@ func _merge_data(loaded: Dictionary) -> void:
 			else:
 				data[key] = loaded[key]
 
-#merges two dictionaries together
+# merges two dictionaries together
 func _merge_dictionary(target: Dictionary, source: Dictionary) -> void:
 	for key in source.keys():
 		if target.has(key):
@@ -185,54 +208,105 @@ func get_character_data(character_id: String) -> Dictionary:
 func get_all_characters() -> Dictionary:
 	return data["characters"]
 
-# checks if a character has been unlocked yet
 func is_character_unlocked(character_id: String) -> bool:
 	var char_data = get_character_data(character_id)
-	return char_data.get("unlocked", false)
+	if char_data.is_empty():
+		return false
 
-# spends currency to unlock a new character
+	if char_data.get("unlocked", false):
+		return true
+
+	var unlock_type = char_data.get("unlock_type", "default")
+	if unlock_type == "runs_completed":
+		var required: int = char_data.get("unlock_requirement", 999)
+		var runs: int = data["meta_progress"].get("runs_completed", 0)
+		if runs >= required:
+			char_data["unlocked"] = true
+			save_data()
+			print("character auto-unlocked by runs: ", character_id)
+			return true
+
+	return false
+
+func get_unlock_progress(character_id: String) -> Dictionary:
+	var char_data = get_character_data(character_id)
+	if char_data.is_empty():
+		return {}
+
+	var unlock_type = char_data.get("unlock_type", "default")
+	var unlocked = is_character_unlocked(character_id)
+
+	var result = {
+		"unlocked": unlocked,
+		"unlock_type": unlock_type,
+		"current": 0,
+		"required": 0,
+	}
+
+	match unlock_type:
+		"default":
+			result["current"] = 1
+			result["required"] = 1
+		"runs_completed":
+			result["required"] = char_data.get("unlock_requirement", 0)
+			result["current"] = mini(
+				data["meta_progress"].get("runs_completed", 0),
+				result["required"]
+			)
+		"currency":
+			result["required"] = char_data.get("unlock_cost", 0)
+			result["current"] = data["meta_progress"].get("total_currency", 0)
+
+	return result
+
 func unlock_character(character_id: String) -> bool:
 	var char_data = get_character_data(character_id)
 	if char_data.is_empty():
 		return false
-	
+
 	if char_data.get("unlocked", false):
 		print("character already unlocked: ", character_id)
 		return false
-	
+
+	var unlock_type = char_data.get("unlock_type", "currency")
+	if unlock_type != "currency":
+		print("character %s does not use currency unlock" % character_id)
+		return false
+
 	var cost = char_data.get("unlock_cost", 0)
 	var currency = data["meta_progress"]["total_currency"]
-	
-	# check if player has enough money
+
 	if currency < cost:
 		print("not enough currency! need %d, have %d" % [cost, currency])
 		return false
-	
-	# deduct cost and unlock
+
 	data["meta_progress"]["total_currency"] -= cost
 	char_data["unlocked"] = true
 	save_data()
 	print("character unlocked: ", character_id)
-	
-	# check for achievement
+
 	if _check_all_characters_unlocked():
 		unlock_achievement("unlock_all_characters")
-	
+
 	return true
 
-# checks if every character has been unlocked
 func _check_all_characters_unlocked() -> bool:
 	for char_id in data["characters"]:
-		if not data["characters"][char_id].get("unlocked", false):
+		if not is_character_unlocked(char_id):
 			return false
 	return true
 
-# sets which character the player wants to use
+
+# sets which character is selected
+func set_selected_character(character_id: String) -> bool:
+	return select_character(character_id)
+
+# same as set_selected_character
 func select_character(character_id: String) -> bool:
 	if not is_character_unlocked(character_id):
 		print("cannot select locked character: ", character_id)
 		return false
-	
+
 	data["selected_character"] = character_id
 	save_data()
 	print("selected character: ", character_id)
@@ -247,30 +321,24 @@ func add_character_experience(character_id: String, amount: int) -> Dictionary:
 	var char_data = get_character_data(character_id)
 	if char_data.is_empty():
 		return {"leveled_up": false, "new_level": 1, "levels_gained": 0}
-	
+
 	char_data["experience"] += amount
 	data["meta_progress"]["lifetime_experience"] += amount
-	
-	# process multiple level ups if enough xp
+
 	var levels_gained = 0
 	while char_data["experience"] >= char_data["experience_to_next_level"]:
 		char_data["experience"] -= char_data["experience_to_next_level"]
 		char_data["level"] += 1
 		levels_gained += 1
-		
-		# calculate next level requirement and apply bonuses
 		char_data["experience_to_next_level"] = _calculate_xp_for_level(char_data["level"])
 		_apply_level_up_bonuses(char_data)
-		
 		print("character %s leveled up to %d!" % [character_id, char_data["level"]])
-	
+
 	if levels_gained > 0:
 		save_data()
-		
-		# check for max level achievement
 		if char_data["level"] >= 20:
 			unlock_achievement("max_level_character")
-	
+
 	return {
 		"leveled_up": levels_gained > 0,
 		"new_level": char_data["level"],
@@ -280,51 +348,55 @@ func add_character_experience(character_id: String, amount: int) -> Dictionary:
 # calculates how much xp is needed for next level
 func _calculate_xp_for_level(level: int) -> int:
 	return int(100 * pow(1.15, level - 1))
+
 # increases character stats when they level up
 func _apply_level_up_bonuses(char_data: Dictionary) -> void:
 	var bonuses = char_data.get("stat_bonuses", {})
-	bonuses["max_health"] = bonuses.get("max_health", 0) + 10
-	bonuses["max_mana"] = bonuses.get("max_mana", 0) + 1
-	bonuses["max_stamina"] = bonuses.get("max_stamina", 0) + 5
-	bonuses["base_damage"] = bonuses.get("base_damage", 0.0) + 0.5
+	bonuses["max_health"]   = bonuses.get("max_health", 0) + 10
+	bonuses["max_mana"]     = bonuses.get("max_mana", 0) + 1
+	bonuses["max_stamina"]  = bonuses.get("max_stamina", 0) + 5
+	bonuses["base_damage"]  = bonuses.get("base_damage", 0.0) + 0.5
 
-# saves all progress after a run
-func complete_run(character_id: String, wave_reached: int, currency_earned: int, xp_earned: int, enemies_killed: int, damage_dealt: float, damage_taken: float, bosses_killed: int = 0) -> void:
+
+# saves all progress after a run ends
+func complete_run(character_id: String, wave_reached: int, currency_earned: int,
+		xp_earned: int, enemies_killed: int, damage_dealt: float,
+		damage_taken: float, bosses_killed: int = 0) -> void:
+
 	var char_data = get_character_data(character_id)
 	if not char_data.is_empty():
 		char_data["times_played"] += 1
-		# update personal best
 		if wave_reached > char_data.get("best_wave", 0):
 			char_data["best_wave"] = wave_reached
-		
 		add_character_experience(character_id, xp_earned)
-	
-	# update progression
+
 	var meta = data["meta_progress"]
 	meta["total_currency"] += currency_earned
-	meta["runs_completed"] += 1
-	
-	# update lifetime stats
+	meta["runs_completed"]  += 1
+
 	var stats = data["statistics"]
 	if wave_reached > stats["highest_wave_reached"]:
 		stats["highest_wave_reached"] = wave_reached
 	stats["total_enemies_killed"] += enemies_killed
-	stats["total_damage_dealt"] += damage_dealt
-	stats["total_damage_taken"] += damage_taken
-	stats["bosses_defeated"] += bosses_killed
-	
-	# check for achievements
+	stats["total_damage_dealt"]   += damage_dealt
+	stats["total_damage_taken"]   += damage_taken
+	stats["bosses_defeated"]      += bosses_killed
+
+	# achievements
 	if wave_reached >= 10:
 		unlock_achievement("reached_wave_10")
 	if wave_reached >= 20:
 		unlock_achievement("reached_wave_20")
 	if bosses_killed > 0:
 		unlock_achievement("first_boss_defeated")
-	
-	save_data()
-	print("run completed! currency: +%d, xp: +%d, wave: %d" % [currency_earned, xp_earned, wave_reached])
 
-# tracks when a run fails
+	if is_character_unlocked("knight"):
+		unlock_achievement("knight_unlocked")
+
+	save_data()
+	print("run completed! currency: +%d, xp: +%d, wave: %d, total runs: %d"
+		% [currency_earned, xp_earned, wave_reached, meta["runs_completed"]])
+
 func fail_run() -> void:
 	data["meta_progress"]["runs_failed"] += 1
 	data["statistics"]["total_deaths"] += 1
@@ -357,12 +429,12 @@ func _update_playtime() -> void:
 # returns total playtime as a formatted string
 func get_playtime_formatted() -> String:
 	var total_seconds: float = data["meta_progress"]["total_playtime_seconds"]
-	var hours = int(total_seconds / 3600)
+	var hours   = int(total_seconds / 3600)
 	var minutes = int((total_seconds - hours * 3600) / 60)
 	var seconds = int(total_seconds - hours * 3600 - minutes * 60)
 	return "%02d:%02d:%02d" % [hours, minutes, seconds]
 
-# returns how much currency the player has
+# returns total currency the player has
 func get_currency() -> int:
 	return data["meta_progress"]["total_currency"]
 
