@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://bbwsnwhagakec"]
+[gd_scene load_steps=6 format=3 uid="uid://dh84pt3w2i688"]
 
 [ext_resource type="Script" uid="uid://dq3opnw20cpm1" path="res://Scripts/CharacterSelection.gd" id="1_o564h"]
 [ext_resource type="Texture2D" uid="uid://dgjl5donlelbj" path="res://icon.svg" id="2_5se5x"]
@@ -10,6 +10,9 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_o564h"]
+bg_color = Color(6.906763e-06, 0.57159615, 0.11259986, 1)
 
 [node name="CharacterSelection" type="Control"]
 layout_mode = 3
@@ -116,18 +119,21 @@ custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 
 [node name="Portrait" type="TextureRect" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 texture = ExtResource("2_5se5x")
 
 [node name="CharacterName" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
 theme_override_font_sizes/font_size = 20
-text = "SWIFT ARCHER"
+text = "Mage"
 horizontal_alignment = 1
 
 [node name="ClassAndLevel" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
 theme_override_font_sizes/font_size = 13
@@ -144,7 +150,8 @@ layout_mode = 2
 layout_mode = 2
 text = "Magic Power"
 
-[node name="Label2" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox/HBoxContainer"]
+[node name="StatMagic" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox/HBoxContainer"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "★★★★★"
 horizontal_alignment = 2
@@ -156,7 +163,8 @@ layout_mode = 2
 layout_mode = 2
 text = "Health"
 
-[node name="Label2" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox/HBoxContainer2"]
+[node name="StatHealth" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox/HBoxContainer2"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "★★★★★"
 horizontal_alignment = 2
@@ -168,7 +176,8 @@ layout_mode = 2
 layout_mode = 2
 text = "Speed"
 
-[node name="Label2" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox/HBoxContainer3"]
+[node name="StatSpeed" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox/HBoxContainer3"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "★★☆☆☆"
 horizontal_alignment = 2
@@ -180,7 +189,8 @@ layout_mode = 2
 layout_mode = 2
 text = "Defense"
 
-[node name="Label2" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox/HBoxContainer4"]
+[node name="StatDefense" type="Label" parent="MainArea/Columns/YourCharacterPanel/YourCharMargin/YourCharVBox/StatsBox/HBoxContainer4"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "★★☆☆☆"
 horizontal_alignment = 2
@@ -230,42 +240,83 @@ custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 
 [node name="HeroesScroll" type="ScrollContainer" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox"]
-custom_minimum_size = Vector2(0, 200)
+custom_minimum_size = Vector2(0, 400)
 layout_mode = 2
 size_flags_vertical = 3
-vertical_scroll_mode = 2
+horizontal_scroll_mode = 0
 
-[node name="HeroesGrid" type="GridContainer" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll"]
-custom_minimum_size = Vector2(0, 200)
+[node name="HeroesVBox" type="VBoxContainer" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll"]
+custom_minimum_size = Vector2(0, 500)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 1.1
-columns = 2
 
-[node name="HeroCard_MasterWizard" type="Panel" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesGrid"]
+[node name="HeroCard_Mage" type="PanelContainer" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesVBox"]
+custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 
-[node name="HeroVBox" type="VBoxContainer" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesGrid/HeroCard_MasterWizard"]
-layout_mode = 0
-offset_right = 140.0
-offset_bottom = 146.0
+[node name="HeroVBox" type="VBoxContainer" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesVBox/HeroCard_Mage"]
+layout_mode = 2
 alignment = 1
 
-[node name="HeroIcon" type="TextureRect" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesGrid/HeroCard_MasterWizard/HeroVBox"]
+[node name="HeroIcon" type="TextureRect" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesVBox/HeroCard_Mage/HeroVBox"]
 layout_mode = 2
 size_flags_horizontal = 4
 texture = ExtResource("3_jrisq")
 
-[node name="HeroName" type="Label" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesGrid/HeroCard_MasterWizard/HeroVBox"]
+[node name="MageCardName" type="Label" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesVBox/HeroCard_Mage/HeroVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
+text = "Mage"
+horizontal_alignment = 1
+
+[node name="MageCardStatus" type="Label" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesVBox/HeroCard_Mage/HeroVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
+horizontal_alignment = 1
+
+[node name="MageSelectBtn" type="Button" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesVBox/HeroCard_Mage/HeroVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_o564h")
+text = "Select"
+
+[node name="HeroCard_Knight" type="PanelContainer" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesVBox"]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+
+[node name="HeroVBox" type="VBoxContainer" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesVBox/HeroCard_Knight"]
+layout_mode = 2
+alignment = 1
+
+[node name="HeroIcon" type="TextureRect" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesVBox/HeroCard_Knight/HeroVBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("3_jrisq")
+
+[node name="HeroName" type="Label" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesVBox/HeroCard_Knight/HeroVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
 theme_override_font_sizes/font_size = 20
-text = "Master Wizard"
+text = "Knight"
 horizontal_alignment = 1
 
-[node name="UnlockCondition" type="Label" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesGrid/HeroCard_MasterWizard/HeroVBox"]
+[node name="KnightUnlockCondition" type="Label" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesVBox/HeroCard_Knight/HeroVBox"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
 theme_override_font_sizes/font_size = 13
-text = "CAST 100 SPELLS"
+text = "Play 3 Games"
 horizontal_alignment = 1
+
+[node name="KnightProgress" type="ProgressBar" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesVBox/HeroCard_Knight/HeroVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="KnightSelectBtn" type="Button" parent="MainArea/Columns/UnlockPanel/UnlockMargin/UnlockVBox/HeroesScroll/HeroesVBox/HeroCard_Knight/HeroVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_o564h")
+text = "Select"
