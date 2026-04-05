@@ -15,8 +15,9 @@ func _ready():
 func attack_player():
 	explode()
 
-func take_damage(damage: float):
-	super.take_damage(damage)
+# func take_damage(damage: float, _damage_type: float):
+func take_damage(damage: float, damage_type: float = 0.0, attacker: Node = null):
+	super.take_damage(damage, damage_type, attacker)
 	
 	if current_health <= max_health * 0.2 and not is_dead:
 		explode()
