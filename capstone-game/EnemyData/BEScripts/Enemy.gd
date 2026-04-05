@@ -153,6 +153,7 @@ func take_damage(damage: float, damage_type: float = 0.0, attacker: Node = null)
 func die():
 	if is_dead:
 		return
+	can_attack = false
 	is_dead = true
 
 	var player_node = get_tree().get_first_node_in_group("player")

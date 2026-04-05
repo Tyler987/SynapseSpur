@@ -63,6 +63,7 @@ func die():
 	if is_dead:
 		return
 
+	can_attack = false
 	is_dead = true
 
 	spawn_orb()
