@@ -86,6 +86,7 @@ func giveWeapon() -> void:
 		push_error("weapon_loot_chest: no projectile scene found for weaponid %s" % item_id)
 		return
 	
+	print("gave player weapon: ", weapon_scene.resource_name)
 	# Give it to the player by adding the projectile to their equipped_projectiles variable
 	if player.has_method("add_equipped_projectile"):
 		player.add_equipped_projectile(weapon_scene)

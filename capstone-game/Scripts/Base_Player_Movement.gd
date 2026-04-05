@@ -136,6 +136,7 @@ func _ready():
 
 	# check
 	if SaveManager.get_selected_character() != character_id:
+		remove_from_group("player")
 		process_mode = Node.PROCESS_MODE_DISABLED
 		visible = false
 		var col = get_node_or_null("CollisionShape3D")
