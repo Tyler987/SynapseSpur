@@ -16,9 +16,6 @@ func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Ar
 	var size := int(cfg.chunk_size)
 	var out := PackedFloat32Array()
 	out.resize(size * size)
-	# system to zero out for carving
-	var zeroed := PackedFloat32Array()
-	zeroed.resize(size * size)
 	var noise := FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.NoiseType.TYPE_SIMPLEX_SMOOTH
 	noise.seed = int(cfg.noise_seed)
@@ -65,8 +62,6 @@ func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Ar
 			#if edge == []:
 			var idx = x + z * size
 			out[idx] = normalized * height_mul
-			zeroed[idx] = out[idx] # match heights
-			var midpoint = cfg.height_scale / 2
 			var wall_scale := float(cfg.wall_scale)
 			var fraction := float(cfg.fraction)
 			# create natural walls
@@ -75,25 +70,21 @@ func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Ar
 			if 'n' in edge and float(z) > max_idx - wall_width:
 				var dist := max_idx - float(z)
 				out[idx] = _wall_height(out[idx], dist, wall_width, wall_scale, n)
-				zeroed[idx] = _wall_height(zeroed[idx], dist, wall_width, midpoint, n)
 				result["north"][idx] = true
 				result["walls"][idx] = true
 			if 'e' in edge and float(x) < wall_width:
 				var dist := float(x)
 				out[idx] = _wall_height(out[idx], dist, wall_width, wall_scale, n)
-				zeroed[idx] = _wall_height(zeroed[idx], dist, wall_width, midpoint, n)
 				result["east"][idx] = true
 				result["walls"][idx] = true
 			if 's' in edge and float(z) < wall_width:
 				var dist := float(z)
 				out[idx] = _wall_height(out[idx], dist, wall_width, wall_scale, n)
-				zeroed[idx] = _wall_height(zeroed[idx], dist, wall_width, midpoint, n)
 				result["south"][idx] = true
 				result["walls"][idx] = true
 			if 'w' in edge and float(x) > max_idx - wall_width:
 				var dist := max_idx - float(x)
 				out[idx] = _wall_height(out[idx], dist, wall_width, wall_scale, n)
-				zeroed[idx] = _wall_height(zeroed[idx], dist, wall_width, midpoint, n)
 				result["west"][idx] = true
 				result["walls"][idx] = true
 			
@@ -117,7 +108,6 @@ func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Ar
 				
 	result["texture"] = texture		
 	result["terrain"] = out
-	result["zeroed"] = zeroed
 	return result
 
 func _wall_height(base_height: float, dist_from_edge: float, wall_width: float, wall_top: float, noise: float) -> float:

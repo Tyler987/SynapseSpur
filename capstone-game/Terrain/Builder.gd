@@ -16,12 +16,12 @@ class MeshBones:
 	func _init(namer: String) -> void:
 		name = namer
 
-func build_from_heightmap(hm: Dictionary, cfg: TerrainConfig, height_key: String = "terrain", wall_only: bool = false) -> Dictionary:
+func build_from_heightmap(hm: Dictionary, cfg: TerrainConfig) -> Dictionary:
 	## Entrypoint to build a physical and visual terrain based on heightmap (note: only supports lowpoly)
 	## Returns dictionary of visual and collision bodies
 	#var mode := cfg.mode
 	# rn only focus on lowpoly
-	return _build_lowpoly(hm, cfg, height_key, wall_only)
+	return _build_lowpoly(hm, cfg)
 
 func _which_walls(xs: Array, hm: Dictionary) -> Array:
 	## Helper function to determine if this chunk has any walls, and returns an array of which
@@ -52,9 +52,9 @@ func _which_walls(xs: Array, hm: Dictionary) -> Array:
 	
 
 # robust lowpoly builder replacement for Builder.gd
-func _build_lowpoly(heightmap: Dictionary, cfg: TerrainConfig, height_key: String = "terrain", wall_only: bool = false) -> Dictionary:
+func _build_lowpoly(heightmap: Dictionary, cfg: TerrainConfig) -> Dictionary:
 	# Stip 1 of lopoly builder. Generates low-poly mesh verticies before sending it to part 2. Returns a dictionary of visual and collision meshes
-	var hm = heightmap[height_key]
+	var hm = heightmap["terrain"]
 	var size := int(cfg.chunk_size)
 	# sanity check
 	var expected_len := size * size
@@ -103,11 +103,7 @@ func _build_lowpoly(heightmap: Dictionary, cfg: TerrainConfig, height_key: Strin
 			var v2 = Vector3(x * tile, h01, (z + 1) * tile)
 			var v3 = Vector3((x + 1) * tile, h11, (z + 1) * tile)
 			var walls = _which_walls(xs, heightmap)
-			#wall checking for efficiency
-			if wall_only and walls == []:
-				continue
-			# if walls == []:
-			if not wall_only and walls == []:
+			if walls == []:
 				# not as stupid
 				# _vertex_append(terrain, v0, v1, v2, v3)
 				

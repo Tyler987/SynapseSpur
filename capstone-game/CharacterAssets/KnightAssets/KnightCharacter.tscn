@@ -1,0 +1,327 @@
+[gd_scene load_steps=83 format=3 uid="uid://bqjq2n54o40o5"]
+
+[ext_resource type="Script" uid="uid://b5rlmlg3etg8x" path="res://Scripts/Base_Player_Movement.gd" id="1_3jpne"]
+[ext_resource type="PackedScene" uid="uid://8831rikg8ls1" path="res://CharacterAssets/KnightAssets/Knight.glb" id="1_68fct"]
+[ext_resource type="Animation" uid="uid://0ufd66l3oep0" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Death_A.res" id="2_2ev0g"]
+[ext_resource type="AudioStream" uid="uid://b3jbap42w04qf" path="res://Sound/walk.ogg" id="2_bfqtd"]
+[ext_resource type="PackedScene" uid="uid://6p08xi2j3tgx" path="res://CharacterAssets/KnightAssets/sword_1handed.gltf" id="2_n3td4"]
+[ext_resource type="AudioStream" uid="uid://b6olxxyq78kv2" path="res://Sound/jump.wav" id="3_0oqgj"]
+[ext_resource type="Animation" uid="uid://bygbjxqjcvfgt" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Death_A_Pose.res" id="3_4rnft"]
+[ext_resource type="Script" path="res://Scripts/PlayerInventory.gd" id="4_midfb"]
+[ext_resource type="Animation" uid="uid://cmajphi28o48d" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Death_B.res" id="4_n3td4"]
+[ext_resource type="Animation" uid="uid://deh2tandy3si6" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Death_B_Pose.res" id="5_3jpne"]
+[ext_resource type="Animation" uid="uid://c0lr1k2udkrky" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Hit_A.res" id="6_m60uc"]
+[ext_resource type="Animation" uid="uid://d3sdm3ra4fl60" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Hit_B.res" id="7_dc8j1"]
+[ext_resource type="Animation" uid="uid://ceruxhq0au37c" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Idle_B.res" id="8_47icx"]
+[ext_resource type="Animation" uid="uid://cjfhj5m511eb0" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Interact.res" id="9_6xnp2"]
+[ext_resource type="Animation" uid="uid://c24j0m66eopkr" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Jump_Full_Long.res" id="10_8klw3"]
+[ext_resource type="Animation" uid="uid://b6pqlfvlxc2ol" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Jump_Full_Short.res" id="11_w3tti"]
+[ext_resource type="Animation" uid="uid://cliaouda36mnl" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Jump_Idle.res" id="12_s8uso"]
+[ext_resource type="Animation" uid="uid://dulyo5sxkiybg" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Jump_Land.res" id="13_irjyr"]
+[ext_resource type="Animation" uid="uid://hilt0t3qyi3d" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Jump_Start.res" id="14_u5ybu"]
+[ext_resource type="Animation" uid="uid://d13dpbv47u6h7" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_1H_Attack_Chop.res" id="15_idohm"]
+[ext_resource type="Animation" uid="uid://7l8mvxspugcc" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_1H_Attack_Jump_Chop.res" id="16_5xktn"]
+[ext_resource type="Animation" uid="uid://bppge7g6enf44" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_1H_Attack_Slice_Diagonal.res" id="17_fg46u"]
+[ext_resource type="Animation" uid="uid://cq3ih5i651j7p" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_1H_Attack_Slice_Horizontal.res" id="18_8hbqq"]
+[ext_resource type="Animation" uid="uid://dib0w25l7o07r" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_1H_Attack_Stab.res" id="19_123p0"]
+[ext_resource type="Animation" uid="uid://dsnkv7k0m82mn" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_2H_Attack_Chop.res" id="20_iidp1"]
+[ext_resource type="Animation" uid="uid://c6uptyruer1y2" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_2H_Attack_Slice.res" id="21_35oh4"]
+[ext_resource type="Animation" uid="uid://cipq0tmrrikkp" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_2H_Attack_Spin.res" id="22_0dcj1"]
+[ext_resource type="Animation" uid="uid://co2qi5jm6fykk" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_2H_Attack_Spinning.res" id="23_bjfi5"]
+[ext_resource type="Animation" uid="uid://by5ctv1j8xwxn" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_2H_Attack_Stab.res" id="24_3myfy"]
+[ext_resource type="Animation" uid="uid://b7sjcanqmm1rx" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_2H_Idle.res" id="25_h8l5t"]
+[ext_resource type="Animation" uid="uid://dyiwm0wd43s48" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_Block.res" id="26_m6syc"]
+[ext_resource type="Animation" uid="uid://docjd4y1e4pi2" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_Blocking.res" id="27_rqxbg"]
+[ext_resource type="Animation" uid="uid://1dwofu1gfiuk" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_Block_Attack.res" id="28_cn2bl"]
+[ext_resource type="Animation" uid="uid://btl0tt2sw1dpp" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_Block_Hit.res" id="29_06d2u"]
+[ext_resource type="Animation" uid="uid://dmclykpghys5e" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_Dualwield_Attack_Chop.res" id="30_c0roq"]
+[ext_resource type="Animation" uid="uid://cg62ew7v1w02l" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_Dualwield_Attack_Slice.res" id="31_tydxs"]
+[ext_resource type="Animation" uid="uid://clbu1lujiu6p3" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_Dualwield_Attack_Stab.res" id="32_p1l3e"]
+[ext_resource type="Animation" uid="uid://cwufm31chv3dy" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_Unarmed_Attack_Kick.res" id="33_l3gcs"]
+[ext_resource type="Animation" uid="uid://65ty3hlfbcok" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_Unarmed_Attack_Punch_A.res" id="34_3uwq7"]
+[ext_resource type="Animation" uid="uid://drkqywqtsokmc" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Melee_Unarmed_Idle.res" id="35_0lh1g"]
+[ext_resource type="Animation" uid="uid://qyulc17aicya" path="res://CharacterAssets/KnightAssets/animations/animationpaths/PickUp.res" id="36_guv0i"]
+[ext_resource type="Animation" uid="uid://o0bl1jtpm7kb" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Running_A.res" id="37_vunkx"]
+[ext_resource type="Animation" uid="uid://bu1ulue72dnh6" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Running_B.res" id="38_bmpck"]
+[ext_resource type="Animation" uid="uid://djkxio8wlkgpx" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Spawn_Air.res" id="39_n7wb2"]
+[ext_resource type="Animation" uid="uid://b0q6rorop76rv" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Spawn_Ground.res" id="40_orxss"]
+[ext_resource type="Animation" uid="uid://qiybapeo5c30" path="res://CharacterAssets/KnightAssets/animations/animationpaths/T-Pose.res" id="41_fupsl"]
+[ext_resource type="Animation" uid="uid://dt2sljg2k5ihb" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Throw.res" id="42_xfqpn"]
+[ext_resource type="Animation" uid="uid://cur1jb3hikx0v" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Use_Item.res" id="43_tpwe2"]
+[ext_resource type="Animation" uid="uid://bryqeo24e73uh" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Walking_A.res" id="44_eoqyh"]
+[ext_resource type="Animation" uid="uid://c7kejwqmy6nku" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Walking_B.res" id="45_codbx"]
+[ext_resource type="Animation" uid="uid://cfwtv02u2iy8l" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Walking_C.res" id="46_emldg"]
+[ext_resource type="Animation" uid="uid://n2e15heilptg" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Idle_A.res" id="47_n1apo"]
+[ext_resource type="Animation" uid="uid://durrrja2hvybf" path="res://CharacterAssets/KnightAssets/animations/animationpaths/Dodge_Forward1.res" id="48_4rnft"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5y2ub"]
+animation = &"KnightAnim/Dodge_Forward1"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4as75"]
+animation = &"KnightAnim/Idle"
+use_custom_timeline = true
+timeline_length = 1.0
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 1
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ghmk7"]
+animation = &"KnightAnim/Jump_Full_Long"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4wcka"]
+animation = &"KnightAnim/Running_A"
+use_custom_timeline = true
+timeline_length = 1.0
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 1
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_id6ct"]
+animation = &"KnightAnim/Melee_1H_Attack_Stab"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_elf6t"]
+animation = &"KnightAnim/Walking_A"
+use_custom_timeline = true
+timeline_length = 1.0
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_funqa"]
+advance_mode = 0
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_spjt6"]
+advance_mode = 0
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_osllr"]
+advance_mode = 0
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_o0koo"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_aopac"]
+advance_mode = 0
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_fcnyh"]
+advance_mode = 0
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_eyvdj"]
+advance_mode = 0
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_un1iy"]
+advance_mode = 0
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_66mpp"]
+advance_mode = 0
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_2qsh7"]
+advance_mode = 0
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_y0url"]
+advance_mode = 0
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_pjcte"]
+advance_mode = 0
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_0ihoq"]
+advance_mode = 0
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_pbspi"]
+advance_mode = 0
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_duilq"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_6rg7g"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_1s21w"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_5y2ub"]
+advance_mode = 0
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_4as75"]
+advance_mode = 0
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_8ypig"]
+states/Dodge_Forward/node = SubResource("AnimationNodeAnimation_5y2ub")
+states/Dodge_Forward/position = Vector2(360, -105)
+states/End/position = Vector2(1095, 104)
+states/Idle/node = SubResource("AnimationNodeAnimation_4as75")
+states/Idle/position = Vector2(259, 83)
+states/Jump_Full_Long/node = SubResource("AnimationNodeAnimation_ghmk7")
+states/Jump_Full_Long/position = Vector2(795, 196)
+states/Running_A/node = SubResource("AnimationNodeAnimation_4wcka")
+states/Running_A/position = Vector2(671, -137)
+states/Slice/node = SubResource("AnimationNodeAnimation_id6ct")
+states/Slice/position = Vector2(976, 36)
+states/Start/position = Vector2(125, 64)
+states/Walking_A/node = SubResource("AnimationNodeAnimation_elf6t")
+states/Walking_A/position = Vector2(360, 222)
+transitions = ["Idle", "Walking_A", SubResource("AnimationNodeStateMachineTransition_funqa"), "Walking_A", "Running_A", SubResource("AnimationNodeStateMachineTransition_spjt6"), "Idle", "Running_A", SubResource("AnimationNodeStateMachineTransition_osllr"), "Start", "Idle", SubResource("AnimationNodeStateMachineTransition_o0koo"), "Idle", "Jump_Full_Long", SubResource("AnimationNodeStateMachineTransition_aopac"), "Running_A", "Jump_Full_Long", SubResource("AnimationNodeStateMachineTransition_fcnyh"), "Walking_A", "Jump_Full_Long", SubResource("AnimationNodeStateMachineTransition_eyvdj"), "Idle", "Dodge_Forward", SubResource("AnimationNodeStateMachineTransition_un1iy"), "Walking_A", "Dodge_Forward", SubResource("AnimationNodeStateMachineTransition_66mpp"), "Walking_A", "Slice", SubResource("AnimationNodeStateMachineTransition_2qsh7"), "Idle", "Slice", SubResource("AnimationNodeStateMachineTransition_y0url"), "Running_A", "Slice", SubResource("AnimationNodeStateMachineTransition_pjcte"), "Walking_A", "Idle", SubResource("AnimationNodeStateMachineTransition_0ihoq"), "Running_A", "Walking_A", SubResource("AnimationNodeStateMachineTransition_pbspi"), "Dodge_Forward", "Idle", SubResource("AnimationNodeStateMachineTransition_duilq"), "Jump_Full_Long", "Idle", SubResource("AnimationNodeStateMachineTransition_6rg7g"), "Slice", "Idle", SubResource("AnimationNodeStateMachineTransition_1s21w"), "Running_A", "Idle", SubResource("AnimationNodeStateMachineTransition_5y2ub"), "Running_A", "Dodge_Forward", SubResource("AnimationNodeStateMachineTransition_4as75")]
+graph_offset = Vector2(241.40651, -214.09099)
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_n3td4"]
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_q5eu6"]
+_data = {
+&"Death_A": ExtResource("2_2ev0g"),
+&"Death_A_Pose": ExtResource("3_4rnft"),
+&"Death_B": ExtResource("4_n3td4"),
+&"Death_B_Pose": ExtResource("5_3jpne"),
+&"Dodge_Forward1": ExtResource("48_4rnft"),
+&"Hit_A": ExtResource("6_m60uc"),
+&"Hit_B": ExtResource("7_dc8j1"),
+&"Idle": ExtResource("47_n1apo"),
+&"Idle_B": ExtResource("8_47icx"),
+&"Interact": ExtResource("9_6xnp2"),
+&"Jump_Full_Long": ExtResource("10_8klw3"),
+&"Jump_Full_Short": ExtResource("11_w3tti"),
+&"Jump_Idle": ExtResource("12_s8uso"),
+&"Jump_Land": ExtResource("13_irjyr"),
+&"Jump_Start": ExtResource("14_u5ybu"),
+&"Melee_1H_Attack_Chop": ExtResource("15_idohm"),
+&"Melee_1H_Attack_Jump_Chop": ExtResource("16_5xktn"),
+&"Melee_1H_Attack_Slice_Diagonal": ExtResource("17_fg46u"),
+&"Melee_1H_Attack_Slice_Horizontal": ExtResource("18_8hbqq"),
+&"Melee_1H_Attack_Stab": ExtResource("19_123p0"),
+&"Melee_2H_Attack_Chop": ExtResource("20_iidp1"),
+&"Melee_2H_Attack_Slice": ExtResource("21_35oh4"),
+&"Melee_2H_Attack_Spin": ExtResource("22_0dcj1"),
+&"Melee_2H_Attack_Spinning": ExtResource("23_bjfi5"),
+&"Melee_2H_Attack_Stab": ExtResource("24_3myfy"),
+&"Melee_2H_Idle": ExtResource("25_h8l5t"),
+&"Melee_Block": ExtResource("26_m6syc"),
+&"Melee_Block_Attack": ExtResource("28_cn2bl"),
+&"Melee_Block_Hit": ExtResource("29_06d2u"),
+&"Melee_Blocking": ExtResource("27_rqxbg"),
+&"Melee_Dualwield_Attack_Chop": ExtResource("30_c0roq"),
+&"Melee_Dualwield_Attack_Slice": ExtResource("31_tydxs"),
+&"Melee_Dualwield_Attack_Stab": ExtResource("32_p1l3e"),
+&"Melee_Unarmed_Attack_Kick": ExtResource("33_l3gcs"),
+&"Melee_Unarmed_Attack_Punch_A": ExtResource("34_3uwq7"),
+&"Melee_Unarmed_Idle": ExtResource("35_0lh1g"),
+&"PickUp": ExtResource("36_guv0i"),
+&"Running_A": ExtResource("37_vunkx"),
+&"Running_B": ExtResource("38_bmpck"),
+&"Spawn_Air": ExtResource("39_n7wb2"),
+&"Spawn_Ground": ExtResource("40_orxss"),
+&"T-Pose": ExtResource("41_fupsl"),
+&"Throw": ExtResource("42_xfqpn"),
+&"Use_Item": ExtResource("43_tpwe2"),
+&"Walking_A": ExtResource("44_eoqyh"),
+&"Walking_B": ExtResource("45_codbx"),
+&"Walking_C": ExtResource("46_emldg")
+}
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_oaurd"]
+
+[node name="KnightCharacter" type="CharacterBody3D"]
+collision_mask = 7
+script = ExtResource("1_3jpne")
+character_id = "knight"
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+deterministic = false
+root_node = NodePath("../Knight")
+tree_root = SubResource("AnimationNodeStateMachine_8ypig")
+advance_expression_base_node = NodePath("../Knight/AnimationPlayer")
+anim_player = NodePath("../Knight/AnimationPlayer")
+
+[node name="Knight" parent="." instance=ExtResource("1_68fct")]
+
+[node name="Skeleton3D" parent="Knight/Rig_Medium" index="0"]
+bones/1/position = Vector3(0, 0.38738787, 0)
+bones/1/rotation = Quaternion(0.0026980336, 0.043157585, 0.00011655287, 0.9990647)
+bones/1/scale = Vector3(0.99999994, 1, 0.99999994)
+bones/2/rotation = Quaternion(0.007538584, 1.8434303e-09, 0.0006525231, 0.99997145)
+bones/2/scale = Vector3(1.0000001, 1, 1.0000001)
+bones/3/rotation = Quaternion(-0.0016630313, 2.0273674e-09, -0.00014394824, 0.9999987)
+bones/3/scale = Vector3(1, 0.9999999, 1)
+bones/4/position = Vector3(0.21200737, 0.13413215, 8.216504e-08)
+bones/4/rotation = Quaternion(-0.53718144, -0.10817135, -0.7665446, 0.33487982)
+bones/4/scale = Vector3(0.9999993, 0.99999905, 0.9999998)
+bones/5/rotation = Quaternion(1.42138e-08, -6.3166404e-08, -0.37077427, 0.9287231)
+bones/5/scale = Vector3(1.0000004, 0.9999998, 1)
+bones/6/rotation = Quaternion(1.514567e-08, -7.3584383e-09, 0.0266581, 0.99964464)
+bones/6/scale = Vector3(1.0000001, 1, 1)
+bones/7/rotation = Quaternion(-0.2209539, -0.34430602, 0.18090314, 0.8943752)
+bones/7/scale = Vector3(0.99999976, 1.0000001, 1.0000004)
+bones/8/position = Vector3(5.138494e-10, 0.096125126, -0.057500005)
+bones/8/rotation = Quaternion(0.0014764968, 0.0014765125, -0.7016651, 0.71250385)
+bones/8/scale = Vector3(1, 1, 1)
+bones/9/position = Vector3(-0.21200736, 0.13413227, 8.62731e-08)
+bones/9/rotation = Quaternion(-0.563827, 0.038344853, 0.7313931, 0.38169754)
+bones/9/scale = Vector3(0.9999992, 0.9999988, 0.9999998)
+bones/10/rotation = Quaternion(-1.815327e-09, 6.296124e-08, 0.38537169, 0.9227615)
+bones/10/scale = Vector3(1.0000004, 0.99999976, 1.0000001)
+bones/11/rotation = Quaternion(2.249753e-10, 6.8246844e-09, -0.026658092, 0.99964464)
+bones/11/scale = Vector3(0.99999994, 0.99999994, 1)
+bones/12/rotation = Quaternion(-0.21132043, 0.3813768, -0.13504979, 0.8897511)
+bones/12/scale = Vector3(0.9999995, 0.99999994, 1.0000005)
+bones/13/position = Vector3(-1.5415026e-08, 0.096125185, -0.057500005)
+bones/13/rotation = Quaternion(0.0014764997, -0.0014765096, 0.7016651, 0.71250385)
+bones/13/scale = Vector3(1, 1.0000001, 1.0000001)
+bones/14/rotation = Quaternion(-0.008084469, -0.03134072, -0.00044506165, 0.99947596)
+bones/14/scale = Vector3(0.99999994, 1, 1)
+bones/15/position = Vector3(-0.17094508, 0.11358732, 1.557549e-08)
+bones/15/rotation = Quaternion(0.99605954, -0.030458331, 0.03119307, 0.077232316)
+bones/15/scale = Vector3(0.9999999, 0.99999976, 1.0000008)
+bones/16/rotation = Quaternion(0.3160582, -6.1930805e-08, 2.1921501e-07, 0.9487398)
+bones/16/scale = Vector3(0.99999994, 0.99999976, 0.99999994)
+bones/17/rotation = Quaternion(-0.5821013, 0.11418782, -0.012247183, 0.8049653)
+bones/17/scale = Vector3(0.99999976, 1.0000006, 0.9999992)
+bones/18/rotation = Quaternion(-8.934892e-05, 0.9202217, -0.3913977, 2.0290998e-05)
+bones/18/scale = Vector3(1.0000002, 0.9999979, 1.0000024)
+bones/19/position = Vector3(0.17094508, 0.1135872, 1.5994095e-08)
+bones/19/rotation = Quaternion(0.99059397, 0.057770807, 0.07105497, 0.10167302)
+bones/19/scale = Vector3(0.9999999, 0.9999997, 1.0000008)
+bones/20/rotation = Quaternion(0.30540368, 6.469661e-08, -2.0445792e-07, 0.952223)
+bones/20/scale = Vector3(1.0000004, 0.99999994, 1.0000001)
+bones/21/rotation = Quaternion(-0.55353343, -0.113088734, 0.04582076, 0.8238399)
+bones/21/scale = Vector3(1.0000004, 1.0000007, 0.9999993)
+bones/22/rotation = Quaternion(-9.67457e-07, 0.9202346, -0.39136732, 2.877963e-07)
+bones/22/scale = Vector3(1.0000001, 0.9999975, 1.0000027)
+
+[node name="BoneAttachment3D" type="BoneAttachment3D" parent="Knight/Rig_Medium/Skeleton3D" index="9"]
+transform = Transform3D(0.26284152, -1.3411045e-05, -0.9648392, -1.963973e-05, -0.999999, 9.715557e-06, -0.96483827, 1.6123056e-05, -0.2628416, -0.47967133, 0.6282812, 0.06567581)
+bone_name = "hand.r"
+bone_idx = 12
+
+[node name="sword_1handed2" parent="Knight/Rig_Medium/Skeleton3D/BoneAttachment3D" instance=ExtResource("2_n3td4")]
+transform = Transform3D(0.4303572, -0.90118694, 0.051524796, -0.8922628, -0.41606906, 0.17536673, -0.13660035, -0.121444, -0.98315394, 0, 0, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Knight"]
+libraries = {
+&"": SubResource("AnimationLibrary_n3td4"),
+&"KnightAnim": SubResource("AnimationLibrary_q5eu6")
+}
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_oaurd")
+
+[node name="CameraPivot" type="Node3D" parent="." groups=["player"]]
+
+[node name="CameraArm" type="Node3D" parent="CameraPivot" groups=["player"]]
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/CameraArm"]
+transform = Transform3D(-1, -3.27491e-08, 8.1057e-08, 0, 0.927184, 0.374607, -8.74228e-08, 0.374607, -0.927184, -1, 3, -2.2)
+cull_mask = 1047559
+current = true
+fov = 90.0
+
+[node name="Walk" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_bfqtd")
+
+[node name="Jump" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_0oqgj")
+
+[node name="Inventory" type="Node" parent="."]
+script = ExtResource("4_midfb")
+
+[editable path="Knight"]
