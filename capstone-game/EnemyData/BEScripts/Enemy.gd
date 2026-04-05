@@ -114,7 +114,7 @@ func _physics_process(delta):
 
 func update_audio():
 	if not walk or not die_sound:
-		# print("no proper audio!") # should make a warning instead of a print
+		print("no proper audio!")
 		return
 	if velocity.x == 0 and velocity.y == 0:
 		walk.stop()
