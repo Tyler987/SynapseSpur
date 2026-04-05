@@ -15,9 +15,9 @@ func _ready():
 
 	var anim_player = get_node_or_null("Skeleton_Warrior/AnimationPlayer")
 	if anim_player:
-		# print("animationplayer found, has animations: ", anim_player.get_animation_list())
+		print("animationplayer found, has animations: ", anim_player.get_animation_list())
 		anim_player.play("Idle_A")
-		# print("playing idle_a directly")
+		print("playing idle_a directly")
 	else:
 		print("error: animationplayer not found!")
 

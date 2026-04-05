@@ -11,12 +11,9 @@ extends Node3D
 @export var max_spawn_attempts: int = 30
 
 var player: Node3D
-var room_manager: RoomManager
 var terrain_root: TerrainRoot
 var active_enemies: Array = []
 var is_ready: bool = false
-
-const MAX_TERRAIN_RETRIES = 20
 
 signal enemy_spawned(enemy)
 signal all_enemies_defeated()
@@ -227,13 +224,3 @@ func cleanup_leftover_enemies() -> void:
 		print("Leftover enemies removed!")
 	else:
 		print("No leftover enemies found - clean start!")
-
-func set_current_room(new_room: TerrainRoot) -> void:
-	# Function to target a new room. useful when advancing to a new room
-	if new_room == null:
-		push_warning("EnemySpawner: No new room provided to advance")
-		return
-	
-	terrain_root = new_room
-	# move spawner to new room
-	global_position = new_room.global_position

@@ -19,7 +19,7 @@ extends RigidBody3D
 @export var max_potions: int = 4
 @export var pickup_radius: float = 2.5
 
-@export var can_be_seen_through_walls: bool = true
+@export var can_be_seen_through_walls: bool = false
 
 var has_been_opened: bool = false
 var speed_potion_scene = preload("res://scenes/items/PickupItem.tscn")
@@ -28,11 +28,6 @@ var speed_potion_scene = preload("res://scenes/items/PickupItem.tscn")
 const POTION_SPEED_BOOST: float = 1.0
 const POTION_HEALTH: float = 2.0
 const POTION_DAMAGE_BOOST: float = 3.0
-
-const PROJECTILE_ROOTS_LIST_PATH := "res://scenes/Projectiles/list_of_projectile_roots.txt"
-
-# The random chance to give the player a new weapon instead of giving them speed potions
-@export var new_weapon_chance: float = 0.1
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -200,50 +195,6 @@ func _find_weapon_scene_by_id(target_id: float) -> PackedScene:
 	return null
 
 
-func _extract_projectile_paths_from_list_file() -> PackedStringArray:
-	var out := PackedStringArray()
-	var f := FileAccess.open(PROJECTILE_ROOTS_LIST_PATH, FileAccess.READ)
-	if f == null:
-		push_error("weapon_loot_chest: could not open %s" % PROJECTILE_ROOTS_LIST_PATH)
-		return out
-	var text := f.get_as_text()
-	f.close()
-	var rx := RegEx.new()
-	if rx.compile("res://[^\\s\"]+\\.tscn") != OK:
-		push_error("weapon_loot_chest: failed to compile path regex for projectile list")
-		return out
-	for m in rx.search_all(text):
-		var p := m.get_string()
-		if out.find(p) == -1:
-			out.append(p)
-	return out
-
-
-## Returns true if a weapon from list_of_projectile_roots.txt was added (not already equipped).
-func _try_give_random_new_weapon(player: Node) -> bool:
-	var paths := _extract_projectile_paths_from_list_file()
-	if paths.is_empty():
-		return false
-	var candidates: Array[PackedScene] = []
-	for p in paths:
-		var sc: PackedScene = load(p) as PackedScene
-		if sc == null:
-			push_warning("weapon_loot_chest: failed to load %s" % p)
-			continue
-		if not player.equipped_projectiles.has(sc):
-			candidates.append(sc)
-	if candidates.is_empty():
-		return false
-	var chosen: PackedScene = candidates[randi() % candidates.size()]
-	if player.has_method("add_equipped_projectile"):
-		player.add_equipped_projectile(chosen)
-	else:
-		if not player.equipped_projectiles.has(chosen):
-			player.equipped_projectiles.append(chosen)
-	print("chest opened! granted a new weapon")
-	return true
-
-
 func _get_projectile_scene_paths(dir_path: String) -> Array:
 	var result: Array = []
 	var dir := DirAccess.open(dir_path)
@@ -277,9 +228,7 @@ func _give_to_player(player: Node) -> void:
 	
 	# check if this is a potion chest or weapon chest
 	if is_potion_chest:
-		var rolled_weapon := randf() < new_weapon_chance
-		if not rolled_weapon or not _try_give_random_new_weapon(player):
-			dropPotions()
+		dropPotions()
 	else:
 		giveWeapon()
 	

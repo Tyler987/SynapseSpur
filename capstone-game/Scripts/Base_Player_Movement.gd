@@ -49,7 +49,7 @@ var is_flashing_damage: bool = false
 # loaded from save system at start of run
 var character_name: String = ""
 var character_class: String = ""
-var base_damage: float = 10.0
+var base_damage: float = 100000.0
 var base_defence: float = 0.0
 var current_defence: float = 0.0
 var health_percentage: float = 1.0
@@ -84,7 +84,7 @@ var damage_multiplier: float = 1.0
 var damage_boost_timer: float = 0.0
 var has_damage_boost: bool = false
 var attack_speed_multiplier: float = 1.0
-var lifesteal: float = 0.0
+var lifesteal: float = 10.0
 var active_effects: Array = []
 var can_attack: bool = true
 

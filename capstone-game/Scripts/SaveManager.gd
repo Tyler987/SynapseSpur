@@ -38,7 +38,7 @@ var data: Dictionary = {
 		},
 
 		"knight": {
-			"unlocked": true, # debug
+			"unlocked": false,
 			"unlock_type": "runs_completed",
 			"unlock_requirement": 3,
 			"level": 1,
