@@ -14,7 +14,7 @@ func _init():
 	attack_cooldown = 7.0
 	speed = 0.0
 	lifetime = 5.0
-	damage = 12.0
+	damage = 0.0
 	rotation.x = 0
 	rotation.z = 0
 
