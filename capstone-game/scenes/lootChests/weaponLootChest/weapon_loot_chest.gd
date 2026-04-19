@@ -19,7 +19,7 @@ extends RigidBody3D
 @export var max_potions: int = 4
 @export var pickup_radius: float = 2.5
 
-@export var can_be_seen_through_walls: bool = true
+@export var can_be_seen_through_walls: bool = false
 
 var has_been_opened: bool = false
 var speed_potion_scene = preload("res://scenes/items/PickupItem.tscn")
@@ -240,6 +240,7 @@ func _try_give_random_new_weapon(player: Node) -> bool:
 	else:
 		if not player.equipped_projectiles.has(chosen):
 			player.equipped_projectiles.append(chosen)
+	ShowText.show_text("You got a new attack!\nPress 0 to swap attacks.",Color.YELLOW,4.0,35)
 	print("chest opened! granted a new weapon")
 	return true
 
@@ -282,6 +283,7 @@ func _give_to_player(player: Node) -> void:
 			dropPotions()
 	else:
 		giveWeapon()
+		
 	
 	has_been_opened = true
 	

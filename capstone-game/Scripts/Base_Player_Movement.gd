@@ -27,8 +27,8 @@ var is_shooting = false
 var jump_played = false
 
 # Stamina system
-@export var max_stamina: int = 100
-@export var current_stamina: int = 100
+@export var max_stamina: int = 30
+@export var current_stamina: int = 30
 var stamina_drain_timer: float = 0.0
 var stamina_regen_timer: float = 0.0
 var stamina_use_cooldown_timer: float = 0.0
