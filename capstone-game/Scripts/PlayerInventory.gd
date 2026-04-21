@@ -6,7 +6,7 @@ var player: CharacterBody3D
 var hotbar: Control
 var nearby_items: Array = []
 
-@export var pickup_range: float = 2.0
+@export var pickup_range: float = 4.0
 @export var drop_force: float = 5.0
 @export var drop_offset: Vector3 = Vector3(0, 0.5, 1.5)
 
@@ -14,6 +14,7 @@ var nearby_items: Array = []
 @export var speed_boost_duration: float = 5.0
 
 var original_speed: float = 0.0
+var original_sprint_speed: float = 0.0
 var is_speed_boosted: bool = false
 
 var pickup_item_scene = preload("res://scenes/items/PickupItem.tscn")
@@ -32,6 +33,11 @@ func _ready():
 	else:
 		original_speed = 5.0
 		print("warning: could not find speed property on player")
+
+	if "sprint_speed" in player:
+		original_sprint_speed = player.sprint_speed
+	else:
+		original_sprint_speed = original_speed
 	
 	print("playerinventory: original speed stored: ", original_speed)
 	
@@ -84,10 +90,18 @@ func try_pickup():
 	var closest_item = null
 	var closest_distance = pickup_range
 	
-	# find closest item to player
+	# Prefer items that are currently in their detection area (prompt is visible),
+	# then fall back to raw distance for pickups without detection state.
 	for item in items:
+		var in_detection_area := false
+		if "player_nearby" in item:
+			in_detection_area = item.player_nearby
+		
 		var distance = player.global_position.distance_to(item.global_position)
-		if distance < closest_distance:
+		if in_detection_area and distance <= closest_distance:
+			closest_item = item
+			closest_distance = distance
+		elif closest_item == null and distance <= closest_distance:
 			closest_item = item
 			closest_distance = distance
 	
@@ -190,6 +204,8 @@ func apply_speed_boost():
 	# boost the player's speed property
 	if "movement_speed" in player:
 		player.movement_speed += speed_boost_amount
+		if "sprint_speed" in player:
+			player.sprint_speed += speed_boost_amount
 		print("speed boosted! new movement_speed: ", player.movement_speed)
 	elif "SPEED" in player:
 		player.SPEED += speed_boost_amount
@@ -212,6 +228,8 @@ func remove_speed_boost():
 	# restore original speed
 	if "movement_speed" in player:
 		player.movement_speed = original_speed
+		if "sprint_speed" in player:
+			player.sprint_speed = original_sprint_speed
 		print("speed boost ended. movement_speed: ", player.movement_speed)
 	elif "SPEED" in player:
 		player.SPEED = original_speed

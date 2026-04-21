@@ -44,8 +44,10 @@ const CHAR_DATA: Dictionary = {
 var selected_character: String = "mage"
 
 func _ready() -> void:
-	selected_character = "mage"
-	SaveManager.set_selected_character("mage")
+	selected_character = SaveManager.get_selected_character()
+	if selected_character.is_empty() or not SaveManager.is_character_unlocked(selected_character):
+		selected_character = "mage"
+		SaveManager.set_selected_character(selected_character)
 
 	if start_game_btn:
 		start_game_btn.pressed.connect(_on_start_game_pressed)

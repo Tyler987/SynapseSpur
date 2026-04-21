@@ -38,7 +38,7 @@ var data: Dictionary = {
 		},
 
 		"knight": {
-			"unlocked": false,
+			"unlocked": true, # debug
 			"unlock_type": "runs_completed",
 			"unlock_requirement": 3,
 			"level": 1,
@@ -115,7 +115,7 @@ var data: Dictionary = {
 		"max_level_character": false,
 		"knight_unlocked": false,
 	},
-	"selected_character": "mage",
+	"selected_character": "mage", # debug
 }
 
 var session_start_time: float = 0.0

@@ -8,7 +8,7 @@ func _init():
 	attack_cooldown = 0.5
 	speed = 5.0
 	lifetime = 10.5
-	damage = 3.0
+	damage = 90.0
 
 func _ready():
 	

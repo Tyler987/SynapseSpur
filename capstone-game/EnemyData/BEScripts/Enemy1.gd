@@ -23,7 +23,7 @@ func _ready():
 
 	if animation_tree:
 		animation_tree.active = true
-		print("enemy1 animationtree activated")
+		# print("enemy1 animationtree activated")
 		await get_tree().process_frame
 		if state_machine:
 			state_machine.start("idle")

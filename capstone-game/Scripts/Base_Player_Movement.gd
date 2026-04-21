@@ -27,8 +27,8 @@ var is_shooting = false
 var jump_played = false
 
 # Stamina system
-@export var max_stamina: int = 100
-@export var current_stamina: int = 100
+@export var max_stamina: int = 30
+@export var current_stamina: int = 30
 var stamina_drain_timer: float = 0.0
 var stamina_regen_timer: float = 0.0
 var stamina_use_cooldown_timer: float = 0.0
@@ -136,6 +136,7 @@ func _ready():
 
 	# check
 	if SaveManager.get_selected_character() != character_id:
+		remove_from_group("player")
 		process_mode = Node.PROCESS_MODE_DISABLED
 		visible = false
 		var col = get_node_or_null("CollisionShape3D")
@@ -200,9 +201,7 @@ func _physics_process(delta):
 
 	if Engine.get_physics_frames() % 60 == 0:
 		var boost_text = " [boost: %.1fx]" % damage_multiplier if has_damage_boost else ""
-		print("y position: ", global_position.y, " | health: %d/%d%s | wave: %d | currency: %d | xp: %d"
-			% [current_health, max_health, boost_text, run_highest_wave, run_currency_collected, run_xp_collected])
-
+		# print("y position: ", global_position.y, " | health: %d/%d%s | wave: %d | currency: %d | xp: %d" % [current_health, max_health, boost_text, run_highest_wave, run_currency_collected, run_xp_collected])
 	var h_key_currently_pressed = Input.is_key_pressed(KEY_H)
 	if h_key_currently_pressed and not h_key_pressed_last_frame:
 		print("h pressed - skipping to boss!")
@@ -646,6 +645,7 @@ func take_damage(damage: float, damage_type: float = 0.0, attacker: Node = null)
 			await get_tree().create_timer(invincibility_duration).timeout
 			is_invincible = false
 
+
 func die() -> void:
 	if is_dead:
 		return
@@ -655,8 +655,14 @@ func die() -> void:
 	velocity = Vector3.ZERO
 
 	show_game_over()
+
 	await get_tree().create_timer(2.0).timeout
-	go_to_main_menu()
+
+	var game_over_menu = get_parent().get_node_or_null("GameOverMenu")
+	if game_over_menu:
+		game_over_menu.show_game_over_menu()
+	else:
+		push_error("GameOverMenu node not found.")
 
 func show_game_over():
 	var health_ui_node = get_tree().current_scene.get_node_or_null("HealthUI")
@@ -1115,6 +1121,12 @@ func on_enemy_killed(enemy: Node, is_boss: bool = false) -> void:
 
 	if is_boss:
 		print("boss killed! +%d xp, +%d currency" % [xp_reward, currency_reward])
+	
+	var notice = get_parent().get_node_or_null("BossDefeatedNotice")
+	if notice:
+		notice.show_notice()
+	else:
+			push_warning("BossDefeatedNotice not found")
 
 func end_run(victory: bool) -> void:
 	var character_id = SaveManager.get_selected_character()

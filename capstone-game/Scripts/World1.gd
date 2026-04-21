@@ -5,6 +5,7 @@ extends Node3D
 @onready var knight: CharacterBody3D = $KnightCharacter
 
 func _ready() -> void:
+	SaveManager.set_selected_character("mage")
 	var selected = SaveManager.get_selected_character()
 	if selected == "knight":
 		_deactivate(mage)
@@ -16,6 +17,7 @@ func _deactivate(character: Node) -> void:
 	character.process_mode = Node.PROCESS_MODE_DISABLED
 	character.visible = false
 	character.global_position = Vector3(0, -1000, 0)
+	character.remove_from_group("player")
 	var col = character.get_node_or_null("CollisionShape3D")
 	if col:
 		col.set_deferred("disabled", true)

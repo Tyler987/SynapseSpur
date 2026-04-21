@@ -8,9 +8,17 @@ extends RigidBody3D
 
 var player_nearby: bool = false
 var player_ref = null
+var is_collected: bool = false
 
 # sets up collision detection and adds to pickupable group
 func _ready():
+	# Keep pickups stationary so character collisions cannot push them around.
+	gravity_scale = 0.0
+	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+	freeze = true
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+
 	var detection_area := get_node_or_null("DetectionArea") as Area3D
 	if detection_area:
 		detection_area.body_entered.connect(_on_body_entered)
@@ -20,6 +28,8 @@ func _ready():
 
 # detects when player gets close to the item
 func _on_body_entered(body):
+	if is_collected:
+		return
 	if body.is_in_group("player"):
 		player_nearby = true
 		player_ref = body
@@ -27,6 +37,8 @@ func _on_body_entered(body):
 
 # detects when player walks away from the item
 func _on_body_exited(body):
+	if is_collected:
+		return
 	if body.is_in_group("player"):
 		player_nearby = false
 		player_ref = null
@@ -44,6 +56,7 @@ func hide_pickup_prompt():
 
 # removes the item from the world when picked up
 func pickup():
+	is_collected = true
 	ShowText.show_text("You got:\n" + str(item_name),Color.YELLOW,3.0,20)
 	queue_free()
 

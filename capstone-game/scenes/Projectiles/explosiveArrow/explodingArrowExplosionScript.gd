@@ -3,7 +3,7 @@ extends Area3D
 # Projectile properties
 @export var speed: float = 0.0
 @export var lifetime: float = 0.5
-@export var damage: float = 11.0
+@export var damage: float = 45.0
 @export var manacost: float = 0.0
 @export var blast_radius: float = 25.0
 @export var damage_multiplier: float = 1.0

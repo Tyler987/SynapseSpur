@@ -21,15 +21,12 @@ func _ready():
 	else:
 		print("error: animationplayer not found!")
 
-	if animation_tree:
-		animation_tree.active = true
-		print("enemy1 animationtree activated")
-		await get_tree().process_frame
-		if state_machine:
-			state_machine.start("idle")
-			print("started at state: ", state_machine.get_current_node())
-		else:
-			print("error: state_machine is null!")
+# func take_damage(damage: float, _damage_type: float):
+func take_damage(damage: float, damage_type: float = 0.0, attacker: Node = null):
+	super.take_damage(damage, damage_type, attacker)
+	
+	if current_health <= max_health * 0.2 and not is_dead:
+		explode()
 
 	# find visable player
 	var nodes = get_tree().get_nodes_in_group("player")
