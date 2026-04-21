@@ -6,7 +6,7 @@ extends CharacterBody3D
 @onready var jump: AudioStreamPlayer = $Jump
 @onready var health_ui := get_tree().current_scene.get_node("HealthUI")
 @export var character_id: String = "mage"
-# Movement
+
 @export var movement_speed: float = 5.0
 @export var sprint_speed: float = 8.0
 @export var jump_velocity: float = 4.5
@@ -18,7 +18,6 @@ extends CharacterBody3D
 @export var dash_cooldown_timer: float = 0.0
 @export var dash_direction: Vector3 = Vector3.ZERO
 
-# Resources - Mana
 @export var max_mana: int = 100
 @export var current_mana: int = 100
 var mana_regen_timer: float = 0.0
@@ -26,7 +25,6 @@ var is_jumping = false
 var is_shooting = false
 var jump_played = false
 
-# Stamina system
 @export var max_stamina: int = 30
 @export var current_stamina: int = 30
 var stamina_drain_timer: float = 0.0
@@ -46,10 +44,9 @@ var is_dead: bool = false
 var recently_hit_by: Array = []
 var is_flashing_damage: bool = false
 
-# loaded from save system at start of run
 var character_name: String = ""
 var character_class: String = ""
-var base_damage: float = 10.0
+var base_damage: float = 100000.0
 var base_defence: float = 0.0
 var current_defence: float = 0.0
 var health_percentage: float = 1.0
@@ -63,14 +60,12 @@ var is_invulnerable: bool:
 	set(value):
 		is_invincible = value
 
-# persistent across runs
 var total_experience: int = 0
 var character_level: int = 1
 var coins: int = 0
 var ability_slots: Array = []
 var ability_levels: Dictionary = {}
 
-# resets each run, tracked for save system
 var run_currency_collected: int = 0
 var run_xp_collected: int = 0
 var run_enemies_killed: int = 0
@@ -79,25 +74,22 @@ var run_damage_dealt: float = 0.0
 var run_damage_taken: float = 0.0
 var run_highest_wave: int = 0
 
-# Damage boost / combat stats
 var damage_multiplier: float = 1.0
 var damage_boost_timer: float = 0.0
 var has_damage_boost: bool = false
 var attack_speed_multiplier: float = 1.0
-var lifesteal: float = 0.0
+var lifesteal: float = 10.0
 var active_effects: Array = []
 var can_attack: bool = true
 
 signal health_changed(new_health: int, max_health: int)
 
-# Flying
 @export var fly_speed := 12.0
 @export var fly_vertical_speed := 8.0
 @export var fly_accel := 20.0
 @export var fly_toggle_action := "fly_toggle"
 var flying = false
 
-# Mage projectile combat
 @export var projectile_scene: PackedScene = preload("res://scenes/Projectiles/fireball/fireballProjectile.tscn")
 @export var projectile_speed_multiplier: float = 1.0
 @export var projectile_spawn_offset: float = 0.75
@@ -111,7 +103,6 @@ var equipped_projectiles: Array[PackedScene] = [
 ]
 var current_projectile_index: int = 0
 
-# Knight melee combat
 @export_group("Melee")
 @export var melee_range: float = 10.0
 @export var melee_angle: float = 120.0
@@ -134,7 +125,6 @@ func _ready():
 	animation_tree.active = true
 	_reconcile_equipped_projectiles()
 
-	# check
 	if SaveManager.get_selected_character() != character_id:
 		remove_from_group("player")
 		process_mode = Node.PROCESS_MODE_DISABLED
@@ -145,7 +135,6 @@ func _ready():
 		global_position = Vector3(0, -1000, 0)
 		return
 
-	# run 1 active character
 	add_to_group("player")
 	visible = true
 	process_mode = Node.PROCESS_MODE_DISABLED
@@ -201,7 +190,7 @@ func _physics_process(delta):
 
 	if Engine.get_physics_frames() % 60 == 0:
 		var boost_text = " [boost: %.1fx]" % damage_multiplier if has_damage_boost else ""
-		# print("y position: ", global_position.y, " | health: %d/%d%s | wave: %d | currency: %d | xp: %d" % [current_health, max_health, boost_text, run_highest_wave, run_currency_collected, run_xp_collected])
+
 	var h_key_currently_pressed = Input.is_key_pressed(KEY_H)
 	if h_key_currently_pressed and not h_key_pressed_last_frame:
 		print("h pressed - skipping to boss!")
@@ -328,8 +317,6 @@ func update_audio():
 		jump.stop()
 		jump_played = false
 
-# Animations branched by character class
-
 func update_animations():
 	if flying:
 		state_machine.travel("Idle")
@@ -374,8 +361,6 @@ func _update_knight_animations():
 		else:
 			state_machine.travel("Idle")
 
-# Input
-
 func _input(event):
 	if event.is_action_pressed(fly_toggle_action):
 		flying = !flying
@@ -411,14 +396,6 @@ func _input(event):
 		camera_arm.rotate_x(event.relative.y * mouse_sensitivity)
 		camera_arm.rotation.x = clamp(camera_arm.rotation.x, deg_to_rad(-80), deg_to_rad(80))
 
-	if event.is_action_pressed("ui_cancel"):
-		if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
-			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-		else:
-			Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
-
-# Combat branched by class
-
 func attack() -> void:
 	if not can_attack or is_stunned or is_dead:
 		return
@@ -429,8 +406,6 @@ func attack() -> void:
 		_melee_attack()
 	else:
 		_shoot()
-
-# Knight melee
 
 func _melee_attack() -> void:
 	if is_attacking_melee:
@@ -494,8 +469,6 @@ func _apply_melee_hit() -> void:
 
 	if hit_count == 0:
 		print("knight swing: no enemies in range")
-
-# Mage projectile
 
 func _shoot():
 	if projectile_scene == null:
@@ -597,8 +570,6 @@ func _start_dash():
 	else:
 		dash_direction = -transform.basis.z.normalized()
 
-# Health
-
 func heal(amount: float) -> void:
 	if is_dead:
 		return
@@ -645,7 +616,6 @@ func take_damage(damage: float, damage_type: float = 0.0, attacker: Node = null)
 			await get_tree().create_timer(invincibility_duration).timeout
 			is_invincible = false
 
-
 func die() -> void:
 	if is_dead:
 		return
@@ -653,6 +623,9 @@ func die() -> void:
 	is_dead = true
 	print("Player died!")
 	velocity = Vector3.ZERO
+
+	if state_machine:
+		state_machine.travel("Death_A")
 
 	show_game_over()
 
@@ -685,6 +658,9 @@ func respawn() -> void:
 	damage_multiplier = 1.0
 	has_damage_boost = false
 
+	if state_machine:
+		state_machine.travel("Idle")
+
 	var room_manager = get_tree().get_first_node_in_group("room_manager")
 	if room_manager:
 		var terrain_root = room_manager.get_current_room()
@@ -699,8 +675,6 @@ func respawn() -> void:
 	velocity = Vector3.ZERO
 	emit_signal("health_changed", current_health, max_health)
 	print("player respawned with %d health" % current_health)
-
-# Stats
 
 func get_player_stats() -> Dictionary:
 	return {
@@ -902,8 +876,6 @@ func get_can_attack() -> bool:
 func set_can_attack(value: bool) -> void:
 	can_attack = value
 
-# Effects
-
 func add_effect(effect_type: String, duration: float, strength: float) -> void:
 	var effect = {
 		"type": effect_type,
@@ -938,8 +910,6 @@ func update_effects(delta: float) -> void:
 	is_slowed   = has_effect("slow")
 	is_poisoned = has_effect("poison")
 
-# Game progression
-
 func add_experience(amount: int) -> void:
 	if amount <= 0:
 		return
@@ -956,8 +926,6 @@ func add_coins(amount: int) -> void:
 
 func _get_experience_to_next_level() -> int:
 	return 100 * character_level
-
-# Helpers and regen
 
 func restore_mana(amount: float) -> void:
 	if amount <= 0.0:
@@ -1002,8 +970,6 @@ func regenerate_stamina(delta: float) -> void:
 	else:
 		stamina_regen_timer = 0.0
 
-# Combat helpers
-
 func deal_damage_to(target: Node, amount: float, damage_type: float = 0.0) -> void:
 	if target == null:
 		return
@@ -1037,8 +1003,6 @@ func apply_knockback_to(target: Node, direction: Vector3, strength: float = 1.0)
 		var body := target as CharacterBody3D
 		body.velocity += direction.normalized() * strength
 
-# Character loading
-
 func load_character_for_run() -> void:
 	var character_id = SaveManager.get_selected_character()
 	var char_data = SaveManager.get_character_data(character_id)
@@ -1051,7 +1015,6 @@ func load_character_for_run() -> void:
 		character_name = character_id.capitalize()
 		character_class = character_id
 
-	# class base stats
 	match character_class:
 		"knight":
 			max_health     = 150
@@ -1061,7 +1024,7 @@ func load_character_for_run() -> void:
 			crit_chance    = 5.0
 			movement_speed = 4.0
 			base_defence   = 5.0
-		_: # mage
+		_:
 			max_health     = 80
 			max_mana       = 100
 			max_stamina    = 100
@@ -1070,7 +1033,6 @@ func load_character_for_run() -> void:
 			movement_speed = 5.0
 			base_defence   = 0.0
 
-	# level bonsues
 	if not char_data.is_empty():
 		var bonuses = char_data.get("stat_bonuses", {})
 		max_health     += bonuses.get("max_health", 0)
@@ -1121,7 +1083,7 @@ func on_enemy_killed(enemy: Node, is_boss: bool = false) -> void:
 
 	if is_boss:
 		print("boss killed! +%d xp, +%d currency" % [xp_reward, currency_reward])
-	
+
 	var notice = get_parent().get_node_or_null("BossDefeatedNotice")
 	if notice:
 		notice.show_notice()
@@ -1158,8 +1120,6 @@ func end_run(victory: bool) -> void:
 	print("damage dealt: %.0f" % run_damage_dealt)
 	print("damage taken: %.0f" % run_damage_taken)
 	print("==================")
-
-# Visuals
 
 func _change_transparency(translucent_alpha: float = 0.5) -> void:
 	var model_node = get_node_or_null("Mage")
@@ -1238,8 +1198,6 @@ func _flash_damage_tint(duration: float = 0.15) -> void:
 				material.albedo_color = original_colors[i][surface_index]
 
 	is_flashing_damage = false
-
-# Debug helpers
 
 func _return_to_menu() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
