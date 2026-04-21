@@ -23,7 +23,7 @@ func _ready():
 
 	if animation_tree:
 		animation_tree.active = true
-		print("enemy1 animationtree activated")
+		# print("enemy1 animationtree activated")
 		await get_tree().process_frame
 		if state_machine:
 			state_machine.start("idle")
@@ -40,10 +40,10 @@ func _ready():
 
 func _physics_process(delta):
 	super._physics_process(delta)
-
+	if is_dead or is_player_dead():
+		return
 	if state_machine:
 		update_animations()
-
 	if player and not is_attacking:
 		var distance = global_position.distance_to(player.global_position)
 		if distance <= attack_range and can_attack:
@@ -52,6 +52,8 @@ func _physics_process(delta):
 func update_animations():
 	if is_dead:
 		state_machine.travel("death")
+	elif is_player_dead():
+		state_machine.travel("idle")
 	elif is_attacking:
 		state_machine.travel("attack")
 	elif velocity.length() > 0.1:
@@ -94,17 +96,15 @@ func set_maximum_health(value: float):
 	current_health = min(current_health, max_health)
 
 func attack_player():
+	if is_player_dead():
+		return
 	is_attacking = true
 	can_attack = false
-
 	state_machine.travel("attack")
-
 	await get_tree().create_timer(0.5).timeout
-	if player and global_position.distance_to(player.global_position) <= attack_range:
+	if player and not is_player_dead() and global_position.distance_to(player.global_position) <= attack_range:
 		player.take_damage(attack_damage, 0.0, self)
-
 	await get_tree().create_timer(0.5).timeout
 	is_attacking = false
-
 	await get_tree().create_timer(attack_cooldown).timeout
 	can_attack = true
