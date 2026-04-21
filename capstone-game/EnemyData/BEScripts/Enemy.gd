@@ -47,6 +47,27 @@ func _ready():
 		die_sound.set_volume_db(-3)
 		walk.set_volume_db(-6)
 
+func is_player_dead() -> bool:
+	if not is_instance_valid(player):
+		return false
+	if "is_dead" in player:
+		return player.is_dead
+	if player.has_method("get_is_dead"):
+		return player.get_is_dead()
+	return false
+
+func freeze_and_idle(delta: float) -> void:
+	velocity.x = 0
+	velocity.z = 0
+	if not is_on_floor():
+		velocity.y -= 9.8 * delta
+	else:
+		velocity.y = 0
+	if walk and walk.playing:
+		walk.stop()
+	is_attacking = false
+	move_and_slide()
+
 func _physics_process(delta):
 	if is_dead:
 		return
@@ -60,6 +81,10 @@ func _physics_process(delta):
 				break
 
 	if not player:
+		return
+
+	if is_player_dead():
+		freeze_and_idle(delta)
 		return
 
 	var direction = (player.global_position - global_position).normalized()
@@ -124,13 +149,15 @@ func update_audio():
 func attack_player():
 	if not can_attack or is_attacking:
 		return
+	if is_player_dead():
+		return
 
 	is_attacking = true
 	can_attack = false
 
 	await get_tree().create_timer(0.0).timeout
 
-	if player and not is_dead:
+	if player and not is_dead and not is_player_dead():
 		if global_position.distance_to(player.global_position) <= attack_range:
 			if player.has_method("take_damage"):
 				player.take_damage(current_damage, 0.0, self)

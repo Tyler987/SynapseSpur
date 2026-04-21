@@ -35,14 +35,10 @@ func _ready():
 
 func _physics_process(delta):
 	super._physics_process(delta)
-
-	if is_dead or not player:
+	if is_dead or not player or is_player_dead():
 		return
-
-	# updates the animations
 	if state_machine:
 		update_animations()
-
 	if can_use_special:
 		var distance_to_player = global_position.distance_to(player.global_position)
 		if distance_to_player <= special_ability_range:
@@ -51,10 +47,12 @@ func _physics_process(delta):
 func update_animations():
 	if is_dead:
 		state_machine.travel("death")
+	elif is_player_dead():
+		state_machine.travel("idle")
 	elif is_attacking:
 		state_machine.travel("attack")
 	elif velocity.length() > 0.1:
-		state_machine.travel("run")   #matches game state
+		state_machine.travel("run")
 	else:
 		state_machine.travel("idle")
 
@@ -62,21 +60,17 @@ func update_animations():
 func attack_player():
 	if not can_attack or is_attacking:
 		return
-
+	if is_player_dead():
+		return
 	is_attacking = true
 	can_attack = false
-
 	if state_machine:
 		state_machine.travel("attack")
-
-	# waits for animation before adding in damage for attack
 	await get_tree().create_timer(0.6).timeout
-
-	if player and not is_dead:
+	if player and not is_dead and not is_player_dead():
 		if global_position.distance_to(player.global_position) <= attack_range:
 			if player.has_method("take_damage"):
 				player.take_damage(current_damage, 0.0, self)
-
 	await get_tree().create_timer(attack_cooldown).timeout
 	is_attacking = false
 	can_attack = true
