@@ -624,6 +624,9 @@ func die() -> void:
 	print("Player died!")
 	velocity = Vector3.ZERO
 
+	if state_machine:
+		state_machine.travel("Death_A")
+
 	show_game_over()
 
 	await get_tree().create_timer(2.0).timeout
@@ -654,6 +657,9 @@ func respawn() -> void:
 	is_attacking_melee = false
 	damage_multiplier = 1.0
 	has_damage_boost = false
+
+	if state_machine:
+		state_machine.travel("Idle")
 
 	var room_manager = get_tree().get_first_node_in_group("room_manager")
 	if room_manager:
