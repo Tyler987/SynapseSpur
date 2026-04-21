@@ -29,6 +29,11 @@ const POTION_SPEED_BOOST: float = 1.0
 const POTION_HEALTH: float = 2.0
 const POTION_DAMAGE_BOOST: float = 3.0
 
+const PROJECTILE_ROOTS_LIST_PATH := "res://scenes/Projectiles/list_of_projectile_roots.txt"
+
+# The random chance to give the player a new weapon instead of giving them speed potions
+@export var new_weapon_chance: float = 0.1
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	gravity_scale = 0.0
@@ -273,7 +278,9 @@ func _give_to_player(player: Node) -> void:
 	
 	# check if this is a potion chest or weapon chest
 	if is_potion_chest:
-		dropPotions()
+		var rolled_weapon := randf() < new_weapon_chance
+		if not rolled_weapon or not _try_give_random_new_weapon(player):
+			dropPotions()
 	else:
 		giveWeapon()
 		

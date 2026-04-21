@@ -11,9 +11,12 @@ extends Node3D
 @export var max_spawn_attempts: int = 30
 
 var player: Node3D
+var room_manager: RoomManager
 var terrain_root: TerrainRoot
 var active_enemies: Array = []
 var is_ready: bool = false
+
+const MAX_TERRAIN_RETRIES = 20
 
 signal enemy_spawned(enemy)
 signal all_enemies_defeated()
@@ -169,10 +172,13 @@ func find_valid_spawn_position() -> Vector3:
 func is_position_clear(spawn_pos: Vector3) -> bool:
 	var space_state = get_world_3d().direct_space_state
 	var query = PhysicsShapeQueryParameters3D.new()
+	
+	# Check sphere area for collisions
 	var shape = SphereShape3D.new()
 	shape.radius = 1.5
 	query.shape = shape
 	query.transform = Transform3D(Basis(), spawn_pos)
+	
 	var result = space_state.intersect_shape(query, 1)
 	return result.is_empty()
 
@@ -221,3 +227,13 @@ func cleanup_leftover_enemies() -> void:
 		print("Leftover enemies removed!")
 	else:
 		print("No leftover enemies found - clean start!")
+
+func set_current_room(new_room: TerrainRoot) -> void:
+	# Function to target a new room. useful when advancing to a new room
+	if new_room == null:
+		push_warning("EnemySpawner: No new room provided to advance")
+		return
+	
+	terrain_root = new_room
+	# move spawner to new room
+	global_position = new_room.global_position
