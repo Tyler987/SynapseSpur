@@ -5,7 +5,6 @@ extends Node3D
 @onready var knight: CharacterBody3D = $KnightCharacter
 
 func _ready() -> void:
-	SaveManager.set_selected_character("mage")
 	var selected = SaveManager.get_selected_character()
 	if selected == "knight":
 		_deactivate(mage)

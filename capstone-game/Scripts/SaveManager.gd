@@ -1,4 +1,4 @@
-
+#savemanager
 extends Node
 
 const SAVE_PATH: String = "user://save_data.json"
@@ -299,12 +299,17 @@ func _check_all_characters_unlocked() -> bool:
 
 # sets which character is selected
 func set_selected_character(character_id: String) -> bool:
+	#print("SET_SELECTED_CHARACTER called with: ", character_id)
+	#print_stack()
 	return select_character(character_id)
 
 # same as set_selected_character
 func select_character(character_id: String) -> bool:
+	#print("SELECT_CHARACTER called with: ", character_id)
+	#print_stack()
+
 	if not is_character_unlocked(character_id):
-		print("cannot select locked character: ", character_id)
+		#print("cannot select locked character: ", character_id)
 		return false
 
 	data["selected_character"] = character_id

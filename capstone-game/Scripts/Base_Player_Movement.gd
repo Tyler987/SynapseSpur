@@ -120,12 +120,24 @@ var h_key_pressed_last_frame = false
 var spawn_offset = 0.5
 
 func _ready():
+	# debug: log which instance is starting up
+	#print("selected from save: ", SaveManager.get_selected_character())
+	#print("knight unlocked? ", SaveManager.is_character_unlocked("knight"))
+	#print("knight raw data: ", SaveManager.get_character_data("knight"))
+	#print("[_ready] node=%s character_id=%s selected=%s" % [name, character_id, SaveManager.get_selected_character()])
+
+	# debug: verify all required children exist
+	for path in ["CollisionShape3D", "CameraPivot", "CameraPivot/CameraArm", "CameraPivot/CameraArm/Camera3D", "Walk", "Jump", "AnimationTree"]:
+		if not has_node(path):
+			push_error("[%s] missing required node: %s" % [name, path])
+
 	_change_transparency(1.0)
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	animation_tree.active = true
 	_reconcile_equipped_projectiles()
 
 	if SaveManager.get_selected_character() != character_id:
+		#print("[%s] not selected character — disabling this instance" % character_id)
 		remove_from_group("player")
 		process_mode = Node.PROCESS_MODE_DISABLED
 		visible = false
@@ -134,6 +146,8 @@ func _ready():
 			col.set_deferred("disabled", true)
 		global_position = Vector3(0, -1000, 0)
 		return
+
+	#print("[%s] this IS the selected character — proceeding with spawn" % character_id)
 
 	add_to_group("player")
 	visible = true
@@ -148,6 +162,9 @@ func _ready():
 	var cam = get_node_or_null("CameraPivot/CameraArm/Camera3D")
 	if cam:
 		cam.make_current()
+		print("[%s] camera set to current" % character_id)
+	else:
+		push_error("[%s] camera not found at CameraPivot/CameraArm/Camera3D!" % character_id)
 
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -160,22 +177,25 @@ func _ready():
 		process_mode = Node.PROCESS_MODE_INHERIT
 		return
 
-	print("waiting for terrain to generate...")
+	print("[%s] room_manager found: %s" % [character_id, room_manager])
+	print("[%s] waiting for terrain to generate..." % character_id)
 	await get_tree().create_timer(2.0).timeout
 
 	var terrain_root = room_manager.get_current_room()
+	print("[%s] terrain_root = %s" % [character_id, terrain_root])
 
 	if terrain_root:
 		var spawn_x = 0.0
 		var spawn_z = 0.0
 		var terrain_height = terrain_root.get_terrain_height(spawn_x, spawn_z)
+		print("[%s] terrain_height at (%.1f, %.1f) = %f" % [character_id, spawn_x, spawn_z, terrain_height])
 		global_position = Vector3(spawn_x, terrain_height + spawn_offset, spawn_z)
 		velocity = Vector3.ZERO
 		has_spawned = true
-		print("player spawned at: ", global_position)
+		print("[%s] player spawned at: %s" % [character_id, global_position])
 		process_mode = Node.PROCESS_MODE_INHERIT
 	else:
-		push_error("get_current_room() returned null!")
+		push_error("[%s] get_current_room() returned null!" % character_id)
 		process_mode = Node.PROCESS_MODE_INHERIT
 
 	var health_ui_node = get_tree().current_scene.get_node_or_null("HealthUI")
@@ -1004,16 +1024,17 @@ func apply_knockback_to(target: Node, direction: Vector3, strength: float = 1.0)
 		body.velocity += direction.normalized() * strength
 
 func load_character_for_run() -> void:
-	var character_id = SaveManager.get_selected_character()
-	var char_data = SaveManager.get_character_data(character_id)
+	# renamed local to avoid shadowing the member character_id
+	var selected_id = SaveManager.get_selected_character()
+	var char_data = SaveManager.get_character_data(selected_id)
 
 	if char_data.is_empty():
 		print("error: no character data found! using mage defaults")
 		character_name = "Mage"
 		character_class = "mage"
 	else:
-		character_name = character_id.capitalize()
-		character_class = character_id
+		character_name = selected_id.capitalize()
+		character_class = selected_id
 
 	match character_class:
 		"knight":
@@ -1091,10 +1112,11 @@ func on_enemy_killed(enemy: Node, is_boss: bool = false) -> void:
 			push_warning("BossDefeatedNotice not found")
 
 func end_run(victory: bool) -> void:
-	var character_id = SaveManager.get_selected_character()
+	# renamed local to avoid shadowing the member character_id
+	var selected_id = SaveManager.get_selected_character()
 
 	SaveManager.complete_run(
-		character_id,
+		selected_id,
 		run_highest_wave,
 		run_currency_collected,
 		run_xp_collected,
