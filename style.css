@@ -27,6 +27,17 @@ a:hover {
     text-decoration: underline;
 }
 
+figure {
+    margin:0;
+}
+
+figcaption {
+    margin-top: 8px;
+    font-size: 0.9rem;
+    color: #aaa;
+    text-align: center;
+}
+
 .intro {
     text-align: center;
     padding-top: 80px;
@@ -50,7 +61,8 @@ a:hover {
 
 .media-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    /*grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));*/
+    grid-template-columns: 1fr;
     gap: 16px;
     margin-top: 16px;
 }
@@ -76,4 +88,10 @@ a:hover {
     padding: 16px;
     border-radius: 12px;
     border: 1px solid #333;
+}
+
+.footnote {
+    font-size: 0.85rem;
+    color: #aaa;
+    margin-top: 8px;
 }
