@@ -33,12 +33,11 @@ signal enemy_died(enemy, exp_value)
 signal enemy_damaged_player(damage)
 
 # obstacle avoidance information
-@export var obstacle_probe_distance: float = 3.0 # units
-@export var obstacle_probe_radius: float = 0.9 #thickness
-@export var avoidance_angles: Array[float] = [20.0,40.0,60.0] # angular candidates, makes it simpler
-@export var stuck_distance_threshold: float = 0.35 # fallback: how cloe we are to not being able to move
-@export var stuck_time_threshold: float = 0.6 # fallback: how long until contingency
-@export var backup_time: float = 0.35 #? is this needed
+@export var obstacle_probe_distance: float = 4.5
+@export var obstacle_probe_radius: float = 0.9
+@export var avoidance_angles: Array[float] = [30.0, 50.0, 70.0, 90.0]
+@export var stuck_time_threshold: float = 0.25
+@export var backup_time: float = 0.75
 
 var _stuck_timer: float = 0.0
 var _backup_timer: float = 0.0
@@ -69,86 +68,98 @@ func is_player_dead() -> bool:
 		return player.get_is_dead()
 	return false
 
-func _is_direction_clear(direction: Vector3) -> bool:
-	# Helper function to determine if the direction straight ahead is clear, for nav pathing
+func _ray_hits_obstacle(direction: Vector3, lateral_offset: float = 0.0) -> bool:
 	if direction.length_squared() <= 0.001:
-		return false # too small to determine
-	
-	var flat_dir := direction.normalized() # unit
-	flat_dir.y = 0 # height don't matter
-	var shape := SphereShape3D.new()
-	shape.radius = obstacle_probe_radius
-	
-	var query = PhysicsShapeQueryParameters3D.new()
-	query.shape = shape
-	query.collide_with_areas = false
-	query.collide_with_bodies = true
-	query.collision_mask = collision_mask # from the characterbody3d
-	
-	var probe_origin := global_position + Vector3(0, obstacle_probe_radius, 0)
-	var probe_target := probe_origin + flat_dir * obstacle_probe_distance # raycasting!
-	query.transform = Transform3D(Basis(), probe_target)
+		return true
+
+	var flat_direction := direction.normalized()
+	flat_direction.y = 0.0
+	var origin := global_position + Vector3(0, obstacle_probe_radius, 0)
+	if abs(lateral_offset) > 0.001:
+		var side := flat_direction.cross(Vector3.UP).normalized()
+		origin += side * lateral_offset
+
+	var query := PhysicsRayQueryParameters3D.create(
+		origin,
+		origin + flat_direction * obstacle_probe_distance
+	)
+	query.collision_mask = collision_mask
 	query.exclude = [self]
-	
-	var results := get_world_3d().direct_space_state.intersect_shape(query, 4) # 4 collisions to return, cheap
-	
-	for result in results:
-		var collider = result.get("collider")
-		if collider == null:
-			continue
-		if collider == self:
-			continue
-		if collider.is_in_group("player"):
-			continue
-		return false # we're not clear!
-	
-	return true # all results are clear
+
+	var result := get_world_3d().direct_space_state.intersect_ray(query)
+	if result.is_empty():
+		return false
+
+	var collider = result.get("collider")
+	return collider != null and collider.is_in_group("obstacle")
 
 func _get_steering_direction(target_direction: Vector3) -> Vector3:
 	if target_direction.length_squared() <= 0.001:
 		return Vector3.ZERO
-	
-	var desired := target_direction.normalized()
-	desired.y = 0
-	
-	if _is_direction_clear(desired):
+
+	var desired := target_direction
+	desired.y = 0.0
+
+	var center_blocked := _ray_hits_obstacle(desired, 0.0)
+	var left_blocked := _ray_hits_obstacle(desired, obstacle_probe_radius)
+	var right_blocked := _ray_hits_obstacle(desired, -obstacle_probe_radius)
+
+	if not center_blocked and not left_blocked and not right_blocked:
 		return desired
-	
-	# NOT CLEAR!
+
+	var best_direction := Vector3.ZERO
+	var best_score := -1.0
+
 	for angle_deg in avoidance_angles:
 		var angle_rad := deg_to_rad(angle_deg)
-		
-		var left_dir := desired.rotated(Vector3.UP, angle_rad).normalized() # corrected #? why .UP?
-		left_dir.y = 0
-		if _is_direction_clear(left_dir):
+
+		var left_dir := desired.rotated(Vector3.UP, angle_rad).normalized()
+		left_dir.y = 0.0
+		var left_hits := int(_ray_hits_obstacle(left_dir, 0.0)) + int(_ray_hits_obstacle(left_dir, obstacle_probe_radius)) + int(_ray_hits_obstacle(left_dir, -obstacle_probe_radius))
+		var left_score := 3.0 - float(left_hits)
+		if left_score > best_score:
+			best_score = left_score
+			best_direction = left_dir
+		if left_hits == 0:
 			return left_dir
-		
+
 		var right_dir := desired.rotated(Vector3.UP, -angle_rad).normalized()
-		right_dir.y = 0
-		if _is_direction_clear(right_dir):
+		right_dir.y = 0.0
+		var right_hits := int(_ray_hits_obstacle(right_dir, 0.0)) + int(_ray_hits_obstacle(right_dir, obstacle_probe_radius)) + int(_ray_hits_obstacle(right_dir, -obstacle_probe_radius))
+		var right_score := 3.0 - float(right_hits)
+		if right_score > best_score:
+			best_score = right_score
+			best_direction = right_dir
+		if right_hits == 0:
 			return right_dir
 
-	
-	return Vector3.ZERO # cannot find any proper directions
+	if best_score > 0.0:
+		return best_direction
+
+	return Vector3.ZERO
 
 func _start_backup_mode(target_direction: Vector3) -> void:
 	var flat_target := target_direction.normalized()
 	flat_target.y = 0.0
-	
+
 	if flat_target.length_squared() <= 0.001:
 		_backup_direction = Vector3.BACK
 	else:
+		var backward_dir := -flat_target
 		var left_dir := flat_target.rotated(Vector3.UP, deg_to_rad(90)).normalized()
 		var right_dir := flat_target.rotated(Vector3.UP, deg_to_rad(-90)).normalized()
 		left_dir.y = 0.0
 		right_dir.y = 0.0
-		if _is_direction_clear(left_dir):
+
+		if not _ray_hits_obstacle(backward_dir, 0.0):
+			_backup_direction = backward_dir
+		elif not _ray_hits_obstacle(left_dir, 0.0):
 			_backup_direction = left_dir
-		elif _is_direction_clear(right_dir):
+		elif not _ray_hits_obstacle(right_dir, 0.0):
 			_backup_direction = right_dir
 		else:
-			_backup_direction = -flat_target
-	
+			_backup_direction = backward_dir
+
 	_backup_timer = backup_time
 	_stuck_timer = 0.0
 
@@ -187,7 +198,6 @@ func _physics_process(delta):
 	direction.y = 0
 
 	var distance_to_player = global_position.distance_to(player.global_position)
-	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
 
 	if is_attacking:
 		velocity.x = 0
@@ -222,8 +232,8 @@ func _physics_process(delta):
 					_start_backup_mode(direction)
 			else:
 				_stuck_timer = 0.0
-				velocity.x = direction.x * current_speed
-				velocity.z = direction.z * current_speed
+				velocity.x = steering_dir.x * current_speed
+				velocity.z = steering_dir.z * current_speed
 
 	if position.y <= -10:
 		push_error("enemy underground, killing!")

@@ -72,6 +72,8 @@ func build_from_heightmap(hm: Dictionary, config: TerrainConfig) -> void:
 				if inst is Node3D or StaticBody3D:
 					var node := inst as Node3D
 					node.position = Vector3(x * tile, y, z * tile)
+					if hm["avoid"][idx]:
+						node.add_to_group("obstacle")
 					add_child(inst)
 
 func _get_wall_root(namer: String) -> Node3D:
