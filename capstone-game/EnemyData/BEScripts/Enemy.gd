@@ -23,7 +23,6 @@ var player: Node3D
 var is_attacking: bool = false
 var can_attack: bool = true
 var is_dead: bool = false
-# var last_pos: Array[Vector3] = []
 
 @onready var hit: AudioStreamPlayer3D = $hit
 @onready var walk: AudioStreamPlayer3D = $walk
@@ -198,6 +197,7 @@ func _physics_process(delta):
 	direction.y = 0
 
 	var distance_to_player = global_position.distance_to(player.global_position)
+	var pre_move_position := global_position
 
 	if is_attacking:
 		velocity.x = 0
@@ -224,14 +224,9 @@ func _physics_process(delta):
 		else:
 			var steering_dir := _get_steering_direction(direction)
 			if steering_dir == Vector3.ZERO:
-				_stuck_timer += delta
 				velocity.x = 0.0
 				velocity.z = 0.0
-				
-				if _stuck_timer >= stuck_time_threshold:
-					_start_backup_mode(direction)
 			else:
-				_stuck_timer = 0.0
 				velocity.x = steering_dir.x * current_speed
 				velocity.z = steering_dir.z * current_speed
 
@@ -239,19 +234,24 @@ func _physics_process(delta):
 		push_error("enemy underground, killing!")
 		die()
 
-	# if last_pos.size() >= 3:
-	# 	var last = last_pos[-1]
-	# 	var last2 = last_pos[-2]
-	# 	var last3 = last_pos[-3]
-	# 	if not is_attacking and last == last2 and last2 == last3:
-	# 		push_error("enemy stuck, killing!")
-	# 		die()
-
-	# if last_pos.size() >= 4:
-	# 	last_pos.pop_front()
-
 	update_audio()
 	move_and_slide()
+	var post_move_position := global_position
+	var horizontal_delta := post_move_position - pre_move_position
+	horizontal_delta.y = 0.0
+	if _backup_timer <= 0.0 and distance_to_player > attack_range and (velocity.x != 0.0 or velocity.z != 0.0):
+		var actual_distance := horizontal_delta.length()
+		var expected_distance := Vector2(velocity.x, velocity.z).length() * delta
+	
+		if expected_distance > 0.001 and actual_distance < expected_distance * 0.2:
+			_stuck_timer += delta
+			if _stuck_timer >= stuck_time_threshold:
+				_start_backup_mode(direction)
+		else:
+			_stuck_timer = 0.0
+	else:
+		if _backup_timer <= 0.0:
+			_stuck_timer = 0.0
 
 	var horizontal_direction = player.global_position - global_position
 	horizontal_direction.y = 0
@@ -262,8 +262,7 @@ func _physics_process(delta):
 		rotation.z = 0
 
 func update_audio():
-	if not walk or not die_sound:
-		print("no proper audio!")
+	if not walk:
 		return
 	if velocity.x == 0 and velocity.y == 0:
 		walk.stop()
