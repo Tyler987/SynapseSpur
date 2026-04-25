@@ -1,4 +1,4 @@
-# a item that a player can pick up by pressing 6
+# an item that can be picked up by the current pickup binding
 
 extends RigidBody3D
 
@@ -46,8 +46,9 @@ func _on_body_exited(body):
 
 # shows message telling player they can pick this up
 func show_pickup_prompt():
-	ShowText.show_text("Press 6 to pick up item",Color.BLUE,4.0,20)
-	print("press t to pick up ", item_name)
+	var pickup_key := InputPromptUtils.action_text("pickup")
+	ShowText.show_text("Press %s to pick up item" % pickup_key, Color.BLUE, 4.0, 20)
+	print("press %s to pick up %s" % [pickup_key, item_name])
 
 # hides the pickup message
 func hide_pickup_prompt():

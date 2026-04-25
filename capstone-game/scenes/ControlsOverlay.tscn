@@ -17,7 +17,7 @@ layout_mode = 2
 
 [node name="Label11" type="Label" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
-text = "\\ - Show/hide controls"
+text = "Toggle controls"
 
 [node name="ToggleableControls" type="VBoxContainer" parent="MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
@@ -29,15 +29,15 @@ text = "Controls:"
 
 [node name="Label2" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
 layout_mode = 2
-text = "WASD- Move"
+text = "Movement controls"
 
 [node name="Label7" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
 layout_mode = 2
-text = "TAB- pause"
+text = "Pause control"
 
 [node name="Label6" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
 layout_mode = 2
-text = "E- Dash"
+text = "Dash control"
 
 [node name="Label3" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
 layout_mode = 2
@@ -47,11 +47,11 @@ Arrow Down- downwards"
 
 [node name="Label4" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
 layout_mode = 2
-text = "Left Click- shoot"
+text = "Shoot control"
 
 [node name="Label8" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
 layout_mode = 2
-text = "Right Click - use item"
+text = "Use item control"
 
 [node name="Label11" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
 layout_mode = 2
@@ -59,15 +59,15 @@ text = "Scroll Wheel - Change item from hotbar"
 
 [node name="Label12" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
 layout_mode = 2
-text = "0 - Swap Weapon"
+text = "Swap weapon control"
 
 [node name="Label9" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
 layout_mode = 2
-text = "6 - Pickup item"
+text = "Pickup control"
 
 [node name="Label10" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
 layout_mode = 2
-text = "7 - Drop item"
+text = "Drop control"
 
 [node name="Label5" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
 layout_mode = 2
