@@ -135,7 +135,7 @@ func complete_round():
 		await get_tree().create_timer(0.1).timeout
 	
 	print("Player is inside room! Continuing...")
-	
+	room_manager.cleanup_old_rooms()
 	# Reset wave counter
 	wave_manager.current_wave = 1
 	
