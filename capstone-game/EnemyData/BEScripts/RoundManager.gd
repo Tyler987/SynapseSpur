@@ -17,6 +17,7 @@ var wave_manager
 var terrain_root: TerrainRoot
 var room_manager: RoomManager
 var player: Node3D
+var directional_arrow: Node3D
 
 signal round_starting(round_number)
 signal round_started(round_number)
@@ -50,6 +51,7 @@ func _ready():
 	if not terrain_root:
 		push_error("RoundManager: TerrainRoot not found!")
 		return
+	directional_arrow = terrain_root.get_node_or_null("../DirectionalArrow")
 	
 	# Connect signals
 	enemy_spawner.all_enemies_defeated.connect(_on_all_enemies_defeated)
@@ -130,9 +132,15 @@ func complete_round():
 	
 	print("Waiting for player to enter the room to start...")
 
+	if directional_arrow and terrain_root:
+		# var tunnel = terrain_root.get_next_tunnel()
+		directional_arrow.set_target_node(terrain_root)
+
 	# hacky but wait
 	while not is_player_inside_room(terrain_root):
 		await get_tree().create_timer(0.1).timeout
+	if directional_arrow:
+		directional_arrow.clear_target()
 	
 	print("Player is inside room! Continuing...")
 	
