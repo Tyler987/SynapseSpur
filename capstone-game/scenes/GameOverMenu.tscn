@@ -1,6 +1,6 @@
 [gd_scene load_steps=6 format=3 uid="uid://dolyo4do08o4m"]
 
-[ext_resource type="Script" uid="uid://dgf11twxfipv4" path="res://scripts/GameOverMenu.gd" id="1_gstvf"]
+[ext_resource type="Script" uid="uid://dgf11twxfipv4" path="res://Scripts/GameOverMenu.gd" id="1_gstvf"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cuw72"]
 bg_color = Color(0.16470589, 0.101960786, 0.06666667, 1)
