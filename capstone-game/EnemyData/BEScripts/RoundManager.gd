@@ -176,6 +176,22 @@ func is_player_inside_room(room: TerrainRoot) -> bool:
 		player_pos.z <= room_pos.z + half_size
 	)
 
+func skip_to_boss_wave():
+	# function designed to cleanely skip to the boss wave for testing/dev purposes
+	if enemy_spawner == null or wave_manager == null:
+		return
+	
+	print("=== SKIPPING TO BOSS WAVE ===")
+	if current_round <= 0:
+		current_round = 1 # make sure that the current round is not 0 so boss wave doesn't explode
+	# stop current wave
+	enemy_spawner.clear_all_enemies()
+	wave_manager.fail_wave()
+	# cleanely start the boss wave
+	await wave_manager.start_wave(waves_per_round, current_round, true)
+	
+	return
+
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("check_in_room"):

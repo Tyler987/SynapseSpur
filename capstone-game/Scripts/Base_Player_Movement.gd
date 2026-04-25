@@ -1234,14 +1234,10 @@ func _kill_all_enemies():
 	print("all enemies killed!")
 
 func _skip_to_boss_wave():
-	print("skip to boss wave")
-	_kill_all_enemies()
-
-	var wave_manager = get_node_or_null("../WaveManager")
-	if wave_manager == null:
-		wave_manager = get_tree().get_first_node_in_group("wave_manager")
-
-	if wave_manager and wave_manager.has_method("skip_to_boss_wave"):
-		wave_manager.skip_to_boss_wave()
+	var round_manager = get_node_or_null("../RoundManager")
+	if round_manager == null:
+		round_manager = get_tree().get_first_node_in_group("round_manager")
+	if round_manager and round_manager.has_method("skip_to_boss_wave"):
+		round_manager.skip_to_boss_wave()
 	else:
-		print("error: wave manager not found or skip method missing!")
+		print("error: round manager not found or skip method missing!")
