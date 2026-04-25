@@ -20,6 +20,7 @@ var return_to = "main_menu"
 # --- Lifecycle ---------------------------------------------------
 
 func _ready() -> void:
+	MusicManager.play_title_music()
 	difficulty_option.item_selected.connect(_on_difficulty_option_item_selected)
 	slider_master.value_changed.connect(_on_master_volume_value_changed)
 	slider_music.value_changed.connect(_on_music_volume_value_changed)

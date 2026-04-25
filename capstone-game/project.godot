@@ -17,6 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+MusicManager="*res://MusicManagement/MusicManager.gd"
 SaveManager="*res://Scripts/SaveManager.gd"
 ShowText="*res://Scripts/middle_of_screen_text.gd"
 
