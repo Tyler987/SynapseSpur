@@ -120,13 +120,6 @@ var h_key_pressed_last_frame = false
 var spawn_offset = 0.5
 
 func _ready():
-	# debug: log which instance is starting up
-	#print("selected from save: ", SaveManager.get_selected_character())
-	#print("knight unlocked? ", SaveManager.is_character_unlocked("knight"))
-	#print("knight raw data: ", SaveManager.get_character_data("knight"))
-	#print("[_ready] node=%s character_id=%s selected=%s" % [name, character_id, SaveManager.get_selected_character()])
-
-	# debug: verify all required children exist
 	for path in ["CollisionShape3D", "CameraPivot", "CameraPivot/CameraArm", "CameraPivot/CameraArm/Camera3D", "Walk", "Jump", "AnimationTree"]:
 		if not has_node(path):
 			push_error("[%s] missing required node: %s" % [name, path])
@@ -137,7 +130,6 @@ func _ready():
 	_reconcile_equipped_projectiles()
 
 	if SaveManager.get_selected_character() != character_id:
-		#print("[%s] not selected character — disabling this instance" % character_id)
 		remove_from_group("player")
 		process_mode = Node.PROCESS_MODE_DISABLED
 		visible = false
@@ -146,8 +138,6 @@ func _ready():
 			col.set_deferred("disabled", true)
 		global_position = Vector3(0, -1000, 0)
 		return
-
-	#print("[%s] this IS the selected character — proceeding with spawn" % character_id)
 
 	add_to_group("player")
 	visible = true
@@ -512,11 +502,22 @@ func _shoot():
 
 	get_tree().current_scene.add_child(projectile)
 
-	var cam: Node3D = $CameraPivot/CameraArm/Camera3D
-	var shoot_direction: Vector3 = -cam.global_transform.basis.z
+	var cam: Camera3D = $CameraPivot/CameraArm/Camera3D
 
-	var right_offset = global_transform.basis.x * -0.8
-	var spawn_position = global_position + Vector3(0, 1.0, 0) + right_offset + (shoot_direction * projectile_spawn_offset)
+	var screen_center = get_viewport().get_visible_rect().size * 0.5
+	var ray_origin = cam.project_ray_origin(screen_center)
+	var ray_normal = cam.project_ray_normal(screen_center)
+
+	var space = get_world_3d().direct_space_state
+	var query = PhysicsRayQueryParameters3D.create(ray_origin, ray_origin + ray_normal * 500.0)
+	query.exclude = [self]
+	var hit = space.intersect_ray(query)
+	var aim_point = hit.position if hit else ray_origin + ray_normal * 500.0
+
+	var right_offset = global_transform.basis.x * -1.0
+	var spawn_position = global_position + Vector3(0, 2.0, 0) + right_offset + (-global_transform.basis.z * projectile_spawn_offset)
+
+	var shoot_direction = (aim_point - spawn_position).normalized()
 
 	projectile.global_transform.origin = spawn_position
 	projectile.look_at(spawn_position + shoot_direction, Vector3.UP)
@@ -1024,7 +1025,6 @@ func apply_knockback_to(target: Node, direction: Vector3, strength: float = 1.0)
 		body.velocity += direction.normalized() * strength
 
 func load_character_for_run() -> void:
-	# renamed local to avoid shadowing the member character_id
 	var selected_id = SaveManager.get_selected_character()
 	var char_data = SaveManager.get_character_data(selected_id)
 
@@ -1109,10 +1109,9 @@ func on_enemy_killed(enemy: Node, is_boss: bool = false) -> void:
 	if notice:
 		notice.show_notice()
 	else:
-			push_warning("BossDefeatedNotice not found")
+		push_warning("BossDefeatedNotice not found")
 
 func end_run(victory: bool) -> void:
-	# renamed local to avoid shadowing the member character_id
 	var selected_id = SaveManager.get_selected_character()
 
 	SaveManager.complete_run(
