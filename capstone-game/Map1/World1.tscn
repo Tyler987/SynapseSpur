@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dbveiq21qbqs2" path="res://Scripts/World1.gd" id="1_53fhs"]
 [ext_resource type="PackedScene" uid="uid://diakuqnurwdt3" path="res://EnemyData/Spawner/EnemySpawner.tscn" id="1_p5gvv"]
 [ext_resource type="PackedScene" uid="uid://bqjq2n54o40o5" path="res://CharacterAssets/KnightAssets/KnightCharacter.tscn" id="2_4fhu7"]
+[ext_resource type="PackedScene" uid="uid://de3awxpobp4d7" path="res://scenes/DirectionalArrow.tscn" id="2_8wljc"]
 [ext_resource type="PackedScene" uid="uid://c86gcx5ico4lh" path="res://Map1/RoundManager.tscn" id="6_6lpfo"]
 [ext_resource type="PackedScene" uid="uid://dra314cacq68b" path="res://Map1/WaveManager.tscn" id="7_6lpfo"]
 [ext_resource type="Script" uid="uid://c50fyijcqquoa" path="res://Scripts/RoomManager.gd" id="7_tf471"]
@@ -34,6 +35,8 @@ glow_enabled = true
 
 [node name="world" type="Node3D" groups=["Boss", "Enemy", "Player"]]
 script = ExtResource("1_53fhs")
+
+[node name="DirectionalArrow" parent="." instance=ExtResource("2_8wljc")]
 
 [node name="KnightCharacter" parent="." instance=ExtResource("2_4fhu7")]
 
