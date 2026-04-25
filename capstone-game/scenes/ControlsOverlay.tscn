@@ -1,153 +1,78 @@
-[gd_scene load_steps=18 format=3 uid="uid://y5n7adjctky3"]
+[gd_scene load_steps=2 format=3 uid="uid://y5n7adjctky3"]
 
-[ext_resource type="Script" uid="uid://dbveiq21qbqs2" path="res://Scripts/World1.gd" id="1_3dj32"]
-[ext_resource type="PackedScene" uid="uid://bqjq2n54o40o5" path="res://CharacterAssets/KnightAssets/KnightCharacter.tscn" id="2_ae50u"]
-[ext_resource type="PackedScene" uid="uid://cw3uo0fsbetf" path="res://Character/Mage_Character.tscn" id="3_c5n87"]
-[ext_resource type="PackedScene" uid="uid://diakuqnurwdt3" path="res://EnemyData/Spawner/EnemySpawner.tscn" id="4_45omm"]
-[ext_resource type="PackedScene" path="res://Map1/RoundManager.tscn" id="5_24jjs"]
-[ext_resource type="PackedScene" path="res://Map1/WaveManager.tscn" id="6_7qfjm"]
-[ext_resource type="Script" uid="uid://c50fyijcqquoa" path="res://Scripts/RoomManager.gd" id="7_nu8v0"]
-[ext_resource type="PackedScene" uid="uid://covii58roe1bb" path="res://scenes/HotBar.tscn" id="8_mwy0r"]
-[ext_resource type="Texture2D" uid="uid://nxw1cxtqw302" path="res://CharacterAssets/MageAssets/crosshair.png" id="9_odn7i"]
-[ext_resource type="PackedScene" uid="uid://c3ae5syh6axsp" path="res://scenes/PauseMenu.tscn" id="10_douti"]
-[ext_resource type="Script" uid="uid://dpy6odhu2avfq" path="res://Scripts/ChestSpawner.gd" id="11_84eac"]
-[ext_resource type="PackedScene" uid="uid://b8ebywshhpff3" path="res://scenes/lootChests/weaponLootChest/weaponLootChest.tscn" id="12_juui6"]
-[ext_resource type="PackedScene" uid="uid://mskserkevpi1" path="res://scenes/HealthUI.tscn" id="13_l2roc"]
-[ext_resource type="PackedScene" uid="uid://y5n7adjctky3" path="res://scenes/ControlsOverlay.tscn" id="14_5juwt"]
+[ext_resource type="Script" uid="uid://dkjp4vv1x3m8f" path="res://Scripts/controls_overlay.gd" id="1_h2oln"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_p5gvv"]
-sky_top_color = Color(0.6440005, 0.86476773, 0.9988144, 1)
-sky_horizon_color = Color(0.013300933, 0.45173562, 0.8007109, 1)
-ground_bottom_color = Color(0.28790566, 0.37983897, 0.44894832, 1)
-ground_horizon_color = Color(0.011764706, 0.4509804, 0.8, 1)
+[node name="ControlsOverlay" type="CanvasLayer"]
+script = ExtResource("1_h2oln")
 
-[sub_resource type="Sky" id="Sky_p5gvv"]
-sky_material = SubResource("ProceduralSkyMaterial_p5gvv")
-
-[sub_resource type="Environment" id="Environment_p5gvv"]
-background_mode = 2
-background_color = Color(1, 0, 0, 1)
-sky = SubResource("Sky_p5gvv")
-glow_enabled = true
-
-[node name="world" type="Node3D" groups=["Boss", "Enemy", "Player"]]
-script = ExtResource("1_3dj32")
-
-[node name="KnightCharacter" parent="." instance=ExtResource("2_ae50u")]
-movement_speed = null
-sprint_speed = null
-jump_velocity = null
-dash_speed = null
-dash_duration = null
-dash_cooldown = null
-is_dashing = null
-dash_timer = null
-dash_cooldown_timer = null
-dash_direction = null
-max_mana = null
-current_mana = null
-max_stamina = null
-current_stamina = null
-max_health = null
-current_health = null
-invincibility_duration = null
-fly_speed = null
-fly_vertical_speed = null
-fly_accel = null
-fly_toggle_action = null
-projectile_scene = null
-projectile_speed_multiplier = null
-projectile_spawn_offset = null
-mouse_sensitivity = null
-crit_chance = null
-crit_damage_multiplier = null
-melee_range = null
-melee_angle = null
-melee_cooldown = null
-melee_hit_delay = null
-melee_knockback_strength = null
-
-[node name="MageCharacter" parent="." instance=ExtResource("3_c5n87")]
-character_id = null
-movement_speed = null
-sprint_speed = null
-jump_velocity = null
-dash_speed = null
-dash_duration = null
-dash_cooldown = null
-is_dashing = null
-dash_timer = null
-dash_cooldown_timer = null
-dash_direction = null
-max_mana = null
-current_mana = null
-max_stamina = null
-current_stamina = null
-max_health = null
-current_health = null
-invincibility_duration = null
-fly_speed = null
-fly_vertical_speed = null
-fly_accel = null
-fly_toggle_action = null
-projectile_scene = null
-projectile_speed_multiplier = null
-projectile_spawn_offset = null
-mouse_sensitivity = null
-crit_chance = null
-crit_damage_multiplier = null
-melee_range = null
-melee_angle = null
-melee_cooldown = null
-melee_hit_delay = null
-melee_knockback_strength = null
-
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.59150475, 0.5292382, -0.6083001, -0.3689532, 0.8484733, 0.37942934, 0.7169349, 0, 0.69714016, -37.3179, 23.239573, 0)
-
-[node name="EnemySpawner" parent="." instance=ExtResource("4_45omm")]
-spawn_radius_min = null
-spawn_radius_max = null
-spawn_height_offset = 0.0
-max_spawn_attempts = null
-
-[node name="RoundManager" parent="." instance=ExtResource("5_24jjs")]
-
-[node name="WaveManager" parent="." instance=ExtResource("6_7qfjm")]
-
-[node name="RoomManager" type="Node3D" parent="."]
-script = ExtResource("7_nu8v0")
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_p5gvv")
-
-[node name="UI" type="CanvasLayer" parent="."]
-
-[node name="ControlsOverlay" parent="UI" instance=ExtResource("14_5juwt")]
-
-[node name="HotBar" parent="UI" instance=ExtResource("8_mwy0r")]
-
-[node name="TextureRect" type="TextureRect" parent="UI"]
-modulate = Color(0.6681772, 0.7399487, 0.58824646, 0.569)
-visibility_layer = 2
-anchors_preset = -1
-anchor_left = 0.48900002
-anchor_top = 0.5
-anchor_right = 0.48900002
-anchor_bottom = 0.5
-offset_left = -48.328003
-offset_top = -49.0
-offset_right = 463.672
-offset_bottom = 463.0
-grow_horizontal = 2
+[node name="MarginContainer" type="MarginContainer" parent="."]
+custom_minimum_size = Vector2(100, 0)
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 1.0
 grow_vertical = 2
-scale = Vector2(0.19, 0.19)
-texture = ExtResource("9_odn7i")
 
-[node name="PauseMenu" parent="UI" instance=ExtResource("10_douti")]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
 
-[node name="ChestSpawner" type="Node3D" parent="."]
-script = ExtResource("11_84eac")
-chest_scene = ExtResource("12_juui6")
+[node name="Label11" type="Label" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "\\ - Show/hide controls"
 
-[node name="HealthUI" parent="." instance=ExtResource("13_l2roc")]
+[node name="ToggleableControls" type="VBoxContainer" parent="MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
+layout_mode = 2
+text = "Controls:"
+
+[node name="Label2" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
+layout_mode = 2
+text = "WASD- Move"
+
+[node name="Label7" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
+layout_mode = 2
+text = "TAB- pause"
+
+[node name="Label6" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
+layout_mode = 2
+text = "E- Dash"
+
+[node name="Label3" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
+layout_mode = 2
+text = "F- fly
+Space- upwards
+Arrow Down- downwards"
+
+[node name="Label4" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
+layout_mode = 2
+text = "Left Click- shoot"
+
+[node name="Label8" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
+layout_mode = 2
+text = "Right Click - use item"
+
+[node name="Label11" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
+layout_mode = 2
+text = "Scroll Wheel - Change item from hotbar"
+
+[node name="Label12" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
+layout_mode = 2
+text = "0 - Swap Weapon"
+
+[node name="Label9" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
+layout_mode = 2
+text = "6 - Pickup item"
+
+[node name="Label10" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
+layout_mode = 2
+text = "7 - Drop item"
+
+[node name="Label5" type="Label" parent="MarginContainer/VBoxContainer/ToggleableControls"]
+layout_mode = 2
+text = "Dedug/ Testing
+G- kill all enemies
+H- skip to boss wave
+N - Advance to next room
+? - Query if player is in current room"
