@@ -44,6 +44,7 @@ const CHAR_DATA: Dictionary = {
 var selected_character: String = "mage"
 
 func _ready() -> void:
+	MusicManager.play_title_music()
 	selected_character = SaveManager.get_selected_character()
 	if selected_character.is_empty() or not SaveManager.is_character_unlocked(selected_character):
 		selected_character = "mage"

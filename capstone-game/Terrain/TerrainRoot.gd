@@ -342,3 +342,9 @@ func debug_chunk_visual(chunk_node: Node) -> void:
 	marker.transform = Transform3D(Basis(), chunk_node.global_transform.origin)
 	get_tree().root.add_child(marker) # put in root so it's not removed with chunk
 	print("placed visibility marker at", chunk_node.global_transform.origin)
+
+func get_tunnel_for_dir(dir: String) -> Node3D:
+	return tunnels.get(dir, null) as Node3D
+
+func get_next_tunnel() -> Node3D:
+	return get_tunnel_for_dir(next_dir)

@@ -34,4 +34,8 @@ func _toggle_pause() -> void:
 func _start_countdown() -> void:
 	var countdown_scene = preload("res://scenes/Countdown.tscn")
 	var countdown = countdown_scene.instantiate()
+	countdown.finished.connect(_on_countdown_finished)
 	add_child(countdown)
+
+func _on_countdown_finished() -> void:
+	MusicManager.play_game_music()

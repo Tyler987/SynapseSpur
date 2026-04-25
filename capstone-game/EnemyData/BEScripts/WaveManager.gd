@@ -163,26 +163,26 @@ func _update_player_wave(wave: int) -> void:
 		player.update_run_wave(wave)
 
 # DEBUG: Skip to boss wave with current round
-func skip_to_boss_wave():
-	print("=== SKIPPING TO BOSS WAVE ===")
+# func skip_to_boss_wave():
+# 	print("=== SKIPPING TO BOSS WAVE ===")
 	
-	# Clear all current enemies
-	if enemy_spawner and enemy_spawner.has_method("clear_all_enemies"):
-		enemy_spawner.clear_all_enemies()
+# 	# Clear all current enemies
+# 	if enemy_spawner and enemy_spawner.has_method("clear_all_enemies"):
+# 		enemy_spawner.clear_all_enemies()
 	
-	# Stop current wave
-	is_active = false
+# 	# Stop current wave
+# 	is_active = false
 	
-	# Get current round from RoundManager
-	var round_manager = get_node_or_null("../RoundManager")
-	if round_manager == null:
-		round_manager = get_tree().get_first_node_in_group("round_manager")
+# 	# Get current round from RoundManager
+# 	var round_manager = get_node_or_null("../RoundManager")
+# 	if round_manager == null:
+# 		round_manager = get_tree().get_first_node_in_group("round_manager")
 	
-	var current_round = 1
-	if round_manager and round_manager.has_method("get_current_round"):
-		current_round = round_manager.get_current_round()
+# 	var current_round = 1
+# 	if round_manager and round_manager.has_method("get_current_round"):
+# 		current_round = round_manager.get_current_round()
 	
-	print("Starting boss wave for Round ", current_round)
+# 	print("Starting boss wave for Round ", current_round)
 	
-	# Start boss wave (wave 6)
-	start_wave(6, current_round, true)
+# 	# Start boss wave (wave 6)
+# 	start_wave(6, current_round, true)
