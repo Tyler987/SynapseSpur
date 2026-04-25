@@ -240,7 +240,8 @@ func _try_give_random_new_weapon(player: Node) -> bool:
 	else:
 		if not player.equipped_projectiles.has(chosen):
 			player.equipped_projectiles.append(chosen)
-	ShowText.show_text("You got a new attack!\nPress 0 to swap attacks.",Color.YELLOW,4.0,35)
+	var swap_weapon_key := InputPromptUtils.action_text("swap_weapon")
+	ShowText.show_text("You got a new attack!\nPress %s to swap attacks." % swap_weapon_key, Color.YELLOW, 4.0, 35)
 	print("chest opened! granted a new weapon")
 	return true
 
