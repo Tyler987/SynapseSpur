@@ -118,6 +118,10 @@ var gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 var has_spawned = false
 var h_key_pressed_last_frame = false
 var spawn_offset = 0.5
+var debug_tree_scenes: Array[PackedScene] = [
+	preload("res://Terrain/Obstacles/tree1.tscn"),
+	preload("res://Terrain/Obstacles/tree2.tscn")
+]
 
 func _ready():
 	# debug: log which instance is starting up
@@ -382,6 +386,9 @@ func _update_knight_animations():
 			state_machine.travel("Idle")
 
 func _input(event):
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_J:
+		_trap_boss_between_trees()
+
 	if event.is_action_pressed(fly_toggle_action):
 		flying = !flying
 		if flying:
@@ -1245,3 +1252,58 @@ func _skip_to_boss_wave():
 		wave_manager.skip_to_boss_wave()
 	else:
 		print("error: wave manager not found or skip method missing!")
+
+func _trap_boss_between_trees() -> void:
+	var boss := _find_active_boss()
+	if boss == null:
+		print("debug trap: no active boss found")
+		return
+
+	if debug_tree_scenes.is_empty():
+		print("debug trap: tree scenes missing")
+		return
+
+	# Keep the boss centered and place two nearby trees with a narrow gap.
+	var root := get_tree().current_scene
+	var trap_center := boss.global_position
+	boss.velocity = Vector3.ZERO
+	boss.global_position = trap_center
+
+	var forward := Vector3.FORWARD
+	var debug_player := get_tree().get_first_node_in_group("player") as Node3D
+	if debug_player == null:
+		debug_player = self
+	if debug_player != null:
+		forward = (debug_player.global_position - trap_center).normalized()
+		forward.y = 0.0
+		if forward.length_squared() <= 0.001:
+			forward = Vector3.FORWARD
+	var side := forward.cross(Vector3.UP).normalized()
+	if side.length_squared() <= 0.001:
+		side = Vector3.RIGHT
+
+	var gap := 1.1
+	var spawn_points := [
+		trap_center + side * gap,
+		trap_center - side * gap
+	]
+
+	for i in range(spawn_points.size()):
+		var scene: PackedScene = debug_tree_scenes[i % debug_tree_scenes.size()]
+		var tree := scene.instantiate() as Node3D
+		if tree == null:
+			continue
+		tree.global_position = spawn_points[i]
+		tree.rotation.y = randf() * TAU
+		tree.add_to_group("obstacle")
+		root.add_child(tree)
+
+	print("debug trap: boss trapped between trees (J)")
+
+func _find_active_boss() -> Enemy:
+	for enemy_node in get_tree().get_nodes_in_group("enemies"):
+		if enemy_node == null or not is_instance_valid(enemy_node):
+			continue
+		if enemy_node is Boss:
+			return enemy_node as Enemy
+	return null

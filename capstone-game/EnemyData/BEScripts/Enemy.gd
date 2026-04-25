@@ -241,7 +241,7 @@ func _physics_process(delta):
 	horizontal_delta.y = 0.0
 	if _backup_timer <= 0.0 and distance_to_player > attack_range and (velocity.x != 0.0 or velocity.z != 0.0):
 		var actual_distance := horizontal_delta.length()
-		var expected_distance := Vector2(velocity.x, velocity.z).length() * delta
+		var expected_distance: float = Vector2(velocity.x, velocity.z).length() * delta
 	
 		if expected_distance > 0.001 and actual_distance < expected_distance * 0.2:
 			_stuck_timer += delta
