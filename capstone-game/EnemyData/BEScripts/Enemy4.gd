@@ -96,7 +96,7 @@ func set_maximum_health(value: float):
 	current_health = min(current_health, max_health)
 
 func attack_player():
-	if is_player_dead():
+	if is_player_dead() or is_dead:
 		return
 	is_attacking = true
 	can_attack = false

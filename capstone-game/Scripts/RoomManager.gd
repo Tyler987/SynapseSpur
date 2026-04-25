@@ -61,7 +61,7 @@ func advance_room() -> Node3D:
 			await get_tree().process_frame
 			if "carve_tunnel" in new_room:
 				new_room.carve_tunnel(_opposite_dir(dir))
-	_cleanup_old_rooms()
+	# _cleanup_old_rooms()
 	emit_signal("room_advanced", new_room, old_room)
 	return new_room
 
@@ -208,7 +208,7 @@ func _get_player() -> Node3D:
 		return players[0] as Node3D
 	return null
 
-func _cleanup_old_rooms() -> void:
+func cleanup_old_rooms() -> void:
 	if max_rooms_to_keep <= 0:
 		return
 	while _rooms.size() > max_rooms_to_keep:

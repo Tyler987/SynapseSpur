@@ -12,6 +12,7 @@ const CHAR_SELECT_SCENE_PATH = "res://scenes/CharacterSelection.tscn"
 func _ready() -> void:
 	get_tree().paused = false
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	MusicManager.play_title_music()
 	
 	play_btn.pressed.connect(_on_play_pressed)
 	settings_btn.pressed.connect(_on_settings_pressed)

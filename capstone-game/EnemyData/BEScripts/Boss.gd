@@ -18,7 +18,15 @@ func _ready():
 	attack_cooldown = 1.2  # slower boss attack
 
 	super._ready()
-
+	
+	# lower pitch to be boss soundy
+	if hit:
+		hit.pitch_scale = 0.8
+	if walk:
+		walk.pitch_scale = 0.8
+	if die_sound:
+		die_sound.pitch_scale = 0.7
+	
 	experience_value *= 10
 
 	# uses animation tree like enemy

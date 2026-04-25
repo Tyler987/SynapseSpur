@@ -143,7 +143,7 @@ func complete_round():
 		directional_arrow.clear_target()
 	
 	print("Player is inside room! Continuing...")
-	
+	room_manager.cleanup_old_rooms()
 	# Reset wave counter
 	wave_manager.current_wave = 1
 	

@@ -141,7 +141,7 @@ func update_audio():
 	if not walk or not die_sound:
 		print("no proper audio!")
 		return
-	if velocity.x == 0 and velocity.y == 0:
+	if velocity.x == 0 and velocity.z == 0:
 		walk.stop()
 	elif not walk.playing:
 		walk.play()

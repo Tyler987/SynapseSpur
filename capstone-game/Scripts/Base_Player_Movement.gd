@@ -50,6 +50,8 @@ var base_damage: float = 100000.0
 var base_defence: float = 0.0
 var current_defence: float = 0.0
 var health_percentage: float = 1.0
+var is_sprinting: bool = false
+var is_speed_boosted: bool = false
 var is_stunned: bool = false
 var is_slowed: bool = false
 var is_poisoned: bool = false
@@ -268,7 +270,7 @@ func _physics_process(delta):
 
 		var wants_to_sprint = Input.is_action_pressed("sprint")
 		var can_sprint = wants_to_sprint and current_stamina > 0
-		var is_sprinting = can_sprint and direction.length() > 0
+		is_sprinting = can_sprint and direction.length() > 0
 
 		if is_sprinting:
 			stamina_use_cooldown_timer = stamina_regen_delay
@@ -316,8 +318,11 @@ func update_audio():
 	if not walk:
 		print("no walking audio!")
 		return
-	if is_dashing:
+	
+	if is_dashing or is_sprinting:
 		walk.pitch_scale = 1.2
+	elif is_speed_boosted:
+		walk.pitch_scale = 1.4
 	else:
 		walk.pitch_scale = 1
 	if flying or not is_on_floor() or (velocity.x == 0 and velocity.z == 0):
