@@ -38,6 +38,7 @@ func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Ar
 	result["walls"] = {}
 	# obstacles
 	result["obstacle"] = {}
+	result["avoid"] = {}
 	
 	# texture
 	var texture: Array[float] = []
@@ -103,14 +104,17 @@ func generate_heightmap(chunk_x: int, chunk_z: int, cfg: TerrainConfig, edge: Ar
 				var random = randf()
 				var total = 0.0
 				var obstacle: PackedScene
+				var avoid = false
 				for i in len(cfg.obstacle_weights):
 					var total_old = total
 					total += cfg.obstacle_weights[i]
 					if total_old <= random and random <= total:
 						obstacle = cfg.obstacles[i]
+						avoid = cfg.avoid[i]
 					
 				# print(obstacle.resource_path)
 				result["obstacle"][idx] = (obstacle)
+				result["avoid"][idx] = avoid
 			
 			# texture collector
 			texture[idx] = (tex_noise.get_noise_2d(sx, sz) + 1) / 2
