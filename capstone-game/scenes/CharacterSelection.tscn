@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://dh84pt3w2i688"]
+[gd_scene load_steps=7 format=3 uid="uid://dh84pt3w2i688"]
 
 [ext_resource type="Script" uid="uid://dq3opnw20cpm1" path="res://Scripts/CharacterSelection.gd" id="1_o564h"]
 [ext_resource type="Texture2D" uid="uid://dgjl5donlelbj" path="res://icon.svg" id="2_5se5x"]
@@ -13,6 +13,14 @@ border_width_bottom = 1
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_o564h"]
 bg_color = Color(6.906763e-06, 0.57159615, 0.11259986, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5se5x"]
+bg_color = Color(0.2509804, 0.2509804, 0.2509804, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99215686, 0.96862745, 0, 1)
 
 [node name="CharacterSelection" type="Control"]
 layout_mode = 3
@@ -30,6 +38,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 color = Color(0.1254902, 0.0627451, 0.0627451, 1)
 
 [node name="TopBar" type="MarginContainer" parent="."]
@@ -37,6 +46,7 @@ layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 grow_horizontal = 2
+mouse_filter = 2
 theme_override_constants/margin_left = 20
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 20
@@ -76,6 +86,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme_override_constants/margin_left = 60
 theme_override_constants/margin_top = 120
 theme_override_constants/margin_right = 60
@@ -320,3 +331,17 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_o564h")
 text = "Select"
+
+[node name="BackButton" type="Button" parent="."]
+unique_name_in_owner = true
+process_mode = 3
+layout_mode = 0
+offset_left = 20.0
+offset_top = 57.0
+offset_right = 82.0
+offset_bottom = 82.0
+size_flags_horizontal = 0
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.99215686, 0.96862745, 0, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_5se5x")
+text = "← BACK"

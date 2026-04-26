@@ -65,22 +65,40 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _load_from_save() -> void:
 	if not SaveManager.data.has("settings"):
-		return
+		SaveManager.data["settings"] = {}
 
 	var s: Dictionary = SaveManager.data["settings"]
 
+	# Difficulty
 	if s.has("difficulty"):
-		var diff_text: String = s["difficulty"]
+		var diff_text: String = str(s["difficulty"])
 		var idx := _find_difficulty_index(diff_text)
 		if idx != -1:
 			difficulty_option.select(idx)
 
+	# Master Volume
 	if s.has("master_volume"):
 		slider_master.value = float(s["master_volume"])
+	else:
+		slider_master.value = 1.0
+
+	_apply_volume("Master", slider_master.value)
+
+	# Music Volume
 	if s.has("music_volume"):
 		slider_music.value = float(s["music_volume"])
+	else:
+		slider_music.value = 1.0
+
+	_apply_volume("Music", slider_music.value)
+
+	# SFX Volume
 	if s.has("sfx_volume"):
 		slider_sfx.value = float(s["sfx_volume"])
+	else:
+		slider_sfx.value = 1.0
+
+	_apply_volume("SFX", slider_sfx.value)
 
 	_update_volume_label(label_master, slider_master.value)
 	_update_volume_label(label_music, slider_music.value)
@@ -139,16 +157,32 @@ func _on_difficulty_option_item_selected(_idx: int) -> void:
 	_save_to_manager()
 
 func _on_master_volume_value_changed(value: float) -> void:
+	_apply_volume("Master", value)
 	_update_volume_label(label_master, value)
 	_save_to_manager()
 
+
 func _on_music_volume_value_changed(value: float) -> void:
+	_apply_volume("Music", value)
 	_update_volume_label(label_music, value)
 	_save_to_manager()
 
+
 func _on_sfx_volume_value_changed(value: float) -> void:
+	_apply_volume("SFX", value)
 	_update_volume_label(label_sfx, value)
 	_save_to_manager()
+
+
+func _apply_volume(bus_name: String, value: float) -> void:
+	var bus_index := AudioServer.get_bus_index(bus_name)
+
+	if bus_index == -1:
+		push_warning("Audio bus not found: " + bus_name)
+		return
+
+	var db: float = linear_to_db(value) if value > 0.0 else -80.0
+	AudioServer.set_bus_volume_db(bus_index, db)
 
 func _on_back_pressed() -> void:
 	if return_to == "pause_menu":

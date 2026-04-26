@@ -661,6 +661,10 @@ func die() -> void:
 		game_over_menu.show_game_over_menu()
 	else:
 		push_error("GameOverMenu node not found.")
+		
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		
+	
 
 func show_game_over():
 	var health_ui_node = get_tree().current_scene.get_node_or_null("HealthUI")

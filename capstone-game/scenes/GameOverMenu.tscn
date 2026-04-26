@@ -50,18 +50,12 @@ corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
 
-[node name="GameOverMenu" type="Control"]
+[node name="GameOverMenu" type="CanvasLayer"]
 process_mode = 2
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+layer = 100
 script = ExtResource("1_gstvf")
 
 [node name="Overlay" type="ColorRect" parent="."]
-layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -71,7 +65,6 @@ color = Color(1, 1, 1, 0)
 
 [node name="Panel" type="Panel" parent="."]
 custom_minimum_size = Vector2(600, 400)
-layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5

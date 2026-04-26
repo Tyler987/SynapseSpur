@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3 uid="uid://dvkwb173m0v1h"]
+[gd_scene load_steps=21 format=3 uid="uid://dvkwb173m0v1h"]
 
 [ext_resource type="PackedScene" uid="uid://cw3uo0fsbetf" path="res://Character/Mage_Character.tscn" id="1_2wev1"]
 [ext_resource type="Script" uid="uid://dbveiq21qbqs2" path="res://Scripts/World1.gd" id="1_53fhs"]

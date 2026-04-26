@@ -35,12 +35,14 @@ func _ready() -> void:
 
 	intro_player = AudioStreamPlayer.new()
 	intro_player.name = "IntroPlayer"
+	intro_player.bus = "Music"
 	intro_player.volume_db = MUSIC_ATTENUATION_DB
 	add_child(intro_player)
 	intro_player.finished.connect(_on_intro_finished)
 
 	loop_player = AudioStreamPlayer.new()
 	loop_player.name = "LoopPlayer"
+	loop_player.bus = "Music"
 	loop_player.volume_db = MUSIC_ATTENUATION_DB
 	add_child(loop_player)
 	loop_player.finished.connect(_on_loop_finished)

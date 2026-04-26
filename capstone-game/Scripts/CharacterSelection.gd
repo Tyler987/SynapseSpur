@@ -1,7 +1,12 @@
 extends Control
 
 const GAME_SCENE := "res://Map1/World1.tscn"
+const MAIN_MENU_SCENE := "res://scenes/MainMenu.tscn"
 
+
+
+
+@onready var back_button: Button = $BackButton
 @onready var start_game_btn:  Button      = _safe("%StartGame")
 @onready var portrait:        TextureRect = _safe("%Portrait")
 @onready var character_name:  Label       = _safe("%CharacterName")
@@ -62,7 +67,13 @@ func _ready() -> void:
 		knight_select_btn.pressed.connect(_on_knight_selected)
 
 	_refresh_ui()
+	
+	back_button.pressed.connect(_on_back_pressed)
 
+func _on_back_pressed() -> void:
+	print("Back pressed")  # for testing
+	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	
 func _refresh_ui() -> void:
 	_refresh_left_panel()
 	_refresh_mage_card()
