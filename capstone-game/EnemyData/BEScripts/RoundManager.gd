@@ -1,6 +1,7 @@
 extends Node
 class_name RoundManager
 
+@onready var round_indicator: Label = $"../RoundIndicator"
 # Round configuration
 @export var waves_per_round: int = 6
 @export var time_between_waves: float = 5.0
@@ -64,6 +65,7 @@ func _ready():
 # Start a new round
 func start_round():
 	current_round += 1
+	update_round_indicator(current_round)
 	is_round_active = true
 	
 	emit_signal("round_starting", current_round)
@@ -150,6 +152,12 @@ func complete_round():
 	await get_tree().create_timer(time_between_rounds).timeout
 	
 	start_round()
+	
+func update_round_indicator(round_number: int) -> void:
+	if round_indicator:
+		round_indicator.text = "Round %d" % round_number
+	else:
+		push_warning("RoundIndicator not found")
 
 func get_current_round() -> int:
 	return current_round

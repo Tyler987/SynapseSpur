@@ -27,6 +27,7 @@ func _ready():
 	enemy_spawner = get_node_or_null("../EnemySpawner")
 	if not enemy_spawner:
 		push_error("WaveManager: EnemySpawner not found!")
+		
 
 # Start a new wave with specified parameters
 func start_wave(wave_number: int, round_number: int, is_boss: bool = false):
@@ -161,6 +162,7 @@ func _update_player_wave(wave: int) -> void:
 	var player = get_tree().get_first_node_in_group("player")
 	if player and player.has_method("update_run_wave"):
 		player.update_run_wave(wave)
+		
 
 # DEBUG: Skip to boss wave with current round
 # func skip_to_boss_wave():
