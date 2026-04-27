@@ -218,6 +218,7 @@ func apply_speed_boost():
 		return
 	
 	is_speed_boosted = true
+	player.is_speed_boosted = true
 	
 	# boost the player's speed property
 	if "movement_speed" in player:
@@ -242,6 +243,7 @@ func remove_speed_boost():
 		return
 	
 	is_speed_boosted = false
+	player.is_speed_boosted = false
 	
 	# restore original speed
 	if "movement_speed" in player:

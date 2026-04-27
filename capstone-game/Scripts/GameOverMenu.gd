@@ -1,4 +1,4 @@
-extends Control
+extends CanvasLayer
 
 const MAIN_MENU_SCENE := "res://scenes/MainMenu.tscn"
 const GAME_SCENE := "res://Map1/World1.tscn"

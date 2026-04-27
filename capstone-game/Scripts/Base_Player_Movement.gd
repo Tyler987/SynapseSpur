@@ -50,6 +50,8 @@ var base_damage: float = 100000.0
 var base_defence: float = 0.0
 var current_defence: float = 0.0
 var health_percentage: float = 1.0
+var is_sprinting: bool = false
+var is_speed_boosted: bool = false
 var is_stunned: bool = false
 var is_slowed: bool = false
 var is_poisoned: bool = false
@@ -258,7 +260,7 @@ func _physics_process(delta):
 
 		var wants_to_sprint = Input.is_action_pressed("sprint")
 		var can_sprint = wants_to_sprint and current_stamina > 0
-		var is_sprinting = can_sprint and direction.length() > 0
+		is_sprinting = can_sprint and direction.length() > 0
 
 		if is_sprinting:
 			stamina_use_cooldown_timer = stamina_regen_delay
@@ -306,8 +308,11 @@ func update_audio():
 	if not walk:
 		print("no walking audio!")
 		return
-	if is_dashing:
+	
+	if is_dashing or is_sprinting:
 		walk.pitch_scale = 1.2
+	elif is_speed_boosted:
+		walk.pitch_scale = 1.4
 	else:
 		walk.pitch_scale = 1
 	if flying or not is_on_floor() or (velocity.x == 0 and velocity.z == 0):
@@ -662,6 +667,10 @@ func die() -> void:
 		game_over_menu.show_game_over_menu()
 	else:
 		push_error("GameOverMenu node not found.")
+		
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		
+	
 
 func show_game_over():
 	var health_ui_node = get_tree().current_scene.get_node_or_null("HealthUI")
@@ -1238,14 +1247,10 @@ func _kill_all_enemies():
 	print("all enemies killed!")
 
 func _skip_to_boss_wave():
-	print("skip to boss wave")
-	_kill_all_enemies()
-
-	var wave_manager = get_node_or_null("../WaveManager")
-	if wave_manager == null:
-		wave_manager = get_tree().get_first_node_in_group("wave_manager")
-
-	if wave_manager and wave_manager.has_method("skip_to_boss_wave"):
-		wave_manager.skip_to_boss_wave()
+	var round_manager = get_node_or_null("../RoundManager")
+	if round_manager == null:
+		round_manager = get_tree().get_first_node_in_group("round_manager")
+	if round_manager and round_manager.has_method("skip_to_boss_wave"):
+		round_manager.skip_to_boss_wave()
 	else:
-		print("error: wave manager not found or skip method missing!")
+		print("error: round manager not found or skip method missing!")

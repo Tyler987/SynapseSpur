@@ -1,13 +1,15 @@
-[gd_scene load_steps=19 format=3 uid="uid://dvkwb173m0v1h"]
+[gd_scene load_steps=21 format=3 uid="uid://dvkwb173m0v1h"]
 
 [ext_resource type="PackedScene" uid="uid://cw3uo0fsbetf" path="res://Character/Mage_Character.tscn" id="1_2wev1"]
 [ext_resource type="Script" uid="uid://dbveiq21qbqs2" path="res://Scripts/World1.gd" id="1_53fhs"]
 [ext_resource type="PackedScene" uid="uid://diakuqnurwdt3" path="res://EnemyData/Spawner/EnemySpawner.tscn" id="1_p5gvv"]
 [ext_resource type="PackedScene" uid="uid://bqjq2n54o40o5" path="res://CharacterAssets/KnightAssets/KnightCharacter.tscn" id="2_4fhu7"]
-[ext_resource type="PackedScene" path="res://Map1/RoundManager.tscn" id="6_6lpfo"]
-[ext_resource type="PackedScene" path="res://Map1/WaveManager.tscn" id="7_6lpfo"]
+[ext_resource type="PackedScene" uid="uid://de3awxpobp4d7" path="res://scenes/DirectionalArrow.tscn" id="2_8wljc"]
+[ext_resource type="PackedScene" uid="uid://c86gcx5ico4lh" path="res://Map1/RoundManager.tscn" id="6_6lpfo"]
+[ext_resource type="PackedScene" uid="uid://dra314cacq68b" path="res://Map1/WaveManager.tscn" id="7_6lpfo"]
 [ext_resource type="Script" uid="uid://c50fyijcqquoa" path="res://Scripts/RoomManager.gd" id="7_tf471"]
 [ext_resource type="PackedScene" uid="uid://c3ae5syh6axsp" path="res://scenes/PauseMenu.tscn" id="8_tf471"]
+[ext_resource type="PackedScene" uid="uid://y5n7adjctky3" path="res://scenes/ControlsOverlay.tscn" id="9_tf471"]
 [ext_resource type="PackedScene" uid="uid://covii58roe1bb" path="res://scenes/HotBar.tscn" id="10_rew8a"]
 [ext_resource type="Script" uid="uid://dpy6odhu2avfq" path="res://Scripts/ChestSpawner.gd" id="11_stctl"]
 [ext_resource type="Texture2D" uid="uid://nxw1cxtqw302" path="res://CharacterAssets/MageAssets/crosshair.png" id="12_5osmh"]
@@ -34,6 +36,8 @@ glow_enabled = true
 [node name="world" type="Node3D" groups=["Boss", "Enemy", "Player"]]
 script = ExtResource("1_53fhs")
 
+[node name="DirectionalArrow" parent="." instance=ExtResource("2_8wljc")]
+
 [node name="KnightCharacter" parent="." instance=ExtResource("2_4fhu7")]
 
 [node name="MageCharacter" parent="." instance=ExtResource("1_2wev1")]
@@ -56,7 +60,7 @@ environment = SubResource("Environment_p5gvv")
 
 [node name="UI" type="CanvasLayer" parent="."]
 
-[node name="ControlsOverlay" parent="UI" instance=ExtResource("10_rew8a")]
+[node name="ControlsOverlay" parent="UI" instance=ExtResource("9_tf471")]
 
 [node name="HotBar" parent="UI" instance=ExtResource("10_rew8a")]
 
@@ -89,3 +93,13 @@ chest_scene = ExtResource("12_kiigc")
 visible = false
 
 [node name="BossDefeatedNotice" parent="." instance=ExtResource("17_vle6u")]
+
+[node name="RoundIndicator" type="Label" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -20.0
+offset_right = 20.0
+offset_bottom = 23.0
+grow_horizontal = 2
+text = "Round 1"

@@ -1,6 +1,7 @@
 extends Node
 class_name RoundManager
 
+@onready var round_indicator: Label = $"../RoundIndicator"
 # Round configuration
 @export var waves_per_round: int = 6
 @export var time_between_waves: float = 5.0
@@ -17,6 +18,7 @@ var wave_manager
 var terrain_root: TerrainRoot
 var room_manager: RoomManager
 var player: Node3D
+var directional_arrow: Node3D
 
 signal round_starting(round_number)
 signal round_started(round_number)
@@ -50,6 +52,7 @@ func _ready():
 	if not terrain_root:
 		push_error("RoundManager: TerrainRoot not found!")
 		return
+	directional_arrow = terrain_root.get_node_or_null("../DirectionalArrow")
 	
 	# Connect signals
 	enemy_spawner.all_enemies_defeated.connect(_on_all_enemies_defeated)
@@ -62,6 +65,7 @@ func _ready():
 # Start a new round
 func start_round():
 	current_round += 1
+	update_round_indicator(current_round)
 	is_round_active = true
 	
 	emit_signal("round_starting", current_round)
@@ -130,18 +134,30 @@ func complete_round():
 	
 	print("Waiting for player to enter the room to start...")
 
+	if directional_arrow and terrain_root:
+		# var tunnel = terrain_root.get_next_tunnel()
+		directional_arrow.set_target_node(terrain_root)
+
 	# hacky but wait
 	while not is_player_inside_room(terrain_root):
 		await get_tree().create_timer(0.1).timeout
+	if directional_arrow:
+		directional_arrow.clear_target()
 	
 	print("Player is inside room! Continuing...")
-	
+	room_manager.cleanup_old_rooms()
 	# Reset wave counter
 	wave_manager.current_wave = 1
 	
 	await get_tree().create_timer(time_between_rounds).timeout
 	
 	start_round()
+	
+func update_round_indicator(round_number: int) -> void:
+	if round_indicator:
+		round_indicator.text = "Round %d" % round_number
+	else:
+		push_warning("RoundIndicator not found")
 
 func get_current_round() -> int:
 	return current_round
@@ -175,6 +191,22 @@ func is_player_inside_room(room: TerrainRoot) -> bool:
 		player_pos.z >= room_pos.z - half_size and
 		player_pos.z <= room_pos.z + half_size
 	)
+
+func skip_to_boss_wave():
+	# function designed to cleanely skip to the boss wave for testing/dev purposes
+	if enemy_spawner == null or wave_manager == null:
+		return
+	
+	print("=== SKIPPING TO BOSS WAVE ===")
+	if current_round <= 0:
+		current_round = 1 # make sure that the current round is not 0 so boss wave doesn't explode
+	# stop current wave
+	enemy_spawner.clear_all_enemies()
+	wave_manager.fail_wave()
+	# cleanely start the boss wave
+	await wave_manager.start_wave(waves_per_round, current_round, true)
+	
+	return
 
 
 func _input(event: InputEvent) -> void:

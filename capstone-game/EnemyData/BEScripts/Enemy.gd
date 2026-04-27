@@ -1,5 +1,5 @@
-extends CharacterBody3D
 class_name Enemy
+extends CharacterBody3D
 
 @export var healing_orb_scene: PackedScene = preload("res://EnemyData/Enemies/HealingOrb.tscn")
 @export var damage_orb_scene: PackedScene = preload("res://EnemyData/Enemies/DamageOrb.tscn")
@@ -23,7 +23,6 @@ var player: Node3D
 var is_attacking: bool = false
 var can_attack: bool = true
 var is_dead: bool = false
-var last_pos: Array[Vector3] = []
 
 @onready var hit: AudioStreamPlayer3D = $hit
 @onready var walk: AudioStreamPlayer3D = $walk
@@ -31,6 +30,18 @@ var last_pos: Array[Vector3] = []
 
 signal enemy_died(enemy, exp_value)
 signal enemy_damaged_player(damage)
+
+# obstacle avoidance information
+@export var obstacle_probe_distance: float = 4.5
+@export var obstacle_probe_radius: float = 0.9
+@export var avoidance_angles: Array[float] = [30.0, 50.0, 70.0, 90.0]
+@export var stuck_time_threshold: float = 0.25
+@export var backup_time: float = 0.75
+
+var _stuck_timer: float = 0.0
+var _backup_timer: float = 0.0
+var _backup_direction: Vector3 = Vector3.ZERO
+
 
 func _ready():
 	current_health = base_health
@@ -55,6 +66,101 @@ func is_player_dead() -> bool:
 	if player.has_method("get_is_dead"):
 		return player.get_is_dead()
 	return false
+
+func _ray_hits_obstacle(direction: Vector3, lateral_offset: float = 0.0) -> bool:
+	if direction.length_squared() <= 0.001:
+		return true
+
+	var flat_direction := direction.normalized()
+	flat_direction.y = 0.0
+	var origin := global_position + Vector3(0, obstacle_probe_radius, 0)
+	if abs(lateral_offset) > 0.001:
+		var side := flat_direction.cross(Vector3.UP).normalized()
+		origin += side * lateral_offset
+
+	var query := PhysicsRayQueryParameters3D.create(
+		origin,
+		origin + flat_direction * obstacle_probe_distance
+	)
+	query.collision_mask = collision_mask
+	query.exclude = [self]
+
+	var result := get_world_3d().direct_space_state.intersect_ray(query)
+	if result.is_empty():
+		return false
+
+	var collider = result.get("collider")
+	return collider != null and collider.is_in_group("obstacle")
+
+func _get_steering_direction(target_direction: Vector3) -> Vector3:
+	if target_direction.length_squared() <= 0.001:
+		return Vector3.ZERO
+
+	var desired := target_direction
+	desired.y = 0.0
+
+	var center_blocked := _ray_hits_obstacle(desired, 0.0)
+	var left_blocked := _ray_hits_obstacle(desired, obstacle_probe_radius)
+	var right_blocked := _ray_hits_obstacle(desired, -obstacle_probe_radius)
+
+	if not center_blocked and not left_blocked and not right_blocked:
+		return desired
+
+	var best_direction := Vector3.ZERO
+	var best_score := -1.0
+
+	for angle_deg in avoidance_angles:
+		var angle_rad := deg_to_rad(angle_deg)
+
+		var left_dir := desired.rotated(Vector3.UP, angle_rad).normalized()
+		left_dir.y = 0.0
+		var left_hits := int(_ray_hits_obstacle(left_dir, 0.0)) + int(_ray_hits_obstacle(left_dir, obstacle_probe_radius)) + int(_ray_hits_obstacle(left_dir, -obstacle_probe_radius))
+		var left_score := 3.0 - float(left_hits)
+		if left_score > best_score:
+			best_score = left_score
+			best_direction = left_dir
+		if left_hits == 0:
+			return left_dir
+
+		var right_dir := desired.rotated(Vector3.UP, -angle_rad).normalized()
+		right_dir.y = 0.0
+		var right_hits := int(_ray_hits_obstacle(right_dir, 0.0)) + int(_ray_hits_obstacle(right_dir, obstacle_probe_radius)) + int(_ray_hits_obstacle(right_dir, -obstacle_probe_radius))
+		var right_score := 3.0 - float(right_hits)
+		if right_score > best_score:
+			best_score = right_score
+			best_direction = right_dir
+		if right_hits == 0:
+			return right_dir
+
+	if best_score > 0.0:
+		return best_direction
+
+	return Vector3.ZERO
+
+func _start_backup_mode(target_direction: Vector3) -> void:
+	var flat_target := target_direction.normalized()
+	flat_target.y = 0.0
+
+	if flat_target.length_squared() <= 0.001:
+		_backup_direction = Vector3.BACK
+	else:
+		var backward_dir := -flat_target
+		var left_dir := flat_target.rotated(Vector3.UP, deg_to_rad(90)).normalized()
+		var right_dir := flat_target.rotated(Vector3.UP, deg_to_rad(-90)).normalized()
+		left_dir.y = 0.0
+		right_dir.y = 0.0
+
+		if not _ray_hits_obstacle(backward_dir, 0.0):
+			_backup_direction = backward_dir
+		elif not _ray_hits_obstacle(left_dir, 0.0):
+			_backup_direction = left_dir
+		elif not _ray_hits_obstacle(right_dir, 0.0):
+			_backup_direction = right_dir
+		else:
+			_backup_direction = backward_dir
+
+	_backup_timer = backup_time
+	_stuck_timer = 0.0
 
 func freeze_and_idle(delta: float) -> void:
 	velocity.x = 0
@@ -91,6 +197,7 @@ func _physics_process(delta):
 	direction.y = 0
 
 	var distance_to_player = global_position.distance_to(player.global_position)
+	var pre_move_position := global_position
 
 	if is_attacking:
 		velocity.x = 0
@@ -108,26 +215,43 @@ func _physics_process(delta):
 		else:
 			if velocity.length() < 0.5 and distance_to_player > attack_range * 2.5:
 				velocity.y = 3.0
-		velocity.x = direction.x * current_speed
-		velocity.z = direction.z * current_speed
+		
+		if _backup_timer > 0.0: # backup just incase
+			_backup_timer -= delta # count down from time frame
+			# move in the backup direction
+			velocity.x = _backup_direction.x * current_speed
+			velocity.z = _backup_direction.z * current_speed
+		else:
+			var steering_dir := _get_steering_direction(direction)
+			if steering_dir == Vector3.ZERO:
+				velocity.x = 0.0
+				velocity.z = 0.0
+			else:
+				velocity.x = steering_dir.x * current_speed
+				velocity.z = steering_dir.z * current_speed
 
 	if position.y <= -10:
 		push_error("enemy underground, killing!")
 		die()
 
-	if last_pos.size() >= 3:
-		var last = last_pos[-1]
-		var last2 = last_pos[-2]
-		var last3 = last_pos[-3]
-		if not is_attacking and last == last2 and last2 == last3:
-			push_error("enemy stuck, killing!")
-			die()
-
-	if last_pos.size() >= 4:
-		last_pos.pop_front()
-
 	update_audio()
 	move_and_slide()
+	var post_move_position := global_position
+	var horizontal_delta := post_move_position - pre_move_position
+	horizontal_delta.y = 0.0
+	if _backup_timer <= 0.0 and distance_to_player > attack_range and (velocity.x != 0.0 or velocity.z != 0.0):
+		var actual_distance := horizontal_delta.length()
+		var expected_distance = Vector2(velocity.x, velocity.z).length() * delta
+	
+		if expected_distance > 0.001 and actual_distance < expected_distance * 0.2:
+			_stuck_timer += delta
+			if _stuck_timer >= stuck_time_threshold:
+				_start_backup_mode(direction)
+		else:
+			_stuck_timer = 0.0
+	else:
+		if _backup_timer <= 0.0:
+			_stuck_timer = 0.0
 
 	var horizontal_direction = player.global_position - global_position
 	horizontal_direction.y = 0
@@ -138,10 +262,9 @@ func _physics_process(delta):
 		rotation.z = 0
 
 func update_audio():
-	if not walk or not die_sound:
-		print("no proper audio!")
+	if not walk:
 		return
-	if velocity.x == 0 and velocity.y == 0:
+	if velocity.x == 0 and velocity.z == 0:
 		walk.stop()
 	elif not walk.playing:
 		walk.play()

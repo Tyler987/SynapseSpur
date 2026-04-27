@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3 uid="uid://de3awxpobp4d7"]
+
+[ext_resource type="Script" uid="uid://b70draym0wkn5" path="res://Scripts/directional_arrow.gd" id="1_5skj4"]
+[ext_resource type="PackedScene" uid="uid://cqdad5uaxyjsn" path="res://scenes/direction_arrow.glb" id="2_yftcg"]
+
+[node name="DirectionalArrow" type="Node3D"]
+script = ExtResource("1_5skj4")
+
+[node name="Sketchfab_Scene" parent="." instance=ExtResource("2_yftcg")]
+transform = Transform3D(-2.1855694e-08, 0, -0.5, 0, 0.5, 0, 0.5, 0, -2.1855694e-08, 0, 0, 0)

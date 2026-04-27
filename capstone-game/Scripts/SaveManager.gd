@@ -9,6 +9,7 @@ var data: Dictionary = {
 		"master_volume": 1.0,
 		"music_volume": 1.0,
 		"sfx_volume": 1.0,
+		"keybinds": {},
 	},
 	"meta_progress": {
 		"total_currency": 0,

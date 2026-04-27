@@ -32,6 +32,7 @@ class_name TerrainConfig
 	preload("res://Terrain/Obstacles/tree2.tscn")
 ]
 @export var obstacle_weights : Array[float] = [0.5, 0.4, 0.1]
+@export var avoid : Array[bool] = [false, true, true]
 
 # textures
 @export var textures: Array[Texture2D] = [

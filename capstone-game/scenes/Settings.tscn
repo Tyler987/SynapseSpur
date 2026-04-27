@@ -251,7 +251,9 @@ text = "Master Volume"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-value = 75.0
+max_value = 1.0
+step = 0.01
+value = 1.0
 
 [node name="MasterValue" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel/AudioVBox/RowMaster"]
 unique_name_in_owner = true
@@ -272,7 +274,9 @@ text = "Music Volume"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-value = 60.0
+max_value = 1.0
+step = 0.01
+value = 1.0
 
 [node name="MusicValue" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel/AudioVBox/RowMusic"]
 unique_name_in_owner = true
@@ -293,7 +297,9 @@ text = "Sound Effects"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-value = 80.0
+max_value = 1.0
+step = 0.01
+value = 1.0
 
 [node name="SfxValue" type="Label" parent="RootMargin/RootVBox/Scroll/ContentVBox/AudioPanel/AudioVBox/RowSFX"]
 unique_name_in_owner = true
@@ -331,7 +337,7 @@ size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.1
 theme_override_font_sizes/font_size = 19
 theme_override_styles/normal = SubResource("StyleBoxFlat_8e7v8")
-text = "W"
+text = "-"
 horizontal_alignment = 1
 
 [node name="RowMoveBackward" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
@@ -349,7 +355,7 @@ size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.1
 theme_override_font_sizes/font_size = 19
 theme_override_styles/normal = SubResource("StyleBoxFlat_j1j16")
-text = "S"
+text = "-"
 horizontal_alignment = 1
 
 [node name="RowMoveRight" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
@@ -366,7 +372,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.1
 theme_override_styles/normal = SubResource("StyleBoxFlat_slqrs")
-text = "D"
+text = "-"
 horizontal_alignment = 1
 
 [node name="RowMoveLeft2" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
@@ -383,7 +389,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.1
 theme_override_styles/normal = SubResource("StyleBoxFlat_y661j")
-text = "A"
+text = "-"
 horizontal_alignment = 1
 
 [node name="RowSprint" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
@@ -400,7 +406,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.1
 theme_override_styles/normal = SubResource("StyleBoxFlat_3ba70")
-text = "Shift"
+text = "-"
 horizontal_alignment = 1
 
 [node name="RowJump" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
@@ -417,7 +423,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.1
 theme_override_styles/normal = SubResource("StyleBoxFlat_oej8g")
-text = "Space"
+text = "-"
 horizontal_alignment = 1
 
 [node name="RowPause" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
@@ -434,7 +440,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.1
 theme_override_styles/normal = SubResource("StyleBoxFlat_0xugd")
-text = "Tab"
+text = "-"
 horizontal_alignment = 1
 
 [node name="RowShoot" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
@@ -451,7 +457,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.1
 theme_override_styles/normal = SubResource("StyleBoxFlat_i0b0f")
-text = "Left Click"
+text = "-"
 horizontal_alignment = 1
 
 [node name="RowDash" type="HBoxContainer" parent="RootMargin/RootVBox/Scroll/ContentVBox/ControlsPanel/ControlsVBox"]
@@ -468,5 +474,5 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.1
 theme_override_styles/normal = SubResource("StyleBoxFlat_nve26")
-text = "E"
+text = "-"
 horizontal_alignment = 1
