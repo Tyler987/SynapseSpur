@@ -32,11 +32,13 @@ var last_loop := ""
 
 func _ready() -> void:
 	rng.randomize()
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 	intro_player = AudioStreamPlayer.new()
 	intro_player.name = "IntroPlayer"
 	intro_player.bus = "Music"
 	intro_player.volume_db = MUSIC_ATTENUATION_DB
+	intro_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(intro_player)
 	intro_player.finished.connect(_on_intro_finished)
 
@@ -44,6 +46,7 @@ func _ready() -> void:
 	loop_player.name = "LoopPlayer"
 	loop_player.bus = "Music"
 	loop_player.volume_db = MUSIC_ATTENUATION_DB
+	loop_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(loop_player)
 	loop_player.finished.connect(_on_loop_finished)
 
