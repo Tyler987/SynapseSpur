@@ -514,8 +514,13 @@ func _shoot():
 	var hit = space.intersect_ray(query)
 	var aim_point = hit.position if hit else ray_origin + ray_normal * 500.0
 
-	var right_offset = global_transform.basis.x * -1.0
-	var spawn_position = global_position + Vector3(0, 2.0, 0) + right_offset + (-global_transform.basis.z * projectile_spawn_offset)
+	var wand_tip := find_child("WandTip", true, false) as Node3D
+	var spawn_position: Vector3
+	if wand_tip != null:
+		spawn_position = wand_tip.global_position
+	else:
+		var right_offset = global_transform.basis.x * -1.0
+		spawn_position = global_position + Vector3(0, 2.0, 0) + right_offset + (-global_transform.basis.z * projectile_spawn_offset)
 
 	var shoot_direction = (aim_point - spawn_position).normalized()
 

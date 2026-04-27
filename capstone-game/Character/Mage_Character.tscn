@@ -160,7 +160,7 @@ anim_player = NodePath("../Mage/AnimationPlayer")
 [node name="CameraArm" type="Node3D" parent="CameraPivot"]
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot/CameraArm"]
-transform = Transform3D(-1, -3.27491e-08, 8.1057e-08, 0, 0.927184, 0.374607, -8.74228e-08, 0.374607, -0.927184, -1, 3, -2.2)
+transform = Transform3D(-1, -3.2749185e-08, 8.1056996e-08, 0, 0.92718375, 0.3746069, -8.74228e-08, 0.3746069, -0.92718375, -2.4481153, 3, -1.7717829)
 cull_mask = 1047559
 current = true
 fov = 90.0
@@ -168,32 +168,32 @@ fov = 90.0
 [node name="Mage" parent="." instance=ExtResource("1_5y2ub")]
 
 [node name="Skeleton3D" parent="Mage/Rig" index="0"]
-bones/1/position = Vector3(0, 0.38124818, 0)
+bones/1/position = Vector3(0, 0.37233767, 0)
 bones/1/rotation = Quaternion(-1.11122625e-10, 0.043157753, 2.5724098e-09, 0.9990683)
 bones/2/rotation = Quaternion(-6.938893e-18, 7.1054274e-15, 4.93038e-32, 1)
 bones/3/rotation = Quaternion(8.271806e-25, 3.7252903e-09, -2.75506e-40, 1)
 bones/4/position = Vector3(0.21200736, 0.13413203, 7.9299625e-08)
-bones/4/rotation = Quaternion(-0.5528891, -0.0634259, -0.65776825, 0.5075745)
-bones/5/rotation = Quaternion(2.743567e-08, -5.1393535e-08, -0.47326693, 0.8809191)
-bones/7/rotation = Quaternion(-0.31661996, -0.32803687, 0.1333127, 0.8799838)
+bones/4/rotation = Quaternion(-0.55071664, -0.059790544, -0.6495511, 0.5207876)
+bones/5/rotation = Quaternion(3.700806e-08, -5.082028e-08, -0.4934955, 0.8697484)
+bones/7/rotation = Quaternion(-0.31816247, -0.33460194, 0.14041308, 0.8758416)
 bones/8/position = Vector3(8.348433e-10, 0.096125185, -0.057500035)
-bones/8/rotation = Quaternion(0.0016352908, 0.0016352902, -0.7010772, 0.7130816)
+bones/8/rotation = Quaternion(0.0015225644, 0.0015225566, -0.70149475, 0.71267146)
 bones/11/position = Vector3(-0.21200737, 0.13413203, 8.6813984e-08)
-bones/11/rotation = Quaternion(-0.6123619, 0.083460115, 0.6304192, 0.46970096)
-bones/12/rotation = Quaternion(-9.1049235e-10, 5.563188e-08, 0.49748322, 0.86747366)
-bones/14/rotation = Quaternion(-0.31513172, 0.3020292, -0.21497424, 0.8736455)
+bones/11/rotation = Quaternion(-0.6099447, 0.08013534, 0.6235766, 0.4823878)
+bones/12/rotation = Quaternion(1.1045901e-08, 7.710385e-08, 0.5167708, 0.8561238)
+bones/14/rotation = Quaternion(-0.31708848, 0.30953905, -0.222345, 0.8684488)
 bones/15/position = Vector3(-1.573599e-08, 0.096125126, -0.057499975)
-bones/15/rotation = Quaternion(0.00419437, 0.0049403496, 0.70273125, 0.7114259)
+bones/15/rotation = Quaternion(0.0045148814, 0.005317867, 0.70239466, 0.71175355)
 bones/18/rotation = Quaternion(-5.8060785e-11, -0.031341746, -1.880125e-09, 0.99950874)
 bones/21/position = Vector3(0.17094508, 0.1135872, 1.5994095e-08)
-bones/21/rotation = Quaternion(0.992129, 0.083130494, 0.07654122, 0.05395223)
-bones/22/rotation = Quaternion(0.3078116, 6.356085e-08, -2.1315331e-07, 0.95144737)
-bones/23/rotation = Quaternion(-0.5758997, -0.20544928, 0.061421953, 0.7888963)
+bones/21/rotation = Quaternion(0.99026746, 0.08349545, 0.07824, 0.0792302)
+bones/22/rotation = Quaternion(0.3743178, 6.270719e-08, -2.5814174e-07, 0.92730045)
+bones/23/rotation = Quaternion(-0.6106375, -0.20206623, 0.07296756, 0.7622119)
 bones/24/rotation = Quaternion(-9.740654e-09, 0.9203548, -0.39108446, 7.830904e-08)
 bones/25/position = Vector3(-0.17094508, 0.11358732, 1.557549e-08)
-bones/25/rotation = Quaternion(0.9946526, -0.031418644, 0.03062178, 0.09349577)
-bones/26/rotation = Quaternion(0.36275455, -6.168029e-08, 2.526751e-07, 0.9318848)
-bones/27/rotation = Quaternion(-0.60631984, 0.113693744, -0.01624779, 0.7868837)
+bones/25/rotation = Quaternion(0.99226743, -0.032877542, 0.030002821, 0.115863815)
+bones/26/rotation = Quaternion(0.4206364, -6.039938e-08, 2.932413e-07, 0.90722936)
+bones/27/rotation = Quaternion(-0.6374754, 0.11281807, -0.021587614, 0.7618604)
 bones/28/rotation = Quaternion(3.035913e-08, 0.9203548, -0.39108446, -6.953383e-08)
 bones/29/rotation = Quaternion(0.7071068, -2.2930234e-07, -4.6055177e-08, 0.7071068)
 bones/30/position = Vector3(0.20218208, 0.025990263, 0.20518117)
@@ -211,32 +211,29 @@ bones/39/rotation = Quaternion(-1.05795515e-07, 0.39108434, 0.92035484, -2.58642
 bones/40/position = Vector3(-6.3112755e-09, 0.16565004, 2.7069498e-09)
 bones/41/rotation = Quaternion(1, 3.7652574e-09, 1.9487908e-07, 7.4505815e-09)
 bones/43/rotation = Quaternion(-0.7071068, -7.279511e-08, -7.279509e-08, 0.7071068)
-bones/44/position = Vector3(0.52084064, 0.76903546, -0.057637356)
+bones/44/position = Vector3(0.52084064, 0.7681517, -0.057637356)
 bones/44/rotation = Quaternion(0.7946267, -1.1175871e-07, 0.6070983, -5.9604645e-08)
 bones/45/rotation = Quaternion(-0.7071068, -7.279511e-08, -7.279509e-08, 0.7071068)
-bones/46/position = Vector3(-0.5108437, 0.7690354, 0.059736915)
+bones/46/position = Vector3(-0.5108437, 0.7681516, 0.059736915)
 bones/46/rotation = Quaternion(-0.7582528, -1.527369e-07, 0.65196073, -1.1175871e-08)
 
 [node name="Spellbook" parent="Mage/Rig/Skeleton3D" index="0"]
-transform = Transform3D(1.8876884e-07, 0.9648325, 0.26286337, -0.99984425, 0.004625606, -0.016976457, -0.017595619, -0.2628227, 0.9646832, 0.5772691, 0.61199164, 0.23622358)
+transform = Transform3D(1.428824e-06, 0.9648314, 0.26286626, -0.9998649, 0.00430703, -0.015802037, -0.016378703, -0.2628309, 0.96470225, 0.5771404, 0.6117857, 0.23753086)
 
 [node name="Spellbook_open" parent="Mage/Rig/Skeleton3D" index="1"]
-transform = Transform3D(1.8876884e-07, 0.9648325, 0.26286337, -0.99984425, 0.004625606, -0.016976457, -0.017595619, -0.2628227, 0.9646832, 0.5456331, 0.6140348, 0.1201226)
+transform = Transform3D(1.428824e-06, 0.9648314, 0.26286626, -0.9998649, 0.00430703, -0.015802037, -0.016378703, -0.2628309, 0.96470225, 0.5455041, 0.61368746, 0.12142757)
 
 [node name="1H_Wand" parent="Mage/Rig/Skeleton3D" index="2"]
-transform = Transform3D(-0.002963929, -0.16263604, 0.9866811, 0.999923, -0.012302833, 0.00097542227, 0.01198065, 0.9866087, 0.16266021, -0.49098012, 0.6205583, 0.105015635)
+transform = Transform3D(-0.0031955012, -0.16361025, 0.98651916, 0.99991095, -0.013238707, 0.0010430441, 0.012890044, 0.9864356, 0.16363826, -0.49060935, 0.6202687, 0.106308386)
 
 [node name="2H_Staff" parent="Mage/Rig/Skeleton3D" index="3"]
-transform = Transform3D(-0.002963929, -0.16263604, 0.9866811, 0.999923, -0.012302833, 0.00097542227, 0.01198065, 0.9866087, 0.16266021, -0.49098012, 0.6205583, 0.105015635)
+transform = Transform3D(-0.0031955012, -0.16361025, 0.98651916, 0.99991095, -0.013238707, 0.0010430441, 0.012890044, 0.9864356, 0.16363826, -0.49060935, 0.6202687, 0.106308386)
 
 [node name="Mage_Hat" parent="Mage/Rig/Skeleton3D" index="4"]
-transform = Transform3D(0.9997204, -0.0061201924, 0.022840858, 1.3934147e-09, 0.96592575, 0.25881907, -0.023646597, -0.25874674, 0.96565574, -7.484195e-09, 1.7596849, -1.02479035e-07)
-
-[node name="Mage_Hat" parent="Mage/Rig/Skeleton3D/Mage_Hat" index="0"]
-transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
+transform = Transform3D(0.9997204, -0.0061201924, 0.022840858, 1.3934147e-09, 0.96592575, 0.25881907, -0.023646597, -0.25874674, 0.96565574, -7.484195e-09, 1.7507745, -1.02479035e-07)
 
 [node name="Mage_Cape" parent="Mage/Rig/Skeleton3D" index="5"]
-transform = Transform3D(0.9962748, -5.1496167e-09, 0.08623532, 5.1304343e-09, 0.99999994, 4.4407705e-10, -0.08623532, 1.8800718e-15, 0.9962748, -1.2996955e-08, 1.1914585, -1.01951365e-07)
+transform = Transform3D(0.9962748, -5.1496167e-09, 0.08623532, 5.1304343e-09, 0.99999994, 4.4407705e-10, -0.08623532, 1.8800718e-15, 0.9962748, -1.2996955e-08, 1.182548, -1.01951365e-07)
 
 [node name="Walk" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_4as75")
@@ -246,5 +243,8 @@ stream = ExtResource("3_ghmk7")
 
 [node name="Inventory" type="Node" parent="."]
 script = ExtResource("4_4wcka")
+
+[node name="WandTip" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6668588, 0.9446067, 1.4930851)
 
 [editable path="Mage"]
