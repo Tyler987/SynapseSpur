@@ -53,3 +53,8 @@ func test_find_difficulty_index_returns_minus_one_when_missing() -> void:
 	settings.difficulty_option = ob
 
 	assert_eq(settings._find_difficulty_index("Impossible"), -1)
+
+func test_should_show_action_hides_pickup_and_ui_actions() -> void:
+	assert_false(settings._should_show_action(&"pickup"))
+	assert_false(settings._should_show_action(&"ui_cancel"))
+	assert_true(settings._should_show_action(&"shoot"))

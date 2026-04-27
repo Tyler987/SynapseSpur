@@ -247,7 +247,9 @@ func _build_controls_ui() -> void:
 
 func _should_show_action(action: StringName) -> bool:
 	var action_name := String(action)
-	return not action_name.begins_with("ui_")
+	if action_name.begins_with("ui_"):
+		return false
+	return action != &"pickup"
 
 func _display_name_for_action(action: StringName) -> String:
 	var words := String(action).replace("_", " ").split(" ", false)

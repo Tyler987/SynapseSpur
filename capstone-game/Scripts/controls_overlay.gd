@@ -35,7 +35,6 @@ func _refresh_control_labels() -> void:
 	_add_label("%s - Use item" % InputPromptUtils.action_text("use_item"))
 	_add_label("Scroll Wheel - Change item from hotbar")
 	_add_label("%s - Swap weapon" % InputPromptUtils.action_text("swap_weapon"))
-	_add_label("%s - Pickup item" % InputPromptUtils.action_text("pickup"))
 	_add_label("%s - Drop item" % InputPromptUtils.action_text("drop"))
 	_add_label("Debug/Testing")
 	_add_label("%s - Kill all enemies" % InputPromptUtils.action_text("kill_all_enemies"))
