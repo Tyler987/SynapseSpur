@@ -19,7 +19,6 @@ var is_speed_boosted: bool = false
 
 var pickup_item_scene = preload("res://scenes/items/PickupItem.tscn")
 
-# sets up player reference  stores original speed, and finds the hotbar
 func _ready():
 	player = get_parent()
 	
@@ -84,7 +83,26 @@ func _input(event):
 	elif event.is_action_pressed("use_item"):
 		use_current_item()
 
-# finds and picks up the closest item within range
+func auto_pickup_item(item) -> bool:
+	if hotbar == null:
+		push_warning("playerinventory: hotbar reference missing during auto_pickup_item")
+		return false
+	if item == null or not is_instance_valid(item):
+		return false
+	
+	var item_data = item.get_item_data()
+	var slot = hotbar.get_next_empty_slot()
+	
+	if slot == -1:
+		# hotbar full leave the item on the ground for now
+		print("hotbar full, can't pick up ", item_data["name"])
+		return false
+	
+	hotbar.add_item(slot, item_data["name"], item_data.get("icon"), item_data.get("type", ""))
+	print("auto-picked up ", item_data["name"], " into slot ", slot)
+	return true
+
+# finds and picks up the closest item within range (manual pickup key)
 func try_pickup():
 	var items = get_tree().get_nodes_in_group("pickupable")
 	var closest_item = null
@@ -248,6 +266,7 @@ func apply_health_potion():
 		print("health restored! current health: ", player.current_health)
 	elif player.has_method("heal"):
 		player.heal(50)
+
 # increases player damage by 50% for 10 seconds(Future)
 func apply_damage_boost():
 	if player.has_method("apply_damage_boost"):

@@ -24,6 +24,7 @@ mesh = SubResource("CapsuleMesh_d7w8k")
 surface_material_override/0 = SubResource("StandardMaterial3D_dxy75")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_d7w8k")
 
 [node name="DetectionArea" type="Area3D" parent="."]
